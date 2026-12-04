@@ -1,0 +1,364 @@
+import {useState} from 'react';
+import {
+  BookOpen,
+  CalendarDays,
+  History,
+  Paperclip,
+  SquarePen,
+  UserRound,
+  ExternalLink,
+} from 'lucide-react';
+import { isReviewer } from '../server/catalog.mjs';
+import {
+  useSite,
+  Heading,
+  Field,
+  Chevron,
+  Empty,
+  Status,
+  Role,
+  Pagination,
+  type Page,
+  type Revision,
+  type Card,
+} from './shared';
+import { ReviewForm, ProfileForm, Signout, RoleForm } from './Forms';
+
+function Sources({ item }: { item: Revision }) {
+  const { t } = useSite();
+  if (!item.refs) return null;
+  return (
+    <section className="references">
+      <h2>{t('منابع و مطالعهٔ بیشتر', 'References and further reading')}</h2>
+      <ul>
+        {item.refs.split('\n').map((line, i) => {
+          const bits = line.split('|'),
+            url = bits.pop()!.trim();
+          return (
+            <li key={i}>
+              <a href={url} rel="noreferrer" target="_blank">
+                <bdi>{bits.join('|').trim() || url}</bdi> <ExternalLink size={13} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+function Practice({quiz}:{quiz:string}){
+ const {t}=useSite();const [pick,setPick]=useState(0);const {choices,correct}=JSON.parse(quiz);
+ return <fieldset><legend>{t('یک گزینه را انتخاب کنید','Choose an answer')}</legend>{choices.map((choice:string,i:number)=><label className="checkbox" key={i}><input type="radio" name="practice" checked={pick===i+1} onChange={()=>setPick(i+1)}/>{choice}</label>)}<p aria-live="polite">{pick?(pick===correct?t('پاسخ درست است.','Correct.'):t('پاسخ درست نیست. راه‌حل را بررسی کنید.','Incorrect. Check the worked solution.')):''}</p></fieldset>;
+}
+export function Reading({ data }: { data: Page }) {
+  const { t, href, date, user, number } = useSite();
+  const r = data.item!;
+  const revision = data.view === 'revision',
+    history = data.view === 'history';
+  return (
+    <>
+      <div className="crumb">
+        <a href={href('subjects')}>
+          <Field id={r.field} />
+        </a>
+        <Chevron size={13} />
+        <a href={href('search', { field: r.field, course: r.course })}>
+          <bdi>{r.course}</bdi>
+        </a>
+        <Chevron size={13} />
+        <bdi>{r.topic}</bdi>
+      </div>
+      <div className="reading-header">
+        <div className="chips">
+          <span>
+            {r.kind === 'article' ? t('مقاله', 'Article') : t('سؤال با پاسخ', 'Solved question')}
+          </span>
+          {r.demo === 1 && <span>{t('محتوای نمونه', 'Demo content')}</span>}
+          {revision && <Status value={r.status} />}
+        </div>
+        <h1 dir="auto">{r.title}</h1>
+        <p dir="auto">{r.summary}</p>
+        <div className="byline">
+          <a href={href('profile/' + r.author_id)}>
+            <UserRound size={15} />
+            {r.author}
+          </a>
+          <span>
+            <CalendarDays size={15} />
+            {date(r.reviewed_at || r.created_at)}
+          </span>
+        </div>
+      </div>
+      {r.current_id && (
+        <nav className="tabs">
+          <a className={!history && !revision ? 'selected' : ''} href={href('entry/' + r.entry_id)}>
+            <BookOpen size={16} />
+            {t('مطالعه', 'Read')}
+          </a>
+          <a className={history ? 'selected' : ''} href={href('history/' + r.entry_id)}>
+            <History size={16} />
+            {t('تاریخچه', 'History')}
+          </a>
+          <a href={href('edit/' + r.current_id)}>
+            <SquarePen size={16} />
+            {t('پیشنهاد ویرایش', 'Suggest an edit')}
+          </a>
+        </nav>
+      )}
+      {history ? (
+        <section className="panel">
+          <h2>{t('نسخه‌های منتشرشده', 'Published revisions')}</h2>
+          {data.history!.map((row) => (
+            <a className="list-link" key={row.id} href={href('revision/' + row.id)}>
+              <div>
+                <strong>
+                  {t('نسخه', 'Revision')} {number(row.id)} · <bdi>{row.title}</bdi>
+                </strong>
+                <small>
+                  {row.author} · {date(row.reviewed_at)}
+                </small>
+              </div>
+              <Chevron />
+            </a>
+          ))}
+        </section>
+      ) : (
+        <>
+          {revision && (
+            <div className="panel revision-info">
+              <strong>
+                {t('نسخه', 'Revision')} {number(r.id)} · <Status value={r.status} />
+              </strong>
+              {r.reviewer && (
+                <p>
+                  {t('بازبین', 'Reviewer')} · {r.reviewer}
+                </p>
+              )}
+              {r.feedback && <blockquote dir="auto">{r.feedback}</blockquote>}
+              {r.author_id === user?.id && r.status === 'changes' && (
+                <a className="button primary" href={href('edit/' + r.id)}>
+                  {t('اصلاح و ارسال دوباره', 'Revise and resubmit')}
+                </a>
+              )}
+            </div>
+          )}
+          <article
+            className="panel reading-body"
+            lang={r.language}
+            dir={r.language === 'en' ? 'ltr' : 'rtl'}
+          >
+            <div className="prose" dangerouslySetInnerHTML={{ __html: r.html || '' }} />
+              {r.quiz&&<Practice quiz={r.quiz}/>}
+            {r.kind === 'question' && (
+              <details className="solution">
+                <summary>{t('مشاهدهٔ پاسخ تشریحی', 'Show worked solution')}</summary>
+                <div className="prose" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />
+              </details>
+            )}
+            {r.filename && (
+              <a className="button white" href={'/api/file/' + r.id} download>
+                <Paperclip size={17} />
+                {t('دریافت پیوست', 'Download attachment')} · {r.filename}
+              </a>
+            )}
+            <Sources item={r} />
+          </article>
+          {revision && data.base && (
+            <details className="panel">
+              <summary>{t('مقایسه با نسخهٔ پایه', 'Compare with base revision')}</summary>
+              <div className="comparison">
+                {[data.base, r].map((v, i) => (
+                  <div key={v.id}>
+                    <h3>{i ? t('نسخهٔ پیشنهادی', 'Proposal') : t('نسخهٔ پایه', 'Base version')}</h3>
+                    <strong dir="auto">{v.title}</strong>
+                    <p dir="auto">{v.summary}</p>
+                    <small>
+                      <Field id={v.field} /> · {v.course} · {v.topic} · {v.language} ·{' '}
+                      {v.difficulty}
+                    </small>
+                    <pre dir="auto">{v.body}</pre>
+                    <pre dir="auto">{v.solution}</pre>
+                    <pre dir="auto">{v.refs}</pre>
+                    {v.filename && <a href={'/api/file/' + v.id}>{v.filename}</a>}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          {!!data.events?.length && (
+            <details className="panel">
+              <summary>{t('روند بازبینی', 'Review activity')}</summary>
+              <ol>
+                {data.events.map((event, i) => (
+                  <li key={i}>
+                    <strong>
+                      {event.action === 'submitted' ? (
+                        t('ارسال اولیه', 'Submitted')
+                      ) : event.action === 'resubmitted' ? (
+                        t('ارسال دوباره', 'Resubmitted')
+                      ) : (
+                        <Status value={event.action} />
+                      )}
+                    </strong>{' '}
+                    · {event.name} · {date(event.created_at)}
+                    {event.note && <p dir="auto">{event.note}</p>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+          {revision &&
+            r.status === 'pending' &&
+            isReviewer(user?.role) &&
+            r.author_id !== user?.id && <ReviewForm id={r.id} />}
+          {!!data.related?.length && (
+            <section className="panel">
+              <h2>{t('مطالب مرتبط', 'Related reading')}</h2>
+              {data.related.map((c) => (
+                <a className="list-link" key={c.id} href={href('entry/' + c.id)}>
+                  <bdi>{c.title}</bdi>
+                  <Chevron />
+                </a>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+export function ActivityView({ data }: { data: Page }) {
+  const { t, href, user, date, query } = useSite();
+  const view = data.view;
+  if (view === 'admin')
+    return (
+      <>
+        <Heading>{t('مدیریت کاربران', 'Manage users')}</Heading>
+        <div className="panel">
+          {data.items?.map((u) => (
+            <RoleForm key={u.id} account={u} />
+          ))}
+        </div>
+      </>
+    );
+  const publicProfile = view === 'profile',
+    account = publicProfile ? data.profile : user,
+    queue = view === 'review';
+  return (
+    <>
+      {queue ? (
+        <Heading>{t('صف بازبینی', 'Review queue')}</Heading>
+      ) : (
+        <div className="profile-head panel">
+          <span className="profile-icon">
+            <UserRound size={30} />
+          </span>
+          <div>
+            <Heading>{account!.name}</Heading>
+            <Role role={account!.role} />
+            {account!.bio && <p dir="auto">{account!.bio}</p>}
+          </div>
+          {!publicProfile && <Signout />}
+        </div>
+      )}
+      {!queue && !publicProfile && (
+        <>
+          <ProfileForm />
+          <a className="text-link" href={href('profile/' + user!.id)}>
+            {t('مشاهدهٔ پروفایل عمومی', 'View public profile')}
+          </a>
+        </>
+      )}
+      {queue ? (
+        <nav className="tabs">
+          {['pending', 'changes', 'rejected', 'approved'].map((s) => (
+            <a
+              key={s}
+              className={s === data.status ? 'selected' : ''}
+              href={href('review', { status: s })}
+            >
+              <Status value={s} />
+            </a>
+          ))}
+        </nav>
+      ) : (
+        <h2>
+          {publicProfile
+            ? t('مشارکت‌های منتشرشده', 'Published contributions')
+            : t('مشارکت‌های من', 'My contributions')}
+        </h2>
+      )}
+      {data.items?.length ? (
+        <div className="panel list-panel">
+          {data.items.map((row: Revision) => (
+            <a
+              key={row.id}
+              className="list-link"
+              href={href((publicProfile ? 'entry/' : 'revision/') + row.id)}
+            >
+              <div>
+                <strong dir="auto">{row.title}</strong>
+                <small>
+                  <bdi>{row.course}</bdi> · {date(row.created_at)}
+                  {queue ? ' · ' + row.author : ''}
+                </small>
+              </div>
+              {!publicProfile && <Status value={row.status} />}
+              <Chevron />
+            </a>
+          ))}
+        </div>
+      ) : (
+        <Empty />
+      )}
+      {queue && <Pagination view="review" total={data.total!} page={data.page!} />}
+    </>
+  );
+}
+export function Guide() {
+  const { t, href } = useSite();
+  return (
+    <>
+      <Heading>{t('راهنمای مشارکت', 'Contributor guide')}</Heading>
+      <article className="panel prose">
+        <h2>{t('از کجا شروع کنم؟', 'Getting started')}</h2>
+        <p>
+          {t(
+            'پس از ثبت‌نام، با نقش دانشجو می‌توانید سؤال همراه با راه‌حل بفرستید یا ویرایشی برای یک مقاله پیشنهاد دهید. برای نوشتن مقالهٔ تازه، مدیر باید نقش مشارکت‌کننده را به حساب شما بدهد.',
+            'Register as a student to submit solved questions or suggest edits to published entries. An administrator can grant the contributor role to authors of new articles.',
+          )}
+        </p>
+        <h2>{t('ارسال و بازبینی', 'Submission and review')}</h2>
+        <p>
+          {t(
+            'درس و مبحث را مشخص کنید، راه‌حل را مرحله‌به‌مرحله بنویسید و منبع بدهید. یک بازبین دیگر مطلب را تأیید می‌کند، با ذکر دلیل رد می‌کند یا برای اصلاح بازمی‌گرداند. نتیجه و نظر بازبین در «مشارکت‌های من» در دسترس است.',
+            'Choose a course and topic, explain your reasoning, and cite sources. A separate reviewer may approve, reject with feedback or request changes. Open My contributions to see the outcome and revise returned work.',
+          )}
+        </p>
+        <h2>{t('نسخه‌ها و پیوست‌ها', 'Versions and attachments')}</h2>
+        <p>
+          {t(
+            'هر مطلب منتشرشده تاریخچه دارد. برای پیشنهاد تغییر، نسخهٔ فعلی را باز کنید. پیوست‌ها را همراه با متن برای بازبینی بفرستید.',
+            'Each published entry has a revision history. Start an edit from its current version. Submit attachments together with the text for review.',
+          )}
+        </p>
+        <h2>{t('دربارهٔ منابع متن‌باز', 'Open-source credits')}</h2>
+        <ul>
+          {[
+            ['Markdown-it', 'markdown-it-LICENSE.txt'],
+            ['KaTeX', 'katex-LICENSE.txt'],
+            ['Lucide', 'lucide-react-LICENSE.txt'],
+            ['Vazirmatn', 'fontsource-variablevazirmatn-LICENSE.txt'],
+          ].map(([n, file]) => (
+            <li key={n}>
+              <a href={'/licenses/' + file}>{n}</a>
+            </li>
+          ))}
+        </ul>
+        <a className="button primary" href={href('new')}>
+          {t('ارسال مطلب', 'Submit content')}
+        </a>
+      </article>
+    </>
+  );
+}

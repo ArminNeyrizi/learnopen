@@ -1,0 +1,1 @@
+ALTER TABLE unipedia.revisions ADD COLUMN quiz TEXT NOT NULL DEFAULT '';

@@ -1,0 +1,195 @@
+import { normalize, isReviewer } from './catalog.mjs';
+import { requireThat } from './errors.mjs';
+
+const listColumns =
+  'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,r.reviewed_at,r.created_at';
+const listing =
+  ' FROM entries e JOIN revisions r ON r.id=e.current_id JOIN users u ON u.id=r.author_id ';
+const details =
+  'SELECT r.*,e.kind,e.demo,e.current_id,u.name AS author,v.name AS reviewer,f.filename FROM revisions r JOIN entries e ON r.entry_id=e.id JOIN users u ON u.id=r.author_id LEFT JOIN users v ON v.id=r.reviewer_id LEFT JOIN files f ON f.id=r.file_id ';
+export async function authorizedRevision(db, id, user) {
+  const row = await db.prepare(details + 'WHERE r.id=?').get(id);
+  requireThat(
+    row && (row.status === 'approved' || row.author_id === user?.id || isReviewer(user?.role)),
+    'missing',
+    404,
+  );
+  return row;
+}
+export async function catalog(db, query = {}, kind = null) {
+  const tests = [],
+    args = [];
+  const eq = (column, value) => {
+    if (value) {
+      tests.push(column + '=?');
+      args.push(value);
+    }
+  };
+  eq('e.kind', kind);
+  eq('r.field', query.field);
+  eq('r.course', query.course);
+  eq('r.topic', query.topic);
+  eq('r.language', query.language);
+  const search = normalize(query.q).slice(0, 200);
+  if (search) {
+    tests.push(
+      "instr(search_text(r.title||' '||r.summary||' '||r.body||' '||r.course||' '||r.topic||' '||r.solution),?)>0",
+    );
+    args.push(search);
+  }
+  const where = tests.length ? 'WHERE ' + tests.join(' AND ') : '';
+  const page = Math.min(100000, Math.max(1, parseInt(query.page, 10) || 1));
+  const n = (await db.prepare('SELECT count(*) AS n' + listing + where).get(...args)).n;
+  const items = await db
+    .prepare(
+      'SELECT ' +
+        listColumns +
+        listing +
+        where +
+        ' ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 18 OFFSET ?',
+    )
+    .all(...args, (page - 1) * 18);
+  return { items, page, total: n };
+}
+async function taxonomy(db) {
+  return await db
+    .prepare(
+      'SELECT r.field,r.course,r.topic,count(*) AS n' +
+        listing +
+        ' GROUP BY r.field,r.course,r.topic ORDER BY r.field,r.course,r.topic',
+    )
+    .all();
+}
+async function publicHistory(db, entryId) {
+  return await db
+    .prepare(
+      "SELECT r.id,r.title,r.reviewed_at,r.author_id,u.name AS author FROM revisions r JOIN users u ON u.id=r.author_id WHERE r.entry_id=? AND r.status='approved' ORDER BY r.reviewed_at DESC,r.id DESC",
+    )
+    .all(entryId);
+}
+export async function loadPage(db, path, query, user) {
+  const [view = 'home', idText] = path;
+  const id = Number(idText) || 0;
+  const protectedViews = ['new', 'edit', 'review', 'me', 'admin'];
+  if (protectedViews.includes(view) && !user) return { view: 'gate', next: path.join('/') };
+  if (view === 'home') {
+    const featured = await db
+      .prepare(
+        'SELECT ' +
+          listColumns +
+          listing +
+          " WHERE e.kind='article' ORDER BY CASE WHEN r.language=? THEN 0 ELSE 1 END,e.id LIMIT 3",
+      )
+      .all(query.ui || 'fa');
+    const questions = await db
+      .prepare(
+        'SELECT ' +
+          listColumns +
+          listing +
+          " WHERE e.kind='question' ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 3",
+      )
+      .all();
+    const counts = await db
+      .prepare('SELECT e.kind,count(*) AS n' + listing + ' GROUP BY e.kind')
+      .all();
+    return {
+      view,
+      featured,
+      questions,
+      counts,
+      courses: (await db.prepare('SELECT COUNT(DISTINCT r.course) AS n' + listing).get()).n,
+    };
+  }
+  if (['articles', 'questions', 'search'].includes(view))
+    return {
+      view,
+      ...(await catalog(
+        db,
+        query,
+        view === 'search' ? null : view === 'articles' ? 'article' : 'question',
+      )),
+      taxonomy: await taxonomy(db),
+    };
+  if (view === 'subjects') return { view, taxonomy: await taxonomy(db) };
+  if (view === 'entry' || view === 'history') {
+    const entry = await db
+      .prepare('SELECT current_id FROM entries WHERE id=? AND current_id IS NOT NULL')
+      .get(id);
+    requireThat(entry, 'missing', 404);
+    const item = await authorizedRevision(db, entry.current_id, user);
+    const related = await db
+      .prepare(
+        'SELECT ' +
+          listColumns +
+          listing +
+          ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
+      )
+      .all(item.field, id, item.course);
+    return { view, item, history: await publicHistory(db, id), related };
+  }
+  if (view === 'revision' || view === 'edit') {
+    const item = await authorizedRevision(db, id, user);
+    if (view === 'edit') {
+      const current = item.current_id ? await authorizedRevision(db, item.current_id, user) : null;
+      requireThat(
+        item.id === item.current_id || (item.status === 'changes' && item.author_id === user.id),
+        'forbidden',
+        403,
+      );
+      return { view, item, current };
+    }
+    const base = item.base_id ? await authorizedRevision(db, item.base_id, user) : null;
+    const events =
+      item.author_id === user?.id || isReviewer(user?.role)
+        ? await db
+            .prepare(
+              'SELECT ev.action,ev.note,ev.created_at,u.name FROM review_events ev JOIN users u ON u.id=ev.actor_id WHERE ev.revision_id=? ORDER BY ev.id',
+            )
+            .all(id)
+        : [];
+    return { view, item, base, events };
+  }
+  if (view === 'review') {
+    requireThat(isReviewer(user.role), 'forbidden', 403);
+    const status = ['pending', 'changes', 'rejected', 'approved'].includes(query.status)
+      ? query.status
+      : 'pending';
+    const page = Math.max(1, Math.min(100000, parseInt(query.page, 10) || 1));
+    const total = (
+      await db.prepare('SELECT count(*) AS n FROM revisions WHERE status=?').get(status)
+    ).n;
+    const items = await db
+      .prepare(details + 'WHERE r.status=? ORDER BY r.id DESC LIMIT 18 OFFSET ?')
+      .all(status, (page - 1) * 18);
+    return { view, items, status, page, total };
+  }
+  if (view === 'me')
+    return {
+      view,
+      items: await db.prepare(details + 'WHERE r.author_id=? ORDER BY r.id DESC').all(user.id),
+    };
+  if (view === 'profile') {
+    const profile = await db
+      .prepare('SELECT id,name,bio,role,created_at FROM users WHERE id=?')
+      .get(id);
+    requireThat(profile, 'missing', 404);
+    const items = await db
+      .prepare(
+        'SELECT ' +
+          listColumns +
+          listing +
+          " WHERE EXISTS(SELECT 1 FROM revisions a WHERE a.entry_id=e.id AND a.author_id=? AND a.status='approved') ORDER BY r.reviewed_at DESC,r.id DESC",
+      )
+      .all(id);
+    return { view, profile, items };
+  }
+  if (view === 'admin') {
+    requireThat(user.role === 'admin', 'forbidden', 403);
+    const items = await db
+      .prepare('SELECT id,name,email,role FROM users WHERE email IS NOT NULL ORDER BY id')
+      .all();
+    return { view, items };
+  }
+  if (['new', 'signin', 'signup', 'guide'].includes(view)) return { view };
+  requireThat(false, 'missing', 404);
+}

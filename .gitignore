@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.data/
+.test-output/
+dist/
+.env*
+!.env.example
+*.tsbuildinfo
+npm-debug.log*
+*.log

@@ -1,0 +1,100 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { database, transaction } from '../../server/runtime.mjs';
+import { viewer, authenticate, signout, limit } from '../../server/auth.mjs';
+import { Problem, requireThat, textValue } from '../../server/errors.mjs';
+import { parseBody, validatedFile } from '../../server/uploads.mjs';
+import { review, propose, changeRole } from '../../server/workflow.mjs';
+import { authorizedRevision } from '../../server/queries.mjs';
+import { uploadObject, downloadObject, removeObject } from '../../server/storage.mjs';
+
+export const config = { api: { bodyParser: false, responseLimit: false } };
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  try {
+    const db = database();
+    const [action, idText] = Array.isArray(req.query.action) ? req.query.action : [];
+    const id = Number(idText) || 0;
+    let user = await viewer(db, req);
+    if (req.method === 'GET') {
+      if (action === 'session') return res.json({ user });
+      if (action === 'file') {
+        const rev = await authorizedRevision(db, id, user);
+        const file =
+          rev.file_id && (await db.prepare('SELECT * FROM files WHERE id=?').get(rev.file_id));
+        requireThat(file, 'missing', 404);
+        res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+        res.setHeader('Content-Type', file.mime);
+        res.setHeader('Content-Disposition', 'attachment; filename="' + file.filename + '"');
+        return res.send(
+          file.object_key ? await downloadObject(file.object_key) : Buffer.from(file.bytes),
+        );
+      }
+      throw new Problem('missing', 404);
+    }
+    requireThat(req.method === 'POST', 'method', 405);
+    // Browser clients must explicitly opt in with a custom header. Cross-origin
+    // browsers cannot supply it without a successful CORS preflight.
+    const expected =
+      process.env.UNIPEDIA_ORIGIN ||
+      (process.env.VERCEL ? 'https://' : 'http://') + req.headers.host;
+    requireThat(
+      req.headers['x-unipedia-request'] === '1' &&
+        (!req.headers.origin || req.headers.origin === expected),
+      'origin',
+      403,
+    );
+    if (action === 'signout') {
+      await signout(db, req, res);
+      return res.json({ ok: true });
+    }
+    if (action !== 'submit') {
+      requireThat(req.headers['content-type']?.split(';')[0] === 'application/json', 'media', 415);
+    }
+    if (action === 'signup' || action === 'signin') {
+      const { data } = await parseBody(req);
+      return res
+        .status(action === 'signup' ? 201 : 200)
+        .json(await authenticate(db, req, res, data, action === 'signup'));
+    }
+    requireThat(user, 'signin', 401);
+    await limit(db, 'write:' + user.id, 75, 300);
+    const { data, file } = await parseBody(req);
+    const attachment = action === 'submit' ? await validatedFile(file) : null;
+    // Re-read the current session and role after awaiting the upload and its validation.
+    user = await viewer(db, req);
+    requireThat(user, 'signin', 401);
+    if (action === 'submit') {
+      const objectKey =
+        attachment && process.env.UNIPEDIA_DATABASE_URL ? await uploadObject(attachment) : null;
+      try {
+        return res
+          .status(201)
+          .json(
+            await propose(db, user, data, objectKey ? { ...attachment, objectKey } : attachment),
+          );
+      } catch (error) {
+        if (objectKey) await removeObject(objectKey);
+        throw error;
+      }
+    }
+    if (action === 'review')
+      return res.json(await review(db, user, id, data.decision, data.feedback));
+    if (action === 'role') {
+      requireThat(user.role === 'admin', 'forbidden', 403);
+      await transaction(db, async () => await changeRole(db, id, data.role));
+      return res.json({ ok: true });
+    }
+    if (action === 'profile') {
+      await db
+        .prepare('UPDATE users SET name=?,bio=? WHERE id=?')
+        .run(textValue(data.name, 60), textValue(data.bio, 600, false), user.id);
+      return res.json({ ok: true });
+    }
+    throw new Problem('missing', 404);
+  } catch (error) {
+    const known = error instanceof Problem;
+    if (!known)
+      console.error('Unipedia request failed', error instanceof Error ? error.name : 'unknown');
+    return res.status(known ? error.status : 500).json({ error: known ? error.code : 'server' });
+  }
+}

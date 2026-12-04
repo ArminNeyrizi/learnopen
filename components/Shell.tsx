@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  LibraryBig,
+  House,
+  BookOpen,
+  MessageSquareText,
+  Shapes,
+  SquarePen,
+  ClipboardCheck,
+  FolderOpen,
+  ShieldCheck,
+  CircleHelp,
+  Languages,
+  LogIn,
+  Search,
+  Menu,
+  X,
+  UserRound,
+} from 'lucide-react';
+import { useSite } from './shared';
+
+export function Brand() {
+  const { href, t } = useSite();
+  return (
+    <a className="brand" href={href()}>
+      <span className="brand-mark">
+        <LibraryBig size={28} strokeWidth={1.8} />
+      </span>
+      <span className="brand-text">
+        <b>{t('یونی‌پدیا', 'Unipedia')}</b>
+        <small>{t('دانشنامهٔ دانشگاهی', 'Academic encyclopedia')}</small>
+      </span>
+    </a>
+  );
+}
+export default function Shell({ view, children }: { view: string; children: React.ReactNode }) {
+  const { en, t, href, path, query, user } = useSite();
+  const [open, setOpen] = useState(false);
+  const search = useRef<HTMLInputElement>(null),
+    toggle = useRef<HTMLButtonElement>(null);
+  const side = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open || !side.current) return;
+    const links = Array.from(side.current.querySelectorAll<HTMLElement>('a,button'));
+    links[0]?.focus();
+    const saved = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const first = links[0],
+        last = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener('keydown', trap);
+    return () => {
+      document.body.style.overflow = saved;
+      document.removeEventListener('keydown', trap);
+    };
+  }, [open]);
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        search.current?.focus();
+      }
+      if (event.key === 'Escape') {
+        setOpen(false);
+        if (open) toggle.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handle);
+    return () => window.removeEventListener('keydown', handle);
+  }, [open]);
+  const other =
+    '/' +
+    (en ? 'fa' : 'en') +
+    (path.length ? '/' + path.join('/') : '') +
+    (Object.keys(query).length ? '?' + new URLSearchParams(query) : '');
+  const nav = (slug: string, label: string, Icon: typeof House, active = false) => (
+    <a
+      key={slug}
+      className={'side-link ' + (active ? 'active' : '')}
+      aria-current={active ? 'page' : undefined}
+      href={href(slug)}
+    >
+      <Icon size={19} />
+      {label}
+    </a>
+  );
+  return (
+    <div className="app-shell">
+      <a className="skip" href="#main">
+        {t('رفتن به محتوا', 'Skip to content')}
+      </a>
+      {open && (
+        <button
+          className="shade"
+          tabIndex={-1}
+          aria-label={t('بستن فهرست', 'Close menu')}
+          onClick={() => setOpen(false)}
+        />
+      )}
+      <aside ref={side} id="sidebar" className={'sidebar ' + (open ? 'shown' : '')}>
+        <div className="brand-row">
+          <Brand />
+          <button
+            className="mobile-only icon-button"
+            aria-label={t('بستن', 'Close')}
+            onClick={() => {
+              setOpen(false);
+              toggle.current?.focus();
+            }}
+          >
+            <X />
+          </button>
+        </div>
+        <nav aria-label={t('منوی اصلی', 'Main menu')}>
+          <p className="nav-heading">{t('دانشنامه', 'Encyclopedia')}</p>
+          {nav('', t('صفحهٔ اصلی', 'Home'), House, view === 'home')}
+          {nav('articles', t('مقاله‌ها', 'Articles'), BookOpen, view === 'articles')}
+          {nav(
+            'questions',
+            t('بانک سؤال', 'Question bank'),
+            MessageSquareText,
+            view === 'questions',
+          )}
+          {nav(
+            'subjects',
+            t('رشته‌ها و درس‌ها', 'Fields and courses'),
+            Shapes,
+            view === 'subjects',
+          )}
+          <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>
+          {nav('new', t('ارسال مطلب', 'Submit content'), SquarePen, view === 'new')}
+          {nav('me', t('مشارکت‌های من', 'My contributions'), FolderOpen, view === 'me')}
+          {user &&
+            ['reviewer', 'admin'].includes(user.role) &&
+            nav('review', t('صف بازبینی', 'Review queue'), ClipboardCheck, view === 'review')}
+          {user?.role === 'admin' &&
+            nav('admin', t('مدیریت کاربران', 'Manage users'), ShieldCheck, view === 'admin')}
+        </nav>
+        <div className="side-bottom">
+          {nav('guide', t('راهنمای مشارکت', 'Contributor guide'), CircleHelp, view === 'guide')}
+          <span className="side-word" lang="en" dir="ltr">
+            Unipedia<span> / </span> {t('فارسی', 'English')}
+          </span>
+        </div>
+      </aside>
+      <div className="main-column">
+        <header className="topbar">
+          <button
+            ref={toggle}
+            className="mobile-only icon-button"
+            aria-expanded={open}
+            aria-controls="sidebar"
+            aria-label={t('منوی اصلی', 'Main menu')}
+            onClick={() => setOpen(true)}
+          >
+            <Menu />
+          </button>
+          <form className="top-search" action={href('search')} role="search">
+            <button aria-label={t('جست‌وجو', 'Search')}>
+              <Search size={18} />
+            </button>
+            <input
+              ref={search}
+              name="q"
+              maxLength={200}
+              aria-label={t('جست‌وجو در دانشنامه', 'Search encyclopedia')}
+              defaultValue={query.q || ''}
+              placeholder={t('جست‌وجو در یونی‌پدیا…', 'Search Unipedia…')}
+            />
+            <kbd dir="ltr">Ctrl K</kbd>
+          </form>
+          <div className="head-tools">
+            <a href={other} className="lang">
+              <Languages size={17} />
+              <span>{en ? 'فارسی' : 'EN'}</span>
+            </a>
+            <span className="vertical-rule" />
+            <a className="account-link" href={href(user ? 'me' : 'signin')}>
+              {user ? <UserRound size={17} /> : <LogIn size={17} />}
+              <span>{user ? user.name : t('ورود / ثبت‌نام', 'Sign in / Join')}</span>
+            </a>
+          </div>
+        </header>
+        <main id="main" className="main-inner">
+          {children}
+        </main>
+        <footer>
+          <a href="/docs">{t('مستندات توسعه','Development docs')}</a>
+          <span>{t('یونی‌پدیا · دانشنامهٔ دانشگاهی', 'Unipedia · Academic encyclopedia')}</span>
+          <a href={href('guide')}>
+            {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
+          </a>
+        </footer>
+      </div>
+    </div>
+  );
+}

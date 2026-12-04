@@ -1,0 +1,223 @@
+import { createContext, useContext } from 'react';
+import {
+  Activity,
+  Atom,
+  Braces,
+  ChartNoAxesCombined,
+  Sigma,
+  BookOpen,
+  Layers3,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { fields, art } from '../server/catalog.mjs';
+
+export type User = { id: number; name: string; role: string; bio: string; email?: string };
+export type Card = {
+  id: number;
+  revisionId: number;
+  kind: string;
+  demo: number;
+  title: string;
+  summary: string;
+  field: string;
+  course: string;
+  topic: string;
+  language: string;
+  difficulty: string;
+  author_id: number;
+  author: string;
+  reviewed_at: string;
+  created_at: string;
+};
+export type Revision = Card & {
+  quiz?:string;
+  entry_id: number;
+  current_id: number | null;
+  base_id: number | null;
+  body: string;
+  solution: string;
+  refs: string;
+  status: string;
+  feedback: string;
+  reviewer: string | null;
+  filename: string | null;
+  html?: string;
+  solutionHtml?: string;
+};
+export type Taxon = { field: string; course: string; topic: string; n: number };
+export type Query = Record<string, string>;
+export type Page = {
+  view: string;
+  item?: Revision;
+  current?: Revision | null;
+  base?: Revision | null;
+  events?: { action: string; note: string; created_at: string; name: string }[];
+  featured?: Card[];
+  questions?: Card[];
+  items?: any[];
+  profile?: User;
+  related?: Card[];
+  history?: { id: number; title: string; author: string; reviewed_at: string }[];
+  taxonomy?: Taxon[];
+  counts?: { kind: string; n: number }[];
+  courses?: number;
+  total?: number;
+  page?: number;
+  status?: string;
+  next?: string;
+};
+export const Site = createContext({
+  en: false,
+  user: null as User | null,
+  query: {} as Query,
+  path: [] as string[],
+});
+export function useSite() {
+  const state = useContext(Site);
+  const t = (fa: string, en: string) => (state.en ? en : fa);
+  const href = (page = '', params: Query = {}) => {
+    const args = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
+    return (
+      '/' +
+      (state.en ? 'en' : 'fa') +
+      (page ? '/' + page : '') +
+      (args.size ? '?' + args.toString() : '')
+    );
+  };
+  return {
+    ...state,
+    t,
+    href,
+    number: (n: number) => new Intl.NumberFormat(state.en ? 'en' : 'fa').format(n),
+    date: (s: string) =>
+      s
+        ? new Intl.DateTimeFormat(state.en ? 'en-GB' : 'fa-IR', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          }).format(new Date(s.replace(' ', 'T') + 'Z'))
+        : '',
+  };
+}
+export function Chevron({ size = 16 }: { size?: number }) {
+  const { en } = useSite();
+  const Icon = en ? ChevronRight : ChevronLeft;
+  return <Icon size={size} aria-hidden />;
+}
+export const iconMap: Record<string, typeof Activity> = {
+  math: Sigma,
+  physics: Atom,
+  computing: Braces,
+  statistics: ChartNoAxesCombined,
+};
+export function Field({ id }: { id: string }) {
+  const { en } = useSite();
+  return <>{(fields as Record<string, string[]>)[id]?.[en ? 1 : 0] || id}</>;
+}
+export function Role({ role }: { role: string }) {
+  const { t } = useSite();
+  return (
+    <>
+      {
+        (
+          {
+            student: t('دانشجو', 'Student'),
+            contributor: t('مشارکت‌کننده', 'Contributor'),
+            reviewer: t('بازبین', 'Reviewer'),
+            admin: t('مدیر', 'Administrator'),
+          } as Record<string, string>
+        )[role]
+      }
+    </>
+  );
+}
+export function Status({ value }: { value: string }) {
+  const { t } = useSite();
+  return (
+    <span className={'status ' + value}>
+      {
+        (
+          {
+            approved: t('منتشرشده', 'Published'),
+            pending: t('در انتظار بازبینی', 'Pending review'),
+            rejected: t('ردشده', 'Rejected'),
+            changes: t('نیاز به اصلاح', 'Changes requested'),
+          } as Record<string, string>
+        )[value]
+      }
+    </span>
+  );
+}
+export function Heading({
+  children,
+  description,
+}: {
+  children: React.ReactNode;
+  description?: string;
+}) {
+  return (
+    <div className="page-heading">
+      <h1>{children}</h1>
+      {description && <p>{description}</p>}
+    </div>
+  );
+}
+export function Empty() {
+  const { t } = useSite();
+  return (
+    <div className="empty">
+      <Layers3 size={28} />
+      <p>{t('موردی برای نمایش وجود ندارد.', 'No items to display.')}</p>
+    </div>
+  );
+}
+export function ContentCard({ card }: { card: Card }) {
+  const { t, href } = useSite();
+  const Icon = iconMap[card.field] || BookOpen;
+  return (
+    <a className="article-card" href={href('entry/' + card.id)}>
+      <div className={'cover ' + card.field}>
+        <img
+          src={'/art/' + (art as Record<string, string>)[card.field] + '.png'}
+          alt=""
+          loading="lazy"
+        />
+        <span className="cover-label">
+          <Icon size={14} />
+          <Field id={card.field} />
+        </span>
+      </div>
+      <div className="card-copy" dir="auto">
+        <h3>{card.title}</h3>
+        <p>{card.summary}</p>
+      </div>
+      <div className="card-meta">
+        <span>
+          <BookOpen size={14} />
+          <bdi>{card.course}</bdi>
+        </span>
+        {card.demo === 1 && <small>{t('نمونه', 'Demo')}</small>}
+      </div>
+    </a>
+  );
+}
+export function Pagination({ page, total, view }: { page: number; total: number; view: string }) {
+  const { t, href, query, number } = useSite();
+  if (total <= 18 && page === 1) return null;
+  return (
+    <nav className="pager">
+      {page > 1 && (
+        <a href={href(view, { ...query, page: String(page - 1) })}>
+          {t('صفحهٔ قبل', 'Previous page')}
+        </a>
+      )}
+      <span>
+        {number(page)} / {number(Math.max(1, Math.ceil(total / 18)))}
+      </span>
+      {page * 18 < total && (
+        <a href={href(view, { ...query, page: String(page + 1) })}>{t('صفحهٔ بعد', 'Next page')}</a>
+      )}
+    </nav>
+  );
+}

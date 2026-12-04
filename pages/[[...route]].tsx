@@ -1,0 +1,138 @@
+import Head from 'next/head';
+import type { GetServerSideProps } from 'next';
+import { database } from '../server/runtime.mjs';
+import { viewer } from '../server/auth.mjs';
+import { loadPage } from '../server/queries.mjs';
+import { renderMarkdown } from '../server/render.mjs';
+import { Problem } from '../server/errors.mjs';
+import { Site, Heading, type Page, type Query, type User } from '../components/shared';
+import Shell from '../components/Shell';
+import { Home, Listing, Subjects } from '../components/Library';
+import { Gate, Auth, Editor } from '../components/Forms';
+import { Reading, ActivityView, Guide } from '../components/Reading';
+
+type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
+export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
+  const segments = Array.isArray(ctx.params?.route) ? ctx.params.route : [];
+  const en = segments[0] === 'en';
+  const path = ['fa', 'en'].includes(segments[0]) ? segments.slice(1) : segments;
+  const query = Object.fromEntries(
+    Object.entries(ctx.query).filter(([k, v]) => k !== 'route' && typeof v === 'string'),
+  ) as Query;
+  const db = database();
+  const user = (await viewer(db, ctx.req)) as User | null;
+  ctx.res.setHeader('Cache-Control', 'private, no-store');
+  ctx.res.setHeader('Vary', 'Cookie');
+  try {
+    const data = (await loadPage(
+      db,
+      path,
+      { ...query, ui: en ? 'en' : 'fa' },
+      user,
+    )) as unknown as Page;
+    if (data.item && ['entry', 'revision'].includes(data.view)) {
+      const locale = en ? 'en' : 'fa';
+      const terms = Array.from(
+        new Set(
+          Array.from(
+            (data.item.body + ' ' + data.item.solution).matchAll(/\[\[([^\[\]\n]{1,120})\]\]/g),
+            (m) => m[1].trim(),
+          ),
+        ),
+      ).slice(0, 100);
+      const concepts = new Map<string, string>();
+      if (terms.length) {
+        const rows = await db
+          .prepare(
+            "SELECT e.id,r.title FROM entries e JOIN revisions r ON r.id=e.current_id WHERE e.kind='article' AND r.title IN (" +
+              terms.map(() => '?').join(',') +
+              ') ORDER BY e.id DESC',
+          )
+          .all(...terms);
+        for (const row of rows) concepts.set(String(row.title), '/' + locale + '/entry/' + row.id);
+      }
+      data.item.html = renderMarkdown(data.item.body, { locale, concepts });
+      data.item.solutionHtml = renderMarkdown(data.item.solution, { locale, concepts });
+    }
+    return { props: { data, en, user, path, query } };
+  } catch (error) {
+    if (!(error instanceof Problem)) throw error;
+    ctx.res.statusCode = error.status;
+    return {
+      props: {
+        data: { view: error.status === 404 ? 'missing' : 'forbidden' },
+        en,
+        user,
+        path,
+        query,
+      },
+    };
+  }
+};
+export default function Unipedia(props: Props) {
+  const { data, en } = props;
+  const v = data.view;
+  const titles: Record<string, [string, string]> = {
+    home: ['دانشنامهٔ دانشگاهی', 'Academic encyclopedia'],
+    articles: ['مقاله‌ها', 'Articles'],
+    questions: ['بانک سؤال', 'Question bank'],
+    subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
+    search: ['نتایج جست‌وجو', 'Search results'],
+    new: ['ارسال مطلب', 'Submit content'],
+    review: ['صف بازبینی', 'Review queue'],
+    admin: ['مدیریت کاربران', 'Manage users'],
+    signin: ['ورود', 'Sign in'],
+    signup: ['ساخت حساب', 'Create account'],
+    me: ['مشارکت‌های من', 'My contributions'],
+    guide: ['راهنمای مشارکت', 'Contributor guide'],
+    forbidden: ['دسترسی محدود', 'Access restricted'],
+    missing: ['صفحه پیدا نشد', 'Page not found'],
+    gate: ['ورود به حساب', 'Sign in'],
+  };
+  const title = data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  let content;
+  if (v === 'home') content = <Home data={data} />;
+  else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
+  else if (v === 'subjects') content = <Subjects data={data} />;
+  else if (['entry', 'history', 'revision'].includes(v)) content = <Reading data={data} />;
+  else if (['new', 'edit'].includes(v)) content = <Editor data={data} />;
+  else if (['me', 'admin', 'review', 'profile'].includes(v)) content = <ActivityView data={data} />;
+  else if (v === 'signin' || v === 'signup') content = <Auth signup={v === 'signup'} />;
+  else if (v === 'gate') content = <Gate next={data.next} />;
+  else if (v === 'guide') content = <Guide />;
+  else
+    content = (
+      <div className="panel">
+        <Heading>
+          {v === 'missing'
+            ? en
+              ? 'Page not found'
+              : 'صفحه پیدا نشد'
+            : en
+              ? 'Access restricted'
+              : 'دسترسی محدود است'}
+        </Heading>
+        <a href={en ? '/en' : '/fa'}>{en ? 'Back to encyclopedia' : 'بازگشت به دانشنامه'}</a>
+      </div>
+    );
+  return (
+    <Site.Provider value={props}>
+      <Head>
+        <title>
+          {title} | {en ? 'Unipedia' : 'یونی‌پدیا'}
+        </title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="description"
+          content={
+            en
+              ? 'A collaborative encyclopedia for university study.'
+              : 'دانشنامهٔ مشارکتی دانشگاهی، مقاله‌های درسی و بانک سؤال با پاسخ تشریحی.'
+          }
+        />
+        <link rel="icon" href="/icon.svg" />
+      </Head>
+      <Shell view={v}>{content}</Shell>
+    </Site.Provider>
+  );
+}
