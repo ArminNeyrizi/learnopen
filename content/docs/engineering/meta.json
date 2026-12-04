@@ -1,9 +1,0 @@
-{
-  "title": "راهنمای مهندسی",
-  "pages": [
-    "data-and-auth",
-    "api",
-    "deployment"
-  ],
-  "defaultOpen": true
-}

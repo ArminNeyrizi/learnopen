@@ -2,7 +2,7 @@
 
 Read the current official product documents before product changes:
 https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product
-Relevant pages: mission, knowledge, recommendations, ux-first, learning-journey, assessment-strategy, assessment-workspace, assessment-competitors, roadmap. Repository documentation is in content/docs.
+Relevant pages: mission, knowledge, recommendations, ux-first, learning-journey, assessment-strategy, assessment-workspace, assessment-competitors, roadmap. This native product document space is the single source of truth for product strategy, design decisions and roadmap. Do not maintain a parallel Fumadocs or MDX documentation site. Preserve technical repository notes and license notices where needed. Product documentation is managed by its owner in Unipedia; do not overwrite existing published revisions.
 
 ## Product principles
 - Learn Everything. Unified Knowledge, Personalized Learning. Learn from Everyone.
