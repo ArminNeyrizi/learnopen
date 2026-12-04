@@ -1,4 +1,3 @@
-import {useState} from 'react';
 import {
   BookOpen,
   CalendarDays,
@@ -24,6 +23,7 @@ import {
 } from './shared';
 import { ReviewForm, ProfileForm, Signout, RoleForm } from './Forms';
 import { VideoLibrary } from './VideoLibrary';
+import { FeedbackPanel,ScoredPractice,ProfileExtras } from './Social';
 import { parseReferences } from '../lib/video-references.mjs';
 import { circuitCourse } from '../server/courses.mjs';
 
@@ -34,10 +34,6 @@ function Sources({ item }: { item: Revision }) {
   return <section className="references"><h2>{t('منابع و مطالعهٔ بیشتر','References and further reading')}</h2><ul>
     {refs.map(ref=><li key={ref.url}><a href={ref.url} rel="noopener noreferrer" target="_blank"><bdi>{ref.title}</bdi> <ExternalLink size={13}/></a></li>)}
   </ul></section>;
-}
-function Practice({quiz}:{quiz:string}){
- const {t}=useSite();const [pick,setPick]=useState(0);const {choices,correct}=JSON.parse(quiz);
- return <fieldset><legend>{t('یک گزینه را انتخاب کنید','Choose an answer')}</legend>{choices.map((choice:string,i:number)=><label className="checkbox" key={i}><input type="radio" name="practice" checked={pick===i+1} onChange={()=>setPick(i+1)}/>{choice}</label>)}<p aria-live="polite">{pick?(pick===correct?t('پاسخ درست است.','Correct.'):t('پاسخ درست نیست. راه‌حل را بررسی کنید.','Incorrect. Check the worked solution.')):''}</p></fieldset>;
 }
 export function Reading({ data }: { data: Page }) {
   const { t, href, date, user, number } = useSite();
@@ -68,10 +64,11 @@ export function Reading({ data }: { data: Page }) {
         <h1 dir="auto">{r.title}</h1>
         <p dir="auto">{r.summary}</p>
         <div className="byline">
-          <a href={href('profile/' + r.author_id)}>
+          <a href={href('profile/' + (r.creator_id||r.author_id))}>
             <UserRound size={15} />
-            {r.author}
+            {r.kind==='question'?t('طراح سؤال:','Question author:'):t('نویسنده:','Author:')} {r.creator_name||r.author}
           </a>
+          {r.creator_id&&r.creator_id!==r.author_id&&<a href={href('profile/'+r.author_id)}>{t('ویرایش نسخه:','Revision editor:')} {r.author}</a>}
           <span>
             <CalendarDays size={15} />
             {date(r.reviewed_at || r.created_at)}
@@ -137,7 +134,7 @@ export function Reading({ data }: { data: Page }) {
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
             <div className="prose" dangerouslySetInnerHTML={{ __html: r.html || '' }} />
-              {r.quiz&&<Practice quiz={r.quiz}/>}
+              {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
                 <summary>{t('مشاهدهٔ پاسخ تشریحی', 'Show worked solution')}</summary>
@@ -153,6 +150,7 @@ export function Reading({ data }: { data: Page }) {
             <VideoLibrary key={r.id} item={r}/>
             <Sources item={r} />
           </article>
+          {data.entryActivity&&<FeedbackPanel key={r.id} item={r} activity={data.entryActivity}/>}
           {revision && data.base && (
             <details className="panel">
               <summary>{t('مقایسه با نسخهٔ پایه', 'Compare with base revision')}</summary>
@@ -251,6 +249,7 @@ export function ActivityView({ data }: { data: Page }) {
           {!publicProfile && <Signout />}
         </div>
       )}
+      {publicProfile&&data.profileSocial&&<ProfileExtras id={account!.id} social={data.profileSocial}/>}
       {!queue && !publicProfile && (
         <>
           <ProfileForm />

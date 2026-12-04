@@ -19,6 +19,11 @@ import {
   UserRound,
   Sun,
   Moon,
+  Route,
+  Trophy,
+  Users,
+  ChartNoAxesCombined,
+  Flag,
 } from 'lucide-react';
 import { useSite } from './shared';
 
@@ -144,12 +149,18 @@ export default function Shell({ view, children }: { view: string; children: Reac
             Shapes,
             view === 'subjects',
           )}
+          {nav('paths',t('مسیرهای یادگیری','Learning paths'),Route,view==='paths'||view==='path')}
+          <p className="nav-heading next">{t('یادگیری و جامعه','Learn and connect')}</p>
+          {nav('dashboard',t('داشبورد من','My dashboard'),ChartNoAxesCombined,view==='dashboard')}
+          {nav('community',t('جامعه و دوستان','Community and friends'),Users,view==='community')}
+          {nav('leaderboard',t('رتبه‌بندی','Leaderboard'),Trophy,view==='leaderboard')}
           <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>
           {nav('new', t('ارسال مطلب', 'Submit content'), SquarePen, view === 'new')}
           {nav('me', t('مشارکت‌های من', 'My contributions'), FolderOpen, view === 'me')}
           {user &&
             ['reviewer', 'admin'].includes(user.role) &&
             nav('review', t('صف بازبینی', 'Review queue'), ClipboardCheck, view === 'review')}
+          {user&&['reviewer','admin'].includes(user.role)&&nav('reports',t('صف گزارش‌ها','Report queue'),Flag,view==='reports')}
           {user?.role === 'admin' &&
             nav('admin', t('مدیریت کاربران', 'Manage users'), ShieldCheck, view === 'admin')}
         </nav>
@@ -195,7 +206,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
               <span>{en ? 'فارسی' : 'EN'}</span>
             </a>
             <span className="vertical-rule" />
-            <a className="account-link" href={href(user ? 'me' : 'signin')}>
+            <a className="account-link" href={href(user ? 'dashboard' : 'signin')}>
               {user ? <UserRound size={17} /> : <LogIn size={17} />}
               <span>{user ? user.name : t('ورود / ثبت‌نام', 'Sign in / Join')}</span>
             </a>

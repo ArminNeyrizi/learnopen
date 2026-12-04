@@ -64,7 +64,7 @@ export function Questions({ items }: { items: Card[] }) {
             <div>
               <h3 dir="auto">{row.title}</h3>
               <small>
-                <bdi>{row.course}</bdi> · <bdi>{row.topic}</bdi>
+                <bdi>{row.course}</bdi> · <bdi>{row.topic}</bdi> · {t('طراح:','Author:')} <bdi>{row.creator_name||row.author}</bdi>
                 {row.demo ? ' · ' + t('نمونه', 'Demo') : ''}
               </small>
             </div>
@@ -226,6 +226,7 @@ export function Listing({ data }: { data: Page }) {
             ? t('بانک سؤال', 'Question bank')
             : t('مقاله‌های دانشنامه', 'Encyclopedia articles')}
       </Heading>
+      {q&&<a className="button primary" href={href('new',{kind:'question',field:query.field||'',course:query.course||'',topic:query.topic||''})}><SquarePen size={17}/>{t('طرح سؤال جدید','Create a question')}</a>}
       <form className="panel filters" action={href(data.view)}>
         <label className="wide">
           {t('عبارت جست‌وجو', 'Search term')}

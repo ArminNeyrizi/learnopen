@@ -240,13 +240,13 @@ export function ProfileForm() {
   );
 }
 export function Editor({ data }: { data: Page }) {
-  const { t, href, user } = useSite();
+  const { t, href, user,query } = useSite();
   const r = data.item;
   const quiz=r?.quiz?JSON.parse(r.quiz):null;
   const [refs,setRefs]=useState(r?.refs || '');
   const req = useSend();
   const [kind, setKind] = useState(
-    r?.kind || (canWriteArticle(user?.role) ? 'article' : 'question'),
+    r?.kind || (query.kind==='question'?'question':canWriteArticle(user?.role) ? 'article' : 'question'),
   );
   const retry = r?.status === 'changes',
     stale = retry && r?.base_id !== r?.current_id;
@@ -330,7 +330,7 @@ export function Editor({ data }: { data: Page }) {
         <div className="form-grid">
           <label>
             {t('رشته', 'Field')}
-            <select name="field" defaultValue={r?.field || 'math'}>
+            <select name="field" defaultValue={r?.field || (Object.hasOwn(fields,query.field||'')?query.field:'math')}>
               {Object.keys(fields).map((f) => (
                 <option value={f} key={f}>
                   <Field id={f} />
@@ -340,11 +340,11 @@ export function Editor({ data }: { data: Page }) {
           </label>
           <label>
             {t('درس', 'Course')}
-            <input name="course" required dir="auto" maxLength={100} defaultValue={r?.course} />
+            <input name="course" required dir="auto" maxLength={100} defaultValue={r?.course||query.course?.slice(0,100)||''} />
           </label>
           <label>
             {t('مبحث', 'Topic')}
-            <input name="topic" required dir="auto" maxLength={100} defaultValue={r?.topic} />
+            <input name="topic" required dir="auto" maxLength={100} defaultValue={r?.topic||query.topic?.slice(0,100)||''} />
           </label>
           {kind === 'question' && (
             <label>

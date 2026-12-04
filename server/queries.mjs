@@ -1,13 +1,14 @@
 import { normalize, isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
 import { circuitCourse } from './courses.mjs';
+import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
 
 const listColumns =
-  'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,r.reviewed_at,r.created_at';
+  'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
 const listing =
-  ' FROM entries e JOIN revisions r ON r.id=e.current_id JOIN users u ON u.id=r.author_id ';
+  ' FROM entries e JOIN revisions r ON r.id=e.current_id JOIN users u ON u.id=r.author_id JOIN users cu ON cu.id=e.creator_id ';
 const details =
-  'SELECT r.*,e.kind,e.demo,e.current_id,u.name AS author,v.name AS reviewer,f.filename FROM revisions r JOIN entries e ON r.entry_id=e.id JOIN users u ON u.id=r.author_id LEFT JOIN users v ON v.id=r.reviewer_id LEFT JOIN files f ON f.id=r.file_id ';
+  'SELECT r.*,e.kind,e.demo,e.current_id,e.creator_id,cu.name AS creator_name,u.name AS author,v.name AS reviewer,f.filename FROM revisions r JOIN entries e ON r.entry_id=e.id JOIN users u ON u.id=r.author_id JOIN users cu ON cu.id=e.creator_id LEFT JOIN users v ON v.id=r.reviewer_id LEFT JOIN files f ON f.id=r.file_id ';
 export async function authorizedRevision(db, id, user) {
   const row = await db.prepare(details + 'WHERE r.id=?').get(id);
   requireThat(
@@ -71,8 +72,9 @@ async function publicHistory(db, entryId) {
 export async function loadPage(db, path, query, user) {
   const [view = 'home', idText] = path;
   const id = Number(idText) || 0;
-  const protectedViews = ['new', 'edit', 'review', 'me', 'admin'];
+  const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports'];
   if (protectedViews.includes(view) && !user) return { view: 'gate', next: path.join('/') };
+  if (['paths','path','dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
   if (view === 'home') {
     const featured = await db
       .prepare(
@@ -132,7 +134,7 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    return { view, item, history: await publicHistory(db, id), related };
+    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user)}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
     const item = await authorizedRevision(db, id, user);
@@ -188,7 +190,7 @@ export async function loadPage(db, path, query, user) {
           " WHERE EXISTS(SELECT 1 FROM revisions a WHERE a.entry_id=e.id AND a.author_id=? AND a.status='approved') ORDER BY r.reviewed_at DESC,r.id DESC",
       )
       .all(id);
-    return { view, profile, items };
+    return { view, profile, items, profileSocial:await profileSocial(db,id,user) };
   }
   if (view === 'admin') {
     requireThat(user.role === 'admin', 'forbidden', 403);

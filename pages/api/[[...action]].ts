@@ -7,6 +7,7 @@ import { review, propose, changeRole } from '../../server/workflow.mjs';
 import { authorizedRevision } from '../../server/queries.mjs';
 import { uploadObject, downloadObject, removeObject } from '../../server/storage.mjs';
 import { discoverVideos } from '../../server/video-search.mjs';
+import { socialActions,socialWrite } from '../../server/social.mjs';
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -64,6 +65,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Re-read the current session and role after awaiting the upload and its validation.
     user = await viewer(db, req);
     requireThat(user, 'signin', 401);
+    if (socialActions.includes(action)) {
+      if(action==='friend'&&data.action==='request')await limit(db,'friend-request:'+user.id,12,3600);
+      if(action==='report-content')await limit(db,'content-report:'+user.id,10,3600);
+      return res.json(await socialWrite(db,user,action,id,data));
+    }
     if (action === 'video-search') {
       const query=textValue(data.query,160);
       requireThat(query.trim().length>=2,'invalid_fields');

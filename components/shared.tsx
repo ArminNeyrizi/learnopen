@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { EntryActivity, Dashboard, Board, Community, ProfileSocial, LearningPath, PathSection } from './social-types';
 import {
   Activity,
   Atom,
@@ -28,6 +29,8 @@ export type Card = {
   difficulty: string;
   author_id: number;
   author: string;
+  creator_id?: number;
+  creator_name?: string;
   reviewed_at: string;
   created_at: string;
 };
@@ -67,6 +70,14 @@ export type Page = {
   page?: number;
   status?: string;
   next?: string;
+  entryActivity?: EntryActivity;
+  profileSocial?: ProfileSocial;
+  dashboard?: Dashboard;
+  leaderboard?: Board;
+  community?: Community;
+  paths?: LearningPath[];
+  learningPath?: LearningPath;
+  pathSections?: PathSection[];
 };
 export const Site = createContext({
   en: false,

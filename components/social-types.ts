@@ -1,0 +1,12 @@
+export type Feedback = {likes:number;dislikes:number;mine:number;reported:boolean};
+export type EntryActivity = {feedback:Feedback;read:boolean;attempt:{correct:number;revision_id:number}|null};
+export type Preferences = {goal:string;personalize:number;share_rank:number};
+export type Score = {reads:number;attempts:number;correct:number;questions:number;articles:number;edits:number;learningXP:number;contributionXP:number};
+export type RankedMember = {id:number;name:string;points:number;rank:number};
+export type Board = {learning:RankedMember[];contribution:RankedMember[];myLearning:number|null;myContribution:number|null};
+export type Concept = {id:number;title:string;topic:string;course:string;field:string;kind:string};
+export type LearningPath = {slug:string;kind:string;title:string;en:string;description:string;enDescription:string;sections:{title:string;en:string;topics:string[]}[]};
+export type PathSection = {title:string;en:string;topics:{title:string;entry:Concept|null}[]};
+export type Dashboard = {preferences:Preferences;score:Score;series:{day:string;reads:number;attempts:number}[];friends:number;recommendations:(Concept&{source:string})[];myLearning:number|null;myContribution:number|null};
+export type Community = {friends:{id:number;name:string;status:string;sender_id:number}[];blocked:{id:number;name:string}[];found:{id:number;name:string}[];activity:{id:number;title:string;kind:string;course:string;member_id:number;name:string}[]};
+export type ProfileSocial = {isMember:boolean;state:string;score:Pick<Score,'learningXP'|'contributionXP'>|null};

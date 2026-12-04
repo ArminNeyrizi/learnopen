@@ -11,6 +11,7 @@ import { Home, Listing, Subjects } from '../components/Library';
 import { Gate, Auth, Editor } from '../components/Forms';
 import { Reading, ActivityView, Guide } from '../components/Reading';
 import { CircuitCourse } from '../components/CircuitCourse';
+import { DashboardView,CommunityView,PathsView,ReportsView,LeaderboardView } from '../components/Social';
 
 type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -79,6 +80,7 @@ export default function Unipedia(props: Props) {
     questions: ['بانک سؤال', 'Question bank'],
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
     course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
+    paths:['مسیرهای یادگیری','Learning paths'],path:['مسیر یادگیری','Learning path'],dashboard:['داشبورد یادگیری','Learning dashboard'],community:['جامعه و دوستان','Community and friends'],leaderboard:['رتبه‌بندی','Leaderboard'],reports:['صف گزارش‌ها','Report queue'],
     search: ['نتایج جست‌وجو', 'Search results'],
     new: ['ارسال مطلب', 'Submit content'],
     review: ['صف بازبینی', 'Review queue'],
@@ -97,6 +99,11 @@ export default function Unipedia(props: Props) {
   else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
   else if (v === 'subjects') content = <Subjects data={data} />;
   else if (v === 'course') content = <CircuitCourse data={data} />;
+  else if(v==='paths'||v==='path')content=<PathsView data={data}/>;
+  else if(v==='dashboard')content=<DashboardView data={data}/>;
+  else if(v==='community')content=<CommunityView data={data}/>;
+  else if(v==='leaderboard')content=<LeaderboardView data={data}/>;
+  else if(v==='reports')content=<ReportsView data={data}/>;
   else if (['entry', 'history', 'revision'].includes(v)) content = <Reading data={data} />;
   else if (['new', 'edit'].includes(v)) content = <Editor data={data} />;
   else if (['me', 'admin', 'review', 'profile'].includes(v)) content = <ActivityView data={data} />;

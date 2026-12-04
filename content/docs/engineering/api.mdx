@@ -43,3 +43,7 @@ description: "مسیرهای موجود و قواعد درخواست"
 ## کشف ویدیوهای مرتبط
 
 `POST /api/video-search` برای کاربران واردشده با بدنهٔ JSON شامل `query` (۲ تا ۱۶۰ نویسه) و `language` اجرا می‌شود. همان کنترل مبدأ و محدودیت نرخ موجود اعمال می‌شود. ابتدا منابع نسخه‌های منتشرشده جست‌وجو می‌شوند. متغیر محیطی سمت سرور `YOUTUBE_API_KEY` جست‌وجوی اختیاری YouTube Data API v3 را فعال می‌کند. در صورت نبود کلید یا خطای سرویس، نتایج داخلی باقی می‌مانند. کلید در مرورگر قرار نمی‌گیرد و جست‌وجو خودکار مطلبی را منتشر نمی‌کند.
+
+## API یادگیری اجتماعی
+
+تمام عملیات زیر POST و نیازمند نشست معتبر و هدر کنترل مبدأ موجود هستند: `reaction/:entryId` (revisionId,value)، `report-content/:entryId` (revisionId,reason,note)، `report-review/:reportId` (decision,note؛ بازبین مستقل)، `friend/:userId` (action)، `preferences` (goal,personalize,shareRank)، `read/:entryId` (completed)، `attempt/:entryId` (revisionId,choice). اعتبارسنجی مجوز و امتیاز در سرور انجام می‌شود. جداول جدید در اسکیمای خصوصی unipedia با دسترسی محدود نقش سرور و RLS قرار دارند؛ سطح دسترسی کاربران با نشست داخلی و کنترل سمت سرور اعمال می‌شود.

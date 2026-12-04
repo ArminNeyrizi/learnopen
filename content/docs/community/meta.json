@@ -3,7 +3,8 @@
   "pages": [
     "contributing",
     "governance",
-    "feedback"
+    "feedback",
+    "social-learning"
   ],
   "defaultOpen": true
 }
