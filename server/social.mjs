@@ -1,3 +1,4 @@
+import {recordPractice} from './practice-review.mjs';
 import { requireThat, textValue } from './errors.mjs';
 import { normalize, isReviewer } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
@@ -129,6 +130,7 @@ export async function socialWrite(db,user,action,id,data) {
       requireThat(quiz&&Array.isArray(quiz.choices)&&quiz.choices.length===4&&Number.isInteger(quiz.correct)&&quiz.correct>=1&&quiz.correct<=4,'invalid_fields');
       const correct=data.choice===quiz.correct;
       if(entry.author_id===user.id||entry.creator_id===user.id)return {correct,recorded:false,first:false,points:0};
+      await recordPractice(db,user.id,id,entry.current_id,correct);
       const saved=await one(db,'SELECT correct FROM practice_attempts WHERE user_id=? AND entry_id=?',user.id,id);
       if(saved)return {correct,recorded:true,first:false,points:0};
       await run(db,'INSERT INTO practice_attempts(user_id,entry_id,revision_id,correct) VALUES(?,?,?,?)',user.id,id,entry.current_id,correct?1:0);

@@ -7,7 +7,7 @@ import {socialWrite,entryActivity,memberScore,leaderboard,collaborativeSuggestio
 function fixture(){
  const db=new DatabaseSync(':memory:');
  db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
- for(const file of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql'])db.exec(readFileSync('migrations/'+file,'utf8'));
+ for(const file of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql','018_assessment_workspace.sql'])db.exec(readFileSync('migrations/'+file,'utf8'));
  for(let i=1;i<=6;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');
  const add=(id,kind,author,demo=0,quiz='')=>{
    db.prepare('INSERT INTO entries(id,kind,creator_id,demo) VALUES(?,?,?,?)').run(id,kind,author,demo);

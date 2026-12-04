@@ -107,3 +107,7 @@ Public career paths `/fa/path/<slug>`, shared skill lessons `/fa/skills` and `/f
 ## Dynamic Ontology & Learning Journey
 
 `/fa/subjects` explores disciplines and courses with bilingual/alias search, faceted filters, and shared knowledge. `/fa/tag/<slug>` resolves stable academic tags. `/fa/paths` explores and compares learning paths, while `?tab=plan` manages multiple private goals and one primary goal. Shared skill self-checks are private, reversible, and never professional certification. Academic maps are indicative, not official curricula. Old field/course and path URLs remain. `npm run test:ontology` tests distinct approved counts, faceted filters, isolated plans and multi-role listings. Taxonomy moderation, merge/split and validated competency evidence remain future work.
+
+## Assessment workspace
+
+`/fa/questions`, `/fa/assessments`, `/fa/test/<id>`, `/fa/review-questions`, `/fa/issues`, `/fa/diagram`, `/fa/question-import`. Timed self-tests with revision snapshots and private saved choices, raw topic reports, error review (1/3/7/14 days), issue lifecycle, constrained vector circuit rendering and atomic CSV/TSV imports into pending review. Personal practice is not a proctored exam or national t-score. Official 1405 archive and coordinated tests are high-priority roadmap work, not imported. Run `npm run test:assessments`.

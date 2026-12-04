@@ -1,3 +1,7 @@
+import {assessmentPage} from './assessment.mjs';
+import {issuePage} from './issues.mjs';
+import {practiceStats} from './practice-review.mjs';
+import {sourceFor} from './question-import.mjs';
 import {ontologyDirectory,ontologyFilter,tagPredicate,entryTags} from './ontology.mjs';
 import {learningPlans,skillCheck} from './learning-plans.mjs';
 import { normalize, isReviewer } from './catalog.mjs';
@@ -12,7 +16,7 @@ import {careerPage} from './career-market.mjs';
 import {getCareer} from './career-catalog.mjs';
 
 const listColumns =
-  'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
+  'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,CASE WHEN length(r.quiz)>0 THEN 1 ELSE 0 END AS has_quiz,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
 const listing =
   ' FROM entries e JOIN revisions r ON r.id=e.current_id JOIN users u ON u.id=r.author_id JOIN users cu ON cu.id=e.creator_id ';
 const details =
@@ -43,6 +47,17 @@ export async function catalog(db, query = {}, kind = null) {
   eq('r.course', query.course);
   eq('r.topic', query.topic);
   eq('r.language', query.language);
+  if(['easy','medium','hard'].includes(query.difficulty))eq('r.difficulty',query.difficulty);
+  if(kind==='question'&&query.format==='quiz')tests.push("r.quiz<>''");
+  if(kind==='question'&&query.format==='written')tests.push("r.quiz=''");
+  const questionJoin=kind==='question'?' LEFT JOIN question_sources qs ON qs.revision_id=r.id ':'';
+  if(kind==='question'&&['general','university','konkur','masters'].includes(query.track))eq("COALESCE(qs.track,'general')",query.track);
+  if(kind==='question'&&/^1[34]\d{2}$/.test(query.year||''))eq('qs.exam_year',Number(query.year));
+  if(kind==='question'&&['original','official','licensed','other'].includes(query.source))eq("COALESCE(qs.source_kind,'other')",query.source);
+  if(kind==='question'&&query.midterm==='1'){
+    const topics=circuitCourse.chapters.slice(0,3).flatMap(c=>c.topics);
+    tests.push('r.field=?','r.course=?','r.topic IN ('+topics.map(()=>'?').join(',')+')');args.push(circuitCourse.field,circuitCourse.course,...topics);
+  }
   const search = normalize(query.q).slice(0, 200);
   if (search) {
     tests.push(
@@ -52,12 +67,12 @@ export async function catalog(db, query = {}, kind = null) {
   }
   const where = tests.length ? 'WHERE ' + tests.join(' AND ') : '';
   const page = Math.min(100000, Math.max(1, parseInt(query.page, 10) || 1));
-  const n = (await db.prepare('SELECT count(*) AS n' + listing + where).get(...args)).n;
+  const n = (await db.prepare('SELECT count(*) AS n' + listing + questionJoin + where).get(...args)).n;
   const items = await db
     .prepare(
       'SELECT ' +
-        listColumns +
-        listing +
+        listColumns + (kind==='question'?",COALESCE(qs.track,'general') AS track,qs.exam_year,qs.source_kind,qs.source_label":"") +
+        listing + questionJoin +
         where +
         ' ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 18 OFFSET ?',
     )
@@ -83,8 +98,11 @@ async function publicHistory(db, entryId) {
 export async function loadPage(db, path, query, user) {
   const [view = 'home', idText] = path;
   const id = Number(idText) || 0;
-  const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports'];
+  const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports','test','review-questions','question-import'];
   if ((protectedViews.includes(view)||classViews.includes(view)||view==='network-reports') && !user) return { view: 'gate', next: path.join('/') };
+  if(['assessments','test','review-questions'].includes(view))return assessmentPage(db,view,path,query,user);
+  if(['issues','issue'].includes(view))return issuePage(db,view,path,query,user);
+  if(['diagram','question-import'].includes(view))return {view};
   if(view==='classrooms')return {view,classes:await classList(db,user)};
   if(view==='classroom'){
     const page=await classPage(db,id,user,query);
@@ -109,7 +127,9 @@ export async function loadPage(db, path, query, user) {
     const page=await loadSocialPage(db,view,path,query,user);
     page.learningPlan=await learningPlans(db,user,view==='path'?idText:'');return page;
   }
-  if (['dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
+  if (['dashboard','community','leaderboard','reports'].includes(view)) {
+    const page=await loadSocialPage(db,view,path,query,user);if(view==='dashboard')page.questionStats=await practiceStats(db,user.id);return page;
+  }
   if (view === 'home') {
     const featured = await db
       .prepare(
@@ -147,6 +167,7 @@ export async function loadPage(db, path, query, user) {
         view === 'search' ? null : view === 'articles' ? 'article' : 'question',
       )),
       taxonomy: await taxonomy(db),
+      ...(view==='questions'?{questionStats:user?await practiceStats(db,user.id):null}:{}),
     };
   if(view==='subjects'||view==='tag'){
     if(view==='tag')requireThat(typeof idText==='string'&&idText.length>0,'missing',404);
@@ -172,7 +193,7 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id)}:{}) };
+    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{})}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
     const item = await authorizedRevision(db, id, user);
@@ -194,7 +215,7 @@ export async function loadPage(db, path, query, user) {
             )
             .all(id)
         : [];
-    return { view, item, base, events };
+    return { view, item, base, events,...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{}) };
   }
   if (view === 'review') {
     requireThat(isReviewer(user.role), 'forbidden', 403);
@@ -229,7 +250,7 @@ export async function loadPage(db, path, query, user) {
     const where=" WHERE r.status='approved' AND "+filter;
     const total=!contentTab?0:Number((await db.prepare('SELECT count(*) AS n'+listing+where).get(...args)).n);
     const items=!contentTab?[]:await db.prepare('SELECT '+listColumns+listing+where+' ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 12 OFFSET ?').all(...args,(page-1)*12);
-    return {view,profile,items,profileSocial:await profileSocial(db,id,user),profileDetails:await profileDetails(db,id,user),profileTab:tab,page,total,documentSpaces,...(profileDocs?{profileDocuments:profileDocs}:{})};
+    return {view,profile,items,...(user?.id===id?{questionStats:await practiceStats(db,id)}:{}),profileSocial:await profileSocial(db,id,user),profileDetails:await profileDetails(db,id,user),profileTab:tab,page,total,documentSpaces,...(profileDocs?{profileDocuments:profileDocs}:{})};
   }
   if (view === 'admin') {
     requireThat(user.role === 'admin', 'forbidden', 403);

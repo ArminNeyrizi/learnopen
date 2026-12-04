@@ -130,6 +130,8 @@ export async function propose(db, user, data, file) {
           )
           .run(previous.file_id, previous.file_id);
       await db.prepare('UPDATE revisions SET quiz=? WHERE id=?').run(quiz,retry.id);
+      // Imported source claims are revision-specific. A resubmission must be reclassified if its statement/choices change.
+      if(kind==='question'&&(retry.body!==body||retry.quiz!==quiz||retry.refs!==refs||retry.title!==title||retry.course!==course||retry.field!==data.field||retry.topic!==topic))await db.prepare('DELETE FROM question_sources WHERE revision_id=?').run(retry.id);
       return { id: retry.id, entryId: entry.id };
     }
     const row = await db

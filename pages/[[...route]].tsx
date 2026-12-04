@@ -1,3 +1,6 @@
+import {IssuesView,IssueView} from '../components/Issues';
+import {DiagramStudio,QuestionImport} from '../components/AuthoringTools';
+import {QuestionBank,AssessmentView,TestView,ReviewQuestionsView} from '../components/Assessments';
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
 import { database,isStaging } from '../server/runtime.mjs';
@@ -88,6 +91,7 @@ export default function Unipedia(props: Props) {
     home: ['دانشنامهٔ دانشگاهی', 'Academic encyclopedia'],
     articles: ['مقاله‌ها', 'Articles'],
     questions: ['بانک سؤال', 'Question bank'],
+    assessments:['آزمون‌های من','My assessments'],test:['آزمون','Test'],'review-questions':['دفترچه اشتباهات','Error notebook'],issues:['ایرادها','Issues'],issue:['ایراد','Issue'],diagram:['طراحی مدار','Circuit diagram studio'],'question-import':['ورود گروهی سؤال','Batch import'],
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
     course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
     paths:['مسیرهای یادگیری','Learning paths'],path:['مسیر یادگیری','Learning path'],dashboard:['داشبورد یادگیری','Learning dashboard'],community:['جامعه و دوستان','Community and friends'],leaderboard:['رتبه‌بندی','Leaderboard'],reports:['صف گزارش‌ها','Report queue'],
@@ -105,10 +109,18 @@ export default function Unipedia(props: Props) {
     missing: ['صفحه پیدا نشد', 'Page not found'],
     gate: ['ورود به حساب', 'Sign in'],
   };
-  const title = (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  const title = (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.issues?.issue?.title || data.testData?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
-  else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
+  else if (v==='questions')content=<QuestionBank data={data}/>;
+  else if(v==='assessments')content=<AssessmentView data={data}/>;
+  else if(v==='test')content=<TestView data={data}/>;
+  else if(v==='review-questions')content=<ReviewQuestionsView data={data}/>;
+  else if(v==='issues')content=<IssuesView data={data}/>;
+  else if(v==='issue')content=<IssueView data={data}/>;
+  else if(v==='diagram')content=<DiagramStudio/>;
+  else if(v==='question-import')content=<QuestionImport/>;
+  else if (['articles', 'search'].includes(v)) content = <Listing data={data} />;
   else if (v === 'subjects') content = <KnowledgeExplorer data={data} />;
   else if (v === 'tag') content = <TagView data={data} />;
   else if (v === 'course') content = <CircuitCourse data={data} />;

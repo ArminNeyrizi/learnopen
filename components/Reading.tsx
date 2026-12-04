@@ -1,3 +1,4 @@
+import {SourceInfo} from './Assessments';
 import {
   BookOpen,
   CalendarDays,
@@ -148,10 +149,12 @@ export function Reading({ data }: { data: Page }) {
                 {t('دریافت پیوست', 'Download attachment')} · {r.filename}
               </a>
             )}
+            {data.questionSource&&<SourceInfo source={data.questionSource}/>}
             <VideoLibrary key={r.id} item={r}/>
             <Sources item={r} />
           </article>
           {data.entryActivity&&<FeedbackPanel key={r.id} item={r} activity={data.entryActivity}/>}
+          {data.entryActivity&&<section className="panel workspace-actions"><a className="button white" href={href('issues',{entry:String(r.entry_id)})}>{t('ایرادها و درخواست‌های اصلاح','Issues and correction requests')}</a>{r.kind==='question'&&<button type="button" className="button white no-print" onClick={()=>window.print()}>{t('چاپ سؤال و پاسخ','Print question & answer')}</button>}</section>}
           {data.entryActivity&&<section className="panel workspace-stack"><h2>{t('گفت‌وگو درباره این مطلب','Discuss this entry')}</h2><p className="social-muted">{t('پرسش‌ها و بحث‌های عمومی مرتبط با این مفهوم را در انجمن علمی دنبال کنید.','Explore public questions and discussions connected to this concept.')}</p><a className="button white" href={href('forums',{entry:String(r.entry_id)})}>{t('انجمن مرتبط','Related discussions')}</a></section>}
           {revision && data.base && (
             <details className="panel">

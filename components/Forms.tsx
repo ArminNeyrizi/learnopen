@@ -120,7 +120,7 @@ export function Gate({ next }: { next?: string }) {
 export function Auth({ signup }: { signup: boolean }) {
   const { t, href, query, user } = useSite();
   const req = useSend();
-  const target = /^(new|me|review|admin|community|classrooms|adaptive|forums|opportunities|projects|opportunity\/\d+|paths|path\/[a-z0-9-]+|skill\/[a-z0-9-]+|dashboard|profile\/\d+|classroom\/\d+|discussion\/\d+|edit\/\d+)$/.test(query.next || '') ? query.next : 'me';
+  const target = /^(new|me|review|admin|community|classrooms|adaptive|forums|opportunities|projects|opportunity\/\d+|assessments|test\/\d+|review-questions|question-import|issues|issue\/\d+|paths|path\/[a-z0-9-]+|skill\/[a-z0-9-]+|dashboard|profile\/\d+|classroom\/\d+|discussion\/\d+|edit\/\d+)$/.test(query.next || '') ? query.next : 'me';
   if (user)
     return (
       <div className="panel">
@@ -292,6 +292,7 @@ export function Editor({ data }: { data: Page }) {
           </a>
         </div>
       )}
+      <div className="workspace-actions"><a className="button white" href={href('diagram')} target="_blank" rel="noopener noreferrer">{t('طراحی مدار و کپی شکل','Draw circuit & copy diagram')}</a>{!r&&<a className="button white" href={href('question-import')}>{t('ورود گروهی سؤال CSV/Excel','Batch question import CSV/Excel')}</a>}</div>
       <form className="panel editor" onSubmit={submit}>
         <div className="form-grid">
           <label>

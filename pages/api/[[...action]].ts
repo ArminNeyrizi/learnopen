@@ -1,3 +1,6 @@
+import {assessmentActions,assessmentWrite} from '../../server/assessment.mjs';
+import {issueActions,issueWrite} from '../../server/issues.mjs';
+import {importQuestions} from '../../server/question-import.mjs';
 import {planActions,planWrite} from '../../server/learning-plans.mjs';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { database, transaction,isStaging } from '../../server/runtime.mjs';
@@ -106,6 +109,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if(action==='project-propose')await limit(db,'project-propose:'+user.id,15,3600);
       if(action==='network-report')await limit(db,'network-report:'+user.id,12,3600);
       return res.json(await networkWrite(db,user,action,id,data));
+    }
+    if(assessmentActions.includes(action)){
+      if(action==='test-start')await limit(db,'test-start:'+user.id,8,3600);
+      return res.json(await assessmentWrite(db,user,action,id,data));
+    }
+    if(issueActions.includes(action)){
+      if(action==='issue-create')await limit(db,'issue-create:'+user.id,8,3600);
+      if(action==='issue-comment')await limit(db,'issue-comment:'+user.id,30,3600);
+      return res.json(await issueWrite(db,user,action,id,data));
+    }
+    if(action==='question-import'){
+      await limit(db,'question-import:'+user.id,4,3600);
+      return res.json(await importQuestions(db,user,data));
     }
     if(planActions.includes(action)){
       await limit(db,'learning-plan:'+user.id,120,3600);

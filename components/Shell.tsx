@@ -146,6 +146,8 @@ export default function Shell({ view, children }: { view: string; children: Reac
             MessageSquareText,
             view === 'questions',
           )}
+          {nav('assessments',t('آزمون‌ها','Assessments'),ClipboardCheck,view==='assessments'||view==='test')}
+          {nav('review-questions',t('مرور و غلط‌ها','Review mistakes'),Route,view==='review-questions')}
           {nav(
             'subjects',
             t('رشته‌ها و درس‌ها', 'Fields and courses'),
@@ -165,6 +167,9 @@ export default function Shell({ view, children }: { view: string; children: Reac
           {nav('leaderboard',t('رتبه‌بندی','Leaderboard'),Trophy,view==='leaderboard')}
           <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>
           {nav('new', t('ارسال مطلب', 'Submit content'), SquarePen, view === 'new')}
+          {nav('issues',t('ایرادها و پیشنهادها','Issues'),Flag,view==='issues'||view==='issue')}
+          {nav('question-import',t('ورود گروهی سؤال','Batch import'),LibraryBig,view==='question-import')}
+          {nav('diagram',t('طراحی مدار','Circuit studio'),Shapes,view==='diagram')}
           {nav('me', t('مشارکت‌های من', 'My contributions'), FolderOpen, view === 'me')}
           {user &&
             ['reviewer', 'admin'].includes(user.role) &&

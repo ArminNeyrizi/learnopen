@@ -1,3 +1,4 @@
+import {PracticeMetrics} from './Assessments';
 import { useState,useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, Flag, CheckCircle2, BookOpen, Trophy, Users, GraduationCap, BriefcaseBusiness, Target, ArrowUpRight, UserPlus, UserCheck, Shield, Sparkles, ChartNoAxesCombined, CircleHelp,Search,MoreHorizontal,Clock,UserRoundPlus,UserRoundCheck,UserRoundSearch,ArrowLeft,Inbox,Check,X } from 'lucide-react';
 import { learningPaths } from '../server/learning-paths.mjs';
@@ -55,7 +56,7 @@ export function FeedbackPanel({item,activity}:{item:Revision;activity:EntryActiv
   </section>;
 }
 export function ScoredPractice({item,activity}:{item:Revision;activity?:EntryActivity}) {
-  const {t,user,number}=useSite();const [pick,setPick]=useState(0),[result,setResult]=useState<{correct:boolean;first:boolean;points:number}|null>(null);
+  const {t,user,number,href}=useSite();const [pick,setPick]=useState(0),[result,setResult]=useState<{correct:boolean;first:boolean;points:number}|null>(null);
   const action=useAction();
   let quiz;try{quiz=JSON.parse(item.quiz||'');}catch{return null;}
   if(!Array.isArray(quiz?.choices)||quiz.choices.length!==4)return null;
@@ -64,6 +65,7 @@ export function ScoredPractice({item,activity}:{item:Revision;activity?:EntryAct
     <button type="button" className="button primary" disabled={!pick||action.busy} onClick={()=>{if(user&&activity)void action.send('attempt/'+item.entry_id,{revisionId:item.id,choice:pick},setResult);else setResult({correct:pick===quiz.correct,first:false,points:0});}}>{t('بررسی پاسخ','Check answer')}</button>
     <p aria-live="polite">{result?(result.correct?t('پاسخ درست است.','Correct.'):t('پاسخ درست نیست. راه‌حل را بررسی کنید.','Incorrect. Check the worked solution.')):''}{result?.points? ' · +'+number(result.points)+' XP':''}</p>
     {activity?.attempt&&<small>{t('تلاش اول قبلاً ثبت شده است. تکرار برای تمرین آزاد است اما امتیاز ندارد.','Your first attempt is recorded. Repeat practice is free but earns no extra XP.')}</small>}
+    {user&&activity&&<a className="text-link" href={href('review-questions')}>{t('دفترچه اشتباهات و مرور','Error notebook and review')}</a>}
     <small>{t('امتیاز تمرین فقط برای اولین پاسخ ثبت‌شده به سؤال است؛ معیار رسمی تسلط نیست.','Practice XP is awarded only for the first recorded response; it is not a formal mastery measure.')}</small>
     {action.error&&<p role="alert" className="social-error">{action.error}</p>}
   </fieldset>;
@@ -132,6 +134,7 @@ export function DashboardView({data}:{data:Page}) {
   return <div className="social-page">
     <Heading description={t('پیشرفت، مشارکت‌ها و پیشنهادهای یادگیری شما.','Your progress, contributions and learning suggestions.')}>{t('داشبورد یادگیری','Learning dashboard')}</Heading>
     <section className="panel dashboard-welcome"><div><small>{t('نمای کلی شخصی','Personal overview')}</small><h2 dir="auto">{user?.name}</h2><a href={href('profile/'+user?.id)}>{t('مشاهده پروفایل','View profile')} <ArrowUpRight size={14}/></a></div><div className="social-actions"><a className="button primary" href={href('new',{kind:'question'})}>{t('طرح سؤال','Create question')}</a><a className="button white" href={href('paths',{tab:'plan'})}>{t('برنامه یادگیری من','My learning plan')}</a><a className="button white" href={href('classrooms')}>{t('کلاس‌ها','Classrooms')}</a><a className="button white" href={href('adaptive')}>{t('یادگیری تطبیقی','Adaptive learning')}</a></div></section>
+    {data.questionStats&&<section className="workspace-stack"><div className="section-head"><h2>{t('پیشرفت حل مسئله','Problem-solving progress')}</h2><a href={href('assessments')}>{t('آزمون‌های من','My tests')}<ArrowUpRight size={14}/></a></div><PracticeMetrics stats={data.questionStats}/></section>}
     <div className="dashboard-metrics">{metrics.map(m=><div className="panel metric-card" key={m.label}><div className={'metric-icon '+m.c}><m.icon size={20}/></div><small>{m.label}</small><strong>{number(m.value)}</strong></div>)}</div>
     <div className="dashboard-grid"><section className="panel activity-chart"><h2><ChartNoAxesCombined size={21}/> {t('فعالیت هفت روز اخیر','Last 7 days')}</h2>
       <div className="activity-legend"><span><i className="read-dot"/>{t('مطالعه ثبت‌شده','Read marks')}</span><span><i className="attempt-dot"/>{t('تمرین ثبت‌شده','Practice attempts')}</span></div>

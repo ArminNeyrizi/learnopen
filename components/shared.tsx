@@ -1,3 +1,4 @@
+import type {PracticeStats,QuestionSource,ReviewQuestions,AssessmentData,TestData,IssueData} from './assessment-types';
 import type {OntologyData,EntryTag,LearningPlan} from './ontology-types';
 import type {CareerData} from './career-types';
 import { createContext, useContext } from 'react';
@@ -31,6 +32,11 @@ export type Card = {
   topic: string;
   language: string;
   difficulty: string;
+  has_quiz?:number;
+  track?:string;
+  exam_year?:number|null;
+  source_kind?:string|null;
+  source_label?:string|null;
   author_id: number;
   author: string;
   creator_id?: number;
@@ -90,6 +96,12 @@ export type Page = {
   ontologyTags?:EntryTag[];
   learningPlan?:LearningPlan;
   skillChecked?:boolean;
+  questionStats?:PracticeStats|null;
+  questionSource?:QuestionSource|null;
+  reviewQuestions?:ReviewQuestions;
+  assessment?:AssessmentData;
+  testData?:TestData;
+  issues?:IssueData;
   leaderboard?: Board;
   community?: Community;
   paths?: LearningPath[];
