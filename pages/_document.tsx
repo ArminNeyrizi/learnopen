@@ -9,7 +9,7 @@ export default class SiteDocument extends Document<{ english: boolean }> {
   render() {
     const en = this.props.english;
     return (
-      <Html lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>
+      <Html lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'} suppressHydrationWarning>
         <Head />
         <body>
           <Main />

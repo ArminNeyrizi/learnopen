@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
 import {
   LibraryBig,
   House,
@@ -16,6 +17,8 @@ import {
   Menu,
   X,
   UserRound,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useSite } from './shared';
 
@@ -28,7 +31,7 @@ export function Brand() {
       </span>
       <span className="brand-text">
         <b>{t('یونی‌پدیا', 'Unipedia')}</b>
-        <small>{t('دانشنامهٔ دانشگاهی', 'Academic encyclopedia')}</small>
+        <small dir="ltr" lang="en">Learn Everything.</small>
       </span>
     </a>
   );
@@ -36,6 +39,11 @@ export function Brand() {
 export default function Shell({ view, children }: { view: string; children: React.ReactNode }) {
   const { en, t, href, path, query, user } = useSite();
   const [open, setOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isLight = mounted && resolvedTheme === 'light';
+  const themeLabel = isLight ? t('پوستهٔ تاریک', 'Dark theme') : t('پوستهٔ روشن', 'Light theme');
   const search = useRef<HTMLInputElement>(null),
     toggle = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
@@ -179,6 +187,9 @@ export default function Shell({ view, children }: { view: string; children: Reac
             <kbd dir="ltr">Ctrl K</kbd>
           </form>
           <div className="head-tools">
+            <button type="button" className="theme-toggle" aria-label={themeLabel} title={themeLabel} onClick={() => setTheme(isLight ? 'dark' : 'light')}>
+              {isLight ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
             <a href={other} className="lang">
               <Languages size={17} />
               <span>{en ? 'فارسی' : 'EN'}</span>
@@ -195,7 +206,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
         </main>
         <footer>
           <a href="/docs">{t('مستندات توسعه','Development docs')}</a>
-          <span>{t('یونی‌پدیا · دانشنامهٔ دانشگاهی', 'Unipedia · Academic encyclopedia')}</span>
+          <span><bdi lang="en">Unipedia · Learn Everything.</bdi></span>
           <a href={href('guide')}>
             {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
           </a>

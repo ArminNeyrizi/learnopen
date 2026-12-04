@@ -8,3 +8,5 @@ dist/
 *.tsbuildinfo
 npm-debug.log*
 *.log
+.source/
+.fumadocs/

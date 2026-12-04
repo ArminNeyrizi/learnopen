@@ -100,13 +100,13 @@ export function Home({ data }: { data: Page }) {
         <div className="hero-copy">
           <div className="hero-label">
             <span />
-            {t('دانشنامهٔ آزاد دانشگاهی', 'The open academic encyclopedia')}
+            {t('یادگیری برای همه', 'Learning for everyone')}
           </div>
-          <h1>{t('کاوش در دنیای دانش', 'Explore a world of knowledge')}</h1>
+          <h1>{t('همه‌چیز را یاد بگیر.', 'Learn Everything.')}</h1>
           <p>
             {t(
-              'مقاله‌های درسی را بخوانید، با حل مسئله تمرین کنید و دانش خود را با دیگران به اشتراک بگذارید.',
-              'Read course articles, practise with worked problems and share what you learn.',
+              'مفاهیم را بفهمید، با حل مسئله تمرین کنید و دانش خود را در عمل به کار بگیرید.',
+              'Understand concepts, practise with problems and put your knowledge into practice.',
             )}
           </p>
           <div className="hero-actions">
@@ -122,7 +122,7 @@ export function Home({ data }: { data: Page }) {
         </div>
         <div className="hero-figure">
           <img
-            src="/art/torus.png"
+            src="/art/torus-wireframe.svg"
             alt={t('سطح سه‌بعدی چنبره با شبکهٔ مختصات', 'A torus plotted on coordinate axes')}
           />
           <span dir="ltr">

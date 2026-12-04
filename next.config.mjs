@@ -1,4 +1,7 @@
-export default {
+import { createMDX } from 'fumadocs-mdx/next';
+
+const withMDX = createMDX();
+const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ['sharp','postgres'],
@@ -16,3 +19,5 @@ export default {
     ];
   },
 };
+
+export default withMDX(nextConfig);
