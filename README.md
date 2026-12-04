@@ -83,3 +83,19 @@ npm run test:docs
 Discover shows available registered members without a search, with public profile headline and avatar; search by name/headline/bio, direct connect, separate received/sent requests, accepted connections and privacy controls. No fabricated suggestions are shown in production. UX-first: clear empty/loading/error states, explicit consent, minimal clicks, mobile/RTL, and immediate confirmation of server-acknowledged actions.
 
 `UNIPEDIA_STAGE=1` is reserved for the isolated Preview staging deployment with a dedicated `unipedia_staging_web` database role and `unipedia_staging` schema. The runtime verifies role, rejects production staging mode, uses separate session cookie and advisory lock, disables production object storage and live YouTube searches, and marks pages noindex. Production and staging share Supabase compute and quota only. Do not copy real user/password/session records or grant staging role access to production.
+
+## UX First — اصل بنیادین محصول
+
+تجربه کاربری در تعریف مسئله، طراحی و Definition of Done مقدم است. کشف‌پذیری، اصطکاک کم، بازخورد معتبر، افشای تدریجی، سازگاری، حالت خالی راهنما، دسترس‌پذیری، RTL/LTR، اختیار و حریم خصوصی و کیفیت واقعی یادگیری معیار طراحی و انتشار هستند. آزمون خودکار جای آزمون تعاملی و کاربر واقعی را نمی‌گیرد. [سند کامل UX First](https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product&doc=ux-first).
+
+### Staging handoff (maintainer-managed credentials)
+
+The staging role is created with NOLOGIN until the maintainer configures its own secure login credential. Never reset the shared project's postgres password or reuse production credentials. In Supabase, activate the dedicated `unipedia_staging_web` role using a fresh strong password under your own access. In Vercel, update only the `UNIPEDIA_DATABASE_URL` variable scoped to Preview / branch `staging` with that role's transaction-pooler URI; keep `UNIPEDIA_STAGE=1`. No production configuration changes are required.
+
+After configuring access, supply the dedicated URI as `UNIPEDIA_STAGING_DATABASE_URL` in a trusted local terminal (not in Git, chat or a command log) and run:
+
+```sh
+npm run staging:accounts
+```
+
+The command verifies the database role and lack of production schema access, initializes only known synthetic accounts with NULL passwords, and prints each newly generated demo-only password locally. It never resets an existing account's password. Use the protected Preview deployment for testing. Redeploy staging after environment changes and verify that pages load and two demo users can connect. Do not treat a successful build as a successful database connection.

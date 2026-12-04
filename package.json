@@ -20,7 +20,8 @@
     "demo": "node scripts/demo.mjs",
     "demo:seed": "node scripts/demo.mjs --seed-only",
     "test:demo": "node --test tests/demo-seed.test.mjs",
-    "test:connections": "node --test tests/social.test.mjs"
+    "test:connections": "node --test tests/social.test.mjs",
+    "staging:accounts": "node scripts/staging-accounts.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",
