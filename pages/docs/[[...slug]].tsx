@@ -4,12 +4,10 @@ import Head from 'next/head';
 import { Cards, Card } from 'fumadocs-ui/components/card';
 import { renderMarkdown } from '../../server/render.mjs';
 const chapters = [
-  ['index', 'راهنمای محصول یونی‌پدیا', 'Learn Everything؛ مأموریت، چشم‌انداز و اصول محصول'],
-  ['architecture', 'معماری و داده', 'معماری جاری، دانش واحد و روابط آموزشی'],
+  ['index', 'راهنمای توسعهٔ یونی‌پدیا', 'ماموریت، چشم‌انداز و معیار کیفیت'],
+  ['architecture', 'معماری و داده', 'هویت، انتشار و پیوست‌ها'],
   ['development', 'توسعه و آزمون', 'اجرای محلی و مسیر تغییر کد'],
-  ['roadmap', 'نقشهٔ توسعه', 'توسعهٔ مرحله‌ای، اولویت‌ها و شاخص‌های یادگیری'],
-  ['feedback', 'بازخورد و حاکمیت', 'توسعهٔ بازخورد‌محور، نقشهٔ راه عمومی و داوری'],
-  ['decisions', 'تاریخچهٔ تصمیمات', 'جمع‌بندی گفتگوها، نقدها و پرسش‌های باز'],
+  ['roadmap', 'نقشهٔ توسعه', 'کنکور، انجمن و پیوندهای مفهومی'],
 ];
 export function getStaticPaths() {
   return {
