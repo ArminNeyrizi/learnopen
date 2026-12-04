@@ -16,7 +16,7 @@ import { ProfileView } from '../components/Profile';
 import { ClassroomView,ClassroomsView,AdaptiveView } from '../components/Classroom';
 import { ForumsView,DiscussionView,OpportunitiesView,NetworkReportsView } from '../components/Network';
 
-type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
+type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query; demoMode?: boolean };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const segments = Array.isArray(ctx.params?.route) ? ctx.params.route : [];
   const en = segments[0] === 'en';
@@ -24,6 +24,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const query = Object.fromEntries(
     Object.entries(ctx.query).filter(([k, v]) => k !== 'route' && typeof v === 'string'),
   ) as Query;
+  const demoMode = process.env.UNIPEDIA_DEMO_MODE==='1' && !process.env.UNIPEDIA_DATABASE_URL && !process.env.VERCEL;
+  if(demoMode)ctx.res.setHeader('X-Robots-Tag','noindex, nofollow');
   const db = database();
   const user = (await viewer(db, ctx.req)) as User | null;
   ctx.res.setHeader('Cache-Control', 'private, no-store');
@@ -59,13 +61,14 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
       data.item.html = renderMarkdown(data.item.body, { locale, concepts });
       data.item.solutionHtml = renderMarkdown(data.item.solution, { locale, concepts });
     }
-    return { props: { data, en, user, path, query } };
+    return { props: { data, en, user, path, query, demoMode } };
   } catch (error) {
     if (!(error instanceof Problem)) throw error;
     ctx.res.statusCode = error.status;
     return {
       props: {
         data: { view: error.status === 404 ? 'missing' : 'forbidden' },
+        demoMode,
         en,
         user,
         path,
@@ -154,7 +157,7 @@ export default function Unipedia(props: Props) {
         />
         <link rel="icon" href="/icon.svg" />
       </Head>
-      <Shell view={v}>{content}</Shell>
+      <Shell view={v}>{props.demoMode&&<div role="note" style={{padding:'10px 14px',marginBottom:16,border:'1px solid var(--line-strong)',borderRadius:8,background:'var(--warning-bg)',color:'var(--warning-ink)',fontSize:13}}><strong>{en?'LOCAL DEMO — Synthetic data':'محیط آزمایشی — داده مصنوعی'}</strong> · {en?'No real accounts, classes or job listings.':'حساب‌ها، کلاس‌ها و فرصت‌ها واقعی نیستند.'}</div>}{content}</Shell>
     </Site.Provider>
   );
 }

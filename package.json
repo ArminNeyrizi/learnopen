@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1",
-    "build": "npm run test:network && next build --webpack",
+    "build": "npm run test:network && npm run test:demo && next build --webpack",
     "start": "next start -H 127.0.0.1",
     "check": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
@@ -16,7 +16,10 @@
     "test:browser": "node tests/browser.mjs",
     "postinstall": "node scripts/notices.mjs",
     "test:docs": "node scripts/check-docs.mjs",
-    "test:network": "node --test tests/classroom-network.test.mjs"
+    "test:network": "node --test tests/classroom-network.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "demo:seed": "node scripts/demo.mjs --seed-only",
+    "test:demo": "node --test tests/demo-seed.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",
