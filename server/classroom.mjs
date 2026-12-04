@@ -35,6 +35,7 @@ async function owner(db,id,user,active=true){
 }
 const insert=(db,sql,...params)=>one(db,sql+' RETURNING id',...params);
 const maxClasses=50;
+/** @param {{bytes:Buffer,filename:string,mime:string}|null} [attachment] */
 export async function classWrite(db,user,action,id,data,attachment=null){
   requireThat(user&&validId(user.id),'signin',401);
   return transaction(db,async()=>{
