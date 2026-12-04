@@ -1,5 +1,6 @@
 import {SourceInfo} from './Assessments';
 import {QuestionPassage} from './QuestionContent';
+import {QuestionNavigation} from './Study';
 import {
   BookOpen,
   CalendarDays,
@@ -42,6 +43,7 @@ export function Reading({ data }: { data: Page }) {
   const r = data.item!;
   const revision = data.view === 'revision',
     history = data.view === 'history';
+  const sequence=data.view==='entry'&&r.kind==='question'?data.questionNavigation:null;
   return (
     <>
       <div className="crumb">
@@ -55,6 +57,7 @@ export function Reading({ data }: { data: Page }) {
         <Chevron size={13} />
         <bdi>{r.topic}</bdi>
       </div>
+      {sequence&&<QuestionNavigation nav={sequence}/>}
       <div className="reading-header">
         <div className="chips">
           <span>
@@ -80,7 +83,7 @@ export function Reading({ data }: { data: Page }) {
       </div>
       {r.current_id && (
         <nav className="tabs">
-          <a className={!history && !revision ? 'selected' : ''} href={href('entry/' + r.entry_id)}>
+          <a className={!history && !revision ? 'selected' : ''} href={href('entry/' + r.entry_id,sequence?{...sequence.filters,practice:sequence.mode,...(sequence.reviewFirst?{priority:'review'}:{})}:{})}>
             <BookOpen size={16} />
             {t('مطالعه', 'Read')}
           </a>
@@ -145,6 +148,7 @@ export function Reading({ data }: { data: Page }) {
                 <div className="prose question-rich" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />
               </details>
             )}
+            {sequence&&<QuestionNavigation nav={sequence} bottom/>}
             {r.filename && (
               <a className="button white" href={'/api/file/' + r.id} download>
                 <Paperclip size={17} />

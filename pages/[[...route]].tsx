@@ -1,6 +1,7 @@
 import {IssuesView,IssueView} from '../components/Issues';
 import {DiagramStudio,QuestionImport} from '../components/AuthoringTools';
 import {QuestionBank,AssessmentView,TestView,ReviewQuestionsView} from '../components/Assessments';
+import {StudyView} from '../components/Study';
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
 import { database,isStaging } from '../server/runtime.mjs';
@@ -100,6 +101,7 @@ export default function Unipedia(props: Props) {
     home: ['دانشنامهٔ دانشگاهی', 'Academic encyclopedia'],
     articles: ['مقاله‌ها', 'Articles'],
     questions: ['بانک سؤال', 'Question bank'],
+    study: ['آمادگی امتحان','Exam preparation'],
     assessments:['آزمون‌های من','My assessments'],test:['آزمون','Test'],'review-questions':['دفترچه اشتباهات','Error notebook'],issues:['ایرادها','Issues'],issue:['ایراد','Issue'],diagram:['طراحی مدار','Circuit diagram studio'],'question-import':['ورود گروهی سؤال','Batch import'],
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
     course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
@@ -122,6 +124,7 @@ export default function Unipedia(props: Props) {
   let content;
   if (v === 'home') content = <Home data={data} />;
   else if (v==='questions')content=<QuestionBank data={data}/>;
+  else if (v==='study')content=<StudyView data={data}/>;
   else if(v==='assessments')content=<AssessmentView data={data}/>;
   else if(v==='test')content=<TestView data={data}/>;
   else if(v==='review-questions')content=<ReviewQuestionsView data={data}/>;
