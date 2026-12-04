@@ -1,4 +1,4 @@
-import type {PracticeStats,QuestionSource,ReviewQuestions,AssessmentData,TestData,IssueData} from './assessment-types';
+import type {PracticeStats,QuestionSource,ReviewQuestions,AssessmentData,TestData,IssueData,StudyData,QuestionNavigationData} from './assessment-types';
 import type {OntologyData,EntryTag,LearningPlan} from './ontology-types';
 import type {CareerData} from './career-types';
 import { createContext, useContext } from 'react';
@@ -99,6 +99,8 @@ export type Page = {
   learningPlan?:LearningPlan;
   skillChecked?:boolean;
   questionStats?:PracticeStats|null;
+  study?:StudyData;
+  questionNavigation?:QuestionNavigationData|null;
   questionSource?:QuestionSource|null;
   reviewQuestions?:ReviewQuestions;
   assessment?:AssessmentData;

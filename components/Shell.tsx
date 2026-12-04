@@ -146,6 +146,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
             MessageSquareText,
             view === 'questions',
           )}
+          {nav('study',t('آمادگی امتحان','Exam preparation'),GraduationCap,view==='study')}
           {nav('assessments',t('آزمون‌ها','Assessments'),ClipboardCheck,view==='assessments'||view==='test')}
           {nav('review-questions',t('مرور و غلط‌ها','Review mistakes'),Route,view==='review-questions')}
           {nav(

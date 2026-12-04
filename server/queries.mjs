@@ -2,9 +2,11 @@ import {assessmentPage} from './assessment.mjs';
 import {issuePage} from './issues.mjs';
 import {practiceStats} from './practice-review.mjs';
 import {sourceFor} from './question-import.mjs';
-import {ontologyDirectory,ontologyFilter,tagPredicate,entryTags} from './ontology.mjs';
+import {ontologyDirectory,entryTags} from './ontology.mjs';
+import {catalogScope} from './catalog-scope.mjs';
+import {studyPage,questionNavigation} from './question-study.mjs';
 import {learningPlans,skillCheck} from './learning-plans.mjs';
-import { normalize, isReviewer } from './catalog.mjs';
+import { isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
 import { circuitCourse } from './courses.mjs';
 import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
@@ -31,41 +33,7 @@ export async function authorizedRevision(db, id, user) {
   return row;
 }
 export async function catalog(db, query = {}, kind = null) {
-  const tests = ["r.status='approved'"],
-    args = [];
-  for(const [key,kind] of [['disciplines','discipline'],['lessons','course']]){
-    const slugs=ontologyFilter(query[key]);if(slugs.length){tests.push(tagPredicate(slugs,kind));args.push(...slugs);}
-  }
-  const eq = (column, value) => {
-    if (value) {
-      tests.push(column + '=?');
-      args.push(value);
-    }
-  };
-  eq('e.kind', kind);
-  eq('r.field', query.field);
-  eq('r.course', query.course);
-  eq('r.topic', query.topic);
-  eq('r.language', query.language);
-  if(['easy','medium','hard'].includes(query.difficulty))eq('r.difficulty',query.difficulty);
-  if(kind==='question'&&query.format==='quiz')tests.push("r.quiz<>''");
-  if(kind==='question'&&query.format==='written')tests.push("r.quiz=''");
-  const questionJoin=kind==='question'?' LEFT JOIN question_sources qs ON qs.revision_id=r.id ':'';
-  if(kind==='question'&&['general','university','konkur','masters'].includes(query.track))eq("COALESCE(qs.track,'general')",query.track);
-  if(kind==='question'&&/^1[34]\d{2}$/.test(query.year||''))eq('qs.exam_year',Number(query.year));
-  if(kind==='question'&&['original','official','licensed','other'].includes(query.source))eq("COALESCE(qs.source_kind,'other')",query.source);
-  if(kind==='question'&&query.midterm==='1'){
-    const topics=circuitCourse.chapters.slice(0,3).flatMap(c=>c.topics);
-    tests.push('r.field=?','r.course=?','r.topic IN ('+topics.map(()=>'?').join(',')+')');args.push(circuitCourse.field,circuitCourse.course,...topics);
-  }
-  const search = normalize(query.q).slice(0, 200);
-  if (search) {
-    tests.push(
-      "instr(search_text(r.title||' '||r.summary||' '||r.body||' '||r.course||' '||r.topic||' '||r.solution),?)>0",
-    );
-    args.push(search);
-  }
-  const where = tests.length ? 'WHERE ' + tests.join(' AND ') : '';
+  const {where,args,questionJoin}=catalogScope(query,kind);
   const page = Math.min(100000, Math.max(1, parseInt(query.page, 10) || 1));
   const n = (await db.prepare('SELECT count(*) AS n' + listing + questionJoin + where).get(...args)).n;
   const items = await db
@@ -100,6 +68,7 @@ export async function loadPage(db, path, query, user) {
   const id = Number(idText) || 0;
   const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports','test','review-questions','question-import'];
   if ((protectedViews.includes(view)||classViews.includes(view)||view==='network-reports') && !user) return { view: 'gate', next: path.join('/') };
+  if(view==='study')return {view,study:await studyPage(db,query,user)};
   if(['assessments','test','review-questions'].includes(view))return assessmentPage(db,view,path,query,user);
   if(['issues','issue'].includes(view))return issuePage(db,view,path,query,user);
   if(['diagram','question-import'].includes(view))return {view};
@@ -193,7 +162,7 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{})}:{}) };
+    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id),questionNavigation:await questionNavigation(db,item,query)}:{})}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
     const item = await authorizedRevision(db, id, user);
