@@ -1,6 +1,7 @@
 import { fields, roles, isReviewer, canWriteArticle } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
 import { requireThat, textValue } from './errors.mjs';
+import { parseReference } from '../lib/video-references.mjs';
 
 function optionalId(value) {
   if (value == null || value === '') return null;
@@ -23,6 +24,7 @@ export function references(value) {
       valid = ['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
     } catch {}
     requireThat(valid, 'invalid_refs');
+    if (/^video:(fa|en|und)\s*\|/i.test(line)) requireThat(parseReference(line)?.isVideo, 'invalid_refs');
   }
   return lines.join('\n');
 }

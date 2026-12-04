@@ -1,5 +1,6 @@
 import { normalize, isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
+import { circuitCourse } from './courses.mjs';
 
 const listColumns =
   'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,r.reviewed_at,r.created_at';
@@ -111,6 +112,12 @@ export async function loadPage(db, path, query, user) {
       taxonomy: await taxonomy(db),
     };
   if (view === 'subjects') return { view, taxonomy: await taxonomy(db) };
+  if (view === 'course' && idText === circuitCourse.slug) {
+    const items = await db.prepare('SELECT ' + listColumns + listing +
+      ' WHERE r.field=? AND r.course=? AND r.status=\'approved\' ORDER BY e.id LIMIT 1000'
+    ).all(circuitCourse.field,circuitCourse.course);
+    return { view, items };
+  }
   if (view === 'entry' || view === 'history') {
     const entry = await db
       .prepare('SELECT current_id FROM entries WHERE id=? AND current_id IS NOT NULL')

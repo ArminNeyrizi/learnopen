@@ -23,28 +23,17 @@ import {
   type Card,
 } from './shared';
 import { ReviewForm, ProfileForm, Signout, RoleForm } from './Forms';
+import { VideoLibrary } from './VideoLibrary';
+import { parseReferences } from '../lib/video-references.mjs';
+import { circuitCourse } from '../server/courses.mjs';
 
 function Sources({ item }: { item: Revision }) {
   const { t } = useSite();
-  if (!item.refs) return null;
-  return (
-    <section className="references">
-      <h2>{t('منابع و مطالعهٔ بیشتر', 'References and further reading')}</h2>
-      <ul>
-        {item.refs.split('\n').map((line, i) => {
-          const bits = line.split('|'),
-            url = bits.pop()!.trim();
-          return (
-            <li key={i}>
-              <a href={url} rel="noreferrer" target="_blank">
-                <bdi>{bits.join('|').trim() || url}</bdi> <ExternalLink size={13} />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
+  const refs=parseReferences(item.refs).filter(x=>!x.isVideo);
+  if (!refs.length) return null;
+  return <section className="references"><h2>{t('منابع و مطالعهٔ بیشتر','References and further reading')}</h2><ul>
+    {refs.map(ref=><li key={ref.url}><a href={ref.url} rel="noopener noreferrer" target="_blank"><bdi>{ref.title}</bdi> <ExternalLink size={13}/></a></li>)}
+  </ul></section>;
 }
 function Practice({quiz}:{quiz:string}){
  const {t}=useSite();const [pick,setPick]=useState(0);const {choices,correct}=JSON.parse(quiz);
@@ -62,7 +51,7 @@ export function Reading({ data }: { data: Page }) {
           <Field id={r.field} />
         </a>
         <Chevron size={13} />
-        <a href={href('search', { field: r.field, course: r.course })}>
+        <a href={r.field===circuitCourse.field&&r.course===circuitCourse.course?href('course/'+circuitCourse.slug):href('search', { field: r.field, course: r.course })}>
           <bdi>{r.course}</bdi>
         </a>
         <Chevron size={13} />
@@ -161,6 +150,7 @@ export function Reading({ data }: { data: Page }) {
                 {t('دریافت پیوست', 'Download attachment')} · {r.filename}
               </a>
             )}
+            <VideoLibrary key={r.id} item={r}/>
             <Sources item={r} />
           </article>
           {revision && data.base && (

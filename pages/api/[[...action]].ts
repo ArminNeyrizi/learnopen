@@ -6,6 +6,7 @@ import { parseBody, validatedFile } from '../../server/uploads.mjs';
 import { review, propose, changeRole } from '../../server/workflow.mjs';
 import { authorizedRevision } from '../../server/queries.mjs';
 import { uploadObject, downloadObject, removeObject } from '../../server/storage.mjs';
+import { discoverVideos } from '../../server/video-search.mjs';
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -63,6 +64,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Re-read the current session and role after awaiting the upload and its validation.
     user = await viewer(db, req);
     requireThat(user, 'signin', 401);
+    if (action === 'video-search') {
+      const query=textValue(data.query,160);
+      requireThat(query.trim().length>=2,'invalid_fields');
+      return res.json(await discoverVideos(db,user,query,data.language==='en'?'en':'fa'));
+    }
     if (action === 'submit') {
       const objectKey =
         attachment && process.env.UNIPEDIA_DATABASE_URL ? await uploadObject(attachment) : null;

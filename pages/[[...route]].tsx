@@ -10,6 +10,7 @@ import Shell from '../components/Shell';
 import { Home, Listing, Subjects } from '../components/Library';
 import { Gate, Auth, Editor } from '../components/Forms';
 import { Reading, ActivityView, Guide } from '../components/Reading';
+import { CircuitCourse } from '../components/CircuitCourse';
 
 type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -77,6 +78,7 @@ export default function Unipedia(props: Props) {
     articles: ['مقاله‌ها', 'Articles'],
     questions: ['بانک سؤال', 'Question bank'],
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
+    course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
     search: ['نتایج جست‌وجو', 'Search results'],
     new: ['ارسال مطلب', 'Submit content'],
     review: ['صف بازبینی', 'Review queue'],
@@ -94,6 +96,7 @@ export default function Unipedia(props: Props) {
   if (v === 'home') content = <Home data={data} />;
   else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
   else if (v === 'subjects') content = <Subjects data={data} />;
+  else if (v === 'course') content = <CircuitCourse data={data} />;
   else if (['entry', 'history', 'revision'].includes(v)) content = <Reading data={data} />;
   else if (['new', 'edit'].includes(v)) content = <Editor data={data} />;
   else if (['me', 'admin', 'review', 'profile'].includes(v)) content = <ActivityView data={data} />;

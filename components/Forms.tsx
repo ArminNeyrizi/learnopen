@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Check, Send, LogIn, LockKeyhole } from 'lucide-react';
 import { fields, roles, canWriteArticle } from '../server/catalog.mjs';
 import { useSite, Heading, Role, Field, type Page, type User } from './shared';
+import { VideoFinder } from './VideoLibrary';
 
 const errors: Record<string, [string, string]> = {
   invalid_fields: ['فیلدهای فرم را بررسی کنید.', 'Check the required fields and their lengths.'],
@@ -242,6 +243,7 @@ export function Editor({ data }: { data: Page }) {
   const { t, href, user } = useSite();
   const r = data.item;
   const quiz=r?.quiz?JSON.parse(r.quiz):null;
+  const [refs,setRefs]=useState(r?.refs || '');
   const req = useSend();
   const [kind, setKind] = useState(
     r?.kind || (canWriteArticle(user?.role) ? 'article' : 'question'),
@@ -392,7 +394,8 @@ export function Editor({ data }: { data: Page }) {
             name="refs"
             rows={3}
             dir="auto"
-            defaultValue={r?.refs}
+            value={refs}
+            onChange={e=>setRefs(e.target.value)}
             maxLength={3200}
             placeholder={t(
               'در هر سطر یک منبع، به صورت عنوان | https://…',
@@ -400,6 +403,8 @@ export function Editor({ data }: { data: Page }) {
             )}
           />
         </label>
+        {kind==='article'&&<VideoFinder initial={r?.title || ''} existing={refs} onChange={setRefs}/>}
+        <small>{t('برای افزودن ویدیو می‌توانید از جست‌وجو استفاده کنید یا یک سطر به صورت video:fa | عنوان | URL بنویسید. برای انگلیسی video:en و برای زبان نامشخص video:und.','Use the video finder or add a line as video:en | title | URL. Use video:fa for Persian or video:und for unspecified language.')}</small>
         <label>
           {t('فایل پیوست', 'Attachment')}
           <input type="file" name="attachment" accept="image/png,image/jpeg,application/pdf" />

@@ -1386,3 +1386,52 @@ blockquote {
   .theme-toggle { width: 30px; height: 30px; }
   .hero-figure { height: 125px; width: 76%; }
 }
+
+
+/* Circuit course and revision-backed video resources */
+.electrical { background:#142a3b; color:#8fdbff; }
+:root.light .electrical { background:#e4f3fc; color:#155f8a; }
+.course-feature { display:flex; align-items:center; gap:13px; margin:15px 0 0; color:var(--ink); padding:15px 17px; }
+.course-feature:hover { border-color:var(--line-strong); background:var(--hover); text-decoration:none; }
+.course-feature > span:nth-child(2) { flex:1; }
+.course-feature small { display:block; margin-top:3px; }
+.course-hero { padding:clamp(22px,4vw,48px); background:var(--surface); }
+.course-hero p { color:var(--muted); max-width:790px; margin-block:12px; }
+.course-eyebrow,.course-metrics,.course-metrics span,.course-chapter-title,.course-lesson-link,.video-heading,.video-meta,.video-discovery { display:flex; align-items:center; gap:9px; }
+.course-eyebrow { color:var(--reading-link); font-size:.86rem; font-weight:650; }
+.course-metrics { flex-wrap:wrap; margin-block:20px; gap:15px; }
+.course-metrics span { border:1px solid var(--line); padding:6px 11px; border-radius:8px; font-size:.85rem; }
+.course-chapter-title { border-bottom:1px solid var(--line); padding-bottom:12px; }
+.course-chapter-title h2 { margin:0; }
+.course-chapter-title>span { background:var(--pale); color:var(--reading-link); padding:4px 10px; border-radius:6px; font-family:monospace; }
+.course-topic { padding:14px 0; border-bottom:1px solid var(--line); }
+.course-topic:last-child { border-bottom:0; padding-bottom:0; }
+.course-topic-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.course-topic-heading h3 { margin:0 0 7px; }
+.course-lesson-link { color:var(--reading-link); padding:6px 3px; }
+.course-lesson-link bdi { flex:1; }
+.course-exercises { margin-top:5px; font-size:.88rem; }
+.course-exercises summary { color:var(--muted); }
+.video-library { border-top:1px solid var(--line); padding-top:20px; margin-top:24px; }
+.video-heading h2 { display:flex; align-items:center; gap:8px; margin:0; }
+.video-heading svg { color:var(--reading-link); }
+.video-count { background:var(--pale); color:var(--muted); font-size:.75rem; border:1px solid var(--line); border-radius:5px; padding:2px 8px; }
+.video-intro,.video-empty { color:var(--muted); margin:7px 0 14px; font-size:.9rem; }
+.video-list { display:grid; gap:9px; }
+.video-item { border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:12px; display:grid; gap:10px; }
+.video-meta { gap:11px; }
+.video-symbol { width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:8px;background:var(--physics-bg);color:var(--physics-ink); }
+.video-info { flex:1; min-width:0; }
+.video-info h3 { font-size:.94rem; font-weight:700; overflow-wrap:anywhere; }
+.video-info small { display:block; margin-top:3px; }
+.video-external { flex:none; color:var(--muted); padding:7px; }
+.video-play { color:var(--reading-link); }
+.video-player-wrap { display:grid; gap:9px; }
+.video-player { width:100%; aspect-ratio:16/9; border:0; border-radius:6px; background:#000; }
+.video-discovery { flex-wrap:wrap; margin:13px 0 6px; font-size:.84rem; color:var(--muted); }
+.video-discovery a { display:inline-flex; align-items:center; gap:5px; color:var(--reading-link); }
+.video-finder { background:var(--pale); border:1px solid var(--line); border-radius:8px; padding:12px; }
+.video-finder > summary { color:var(--ink); }
+.video-finder > p { font-size:.82rem; color:var(--muted); margin-top:7px; }
+.video-finder .video-list { margin-top:10px; }
+@media(max-width:600px){.course-metrics{gap:7px}.course-metrics span{padding:5px 8px}.video-item{padding:10px}.video-symbol{width:35px;height:35px}}

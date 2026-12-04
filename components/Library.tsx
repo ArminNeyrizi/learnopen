@@ -11,6 +11,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { fields } from '../server/catalog.mjs';
+import { circuitCourse } from '../server/courses.mjs';
 import {
   useSite,
   Field,
@@ -130,6 +131,11 @@ export function Home({ data }: { data: Page }) {
           </span>
         </div>
       </section>
+      <a className="course-feature panel" href={href('course/'+circuitCourse.slug)}>
+        <span className="field-icon electrical"><GraduationCap size={23}/></span>
+        <span><strong>{t('مسیر یادگیری: مدار الکتریکی ۱','Learning path: Electric Circuits I')}</strong><small>{t('سرفصل منظم، درسنامه، ویدیو و تمرین با پاسخ','Structured chapters, articles, videos and worked exercises')}</small></span>
+        <Chevron size={20}/>
+      </a>
       <div className="quick-stats">
         {(
           [
@@ -325,7 +331,7 @@ export function Subjects({ data }: { data: Page }) {
               </h2>
               {[...new Set(rows.map((x) => x.course))].map((c) => (
                 <div key={c}>
-                  <a className="course-link" href={href('search', { field: f, course: c })}>
+                  <a className="course-link" href={f===circuitCourse.field&&c===circuitCourse.course?href('course/'+circuitCourse.slug):href('search', { field: f, course: c })}>
                     <bdi>{c}</bdi>
                     <Chevron />
                   </a>

@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import {
   Activity,
   Atom,
+  Zap,
   Braces,
   ChartNoAxesCombined,
   Sigma,
@@ -110,6 +111,7 @@ export const iconMap: Record<string, typeof Activity> = {
   physics: Atom,
   computing: Braces,
   statistics: ChartNoAxesCombined,
+  electrical: Zap,
 };
 export function Field({ id }: { id: string }) {
   const { en } = useSite();
@@ -179,7 +181,7 @@ export function ContentCard({ card }: { card: Card }) {
     <a className="article-card" href={href('entry/' + card.id)}>
       <div className={'cover ' + card.field}>
         <img
-          src={'/art/' + (art as Record<string, string>)[card.field] + '.png'}
+          src={'/art/' + (art as Record<string, string>)[card.field] + (card.field === 'electrical' ? '.svg' : '.png')}
           alt=""
           loading="lazy"
         />

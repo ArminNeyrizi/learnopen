@@ -3,12 +3,14 @@ export const fields = {
   physics: ['فیزیک', 'Physics'],
   computing: ['علوم کامپیوتر', 'Computer science'],
   statistics: ['آمار و احتمال', 'Statistics'],
+  electrical: ['مهندسی برق', 'Electrical engineering'],
 };
 export const art = {
   math: 'calculus',
   physics: 'physics',
   computing: 'computing',
   statistics: 'statistics',
+  electrical: 'circuit',
 };
 export const roles = ['student', 'contributor', 'reviewer', 'admin'];
 export const isReviewer = (role) => role === 'reviewer' || role === 'admin';
