@@ -192,3 +192,5 @@
 @media(max-width:560px){.explorer-grid{grid-template-columns:1fr;}.explorer-hero{padding:15px;}.explorer-hero-links{grid-template-columns:1fr;}.explorer-tabs{width:100%;}.explorer-tabs button{flex:1;justify-content:center;padding:8px 6px;font-size:.77rem;}.explorer-card{padding:13px;}.plan-unit small{max-width:100px;text-align:end;}.compare-col{padding:10px;}}
 
 .compare-panel{scroll-margin-top:85px}.career-skill-link .plan-done{color:var(--math-ink);font-size:.72rem;flex:none;}
+
+.circuit-figure{display:flex;justify-content:center;max-width:100%;margin:16px 0;padding:12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:auto;break-inside:avoid}.circuit-figure svg{width:100%;max-width:560px;height:auto!important}.circuit-error{color:var(--danger-ink)}.course-chapter{scroll-margin-top:85px}.circuit-midterm{border-inline-start:3px solid var(--reading-link)}@media print{.circuit-figure{border:0;padding:0;break-inside:avoid}.circuit-figure svg{max-width:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}.reading-body{background:#fff!important;color:#111!important}}

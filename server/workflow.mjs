@@ -1,3 +1,4 @@
+import {validateCircuitBlocks} from '../lib/circuit-diagram.mjs';
 import { fields, roles, isReviewer, canWriteArticle } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
 import { requireThat, textValue } from './errors.mjs';
@@ -43,6 +44,7 @@ export async function propose(db, user, data, file) {
     body = textValue(data.body, 24000);
   const solution = textValue(data.solution, 12000, kind === 'question'),
     refs = references(data.refs);
+  try{validateCircuitBlocks(body);validateCircuitBlocks(solution);}catch{requireThat(false,'invalid_fields');}
   const course = textValue(data.course, 100),
     topic = textValue(data.topic, 100);
   const difficulty = data.difficulty || 'medium';

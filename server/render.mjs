@@ -1,8 +1,16 @@
+import {circuitSVG} from '../lib/circuit-diagram.mjs';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
 md.disable('image');
+const originalFence=md.renderer.rules.fence;
+md.renderer.rules.fence=(tokens,i,options,env,self)=>{
+ if(tokens[i].info.trim()==='circuit'){
+  try{return '<figure class="circuit-figure" dir="ltr">'+circuitSVG(tokens[i].content)+'</figure>';}catch{return '<p class="circuit-error">Invalid circuit diagram / دیاگرام نامعتبر</p>';}
+ }
+ return originalFence(tokens,i,options,env,self);
+};
 function formula(source, displayMode) {
   return katex.renderToString(source, {
     displayMode,
