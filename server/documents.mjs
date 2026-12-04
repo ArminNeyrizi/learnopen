@@ -21,7 +21,7 @@ async function resolveLinks(db,body,locale,ownerId,space,pages){
   }
   for(const target of targets.filter(t=>t.startsWith('app:'))){
     const route=target.slice(4);
-    if(appPaths.has(route)||(route.startsWith('path/')&&getLearningPath(route.slice(5)))||(route.startsWith('skill/')&&getSkill(route.slice(6)))||(route.startsWith('competency/')&&getCompetency(route.slice(11))))documentLinks.set(target,'/'+locale+'/'+route);
+    if(appPaths.has(route)||(route.startsWith('path/')&&getLearningPath(route.slice(5)))||(route.startsWith('skill/')&&getSkill(route.slice(6)))||(route.startsWith('competency/')&&getCompetency(route.slice(11)))||(/^tag\/[a-z0-9-]{1,70}$/.test(route)))documentLinks.set(target,'/'+locale+'/'+route);
   }
   const terms=targets.filter(t=>t&&!t.startsWith('doc:')&&!t.startsWith('app:'));
   const concepts=new Map();

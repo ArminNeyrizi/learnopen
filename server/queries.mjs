@@ -1,3 +1,5 @@
+import {ontologyDirectory,ontologyFilter,tagPredicate,entryTags} from './ontology.mjs';
+import {learningPlans,skillCheck} from './learning-plans.mjs';
 import { normalize, isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
 import { circuitCourse } from './courses.mjs';
@@ -25,8 +27,11 @@ export async function authorizedRevision(db, id, user) {
   return row;
 }
 export async function catalog(db, query = {}, kind = null) {
-  const tests = [],
+  const tests = ["r.status='approved'"],
     args = [];
+  for(const [key,kind] of [['disciplines','discipline'],['lessons','course']]){
+    const slugs=ontologyFilter(query[key]);if(slugs.length){tests.push(tagPredicate(slugs,kind));args.push(...slugs);}
+  }
   const eq = (column, value) => {
     if (value) {
       tests.push(column + '=?');
@@ -89,12 +94,22 @@ export async function loadPage(db, path, query, user) {
   if(view==='adaptive')return adaptivePage(db,user);
   if(view==='path'&&getCareer(idText)){
     const page=await careerPage(db,'career',idText,query);
+    page.learningPlan=await learningPlans(db,user,idText);
     if(['devops','mlops'].includes(idText))page.pathSections=(await loadSocialPage(db,'path',path,query,user)).pathSections;
     return page;
   }
-  if(['skills','skill','competency','career'].includes(view))return careerPage(db,view,idText,query);
+  if(['skills','skill','competency','career'].includes(view)){
+    const page=await careerPage(db,view,idText,query);
+    if(view==='skill')page.skillChecked=await skillCheck(db,user,idText);
+    if(view==='career')page.learningPlan=await learningPlans(db,user,idText);
+    return page;
+  }
   if(networkViews.includes(view))return networkPage(db,view,path,query,user);
-  if (['paths','path','dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
+  if(view==='paths'||view==='path'){
+    const page=await loadSocialPage(db,view,path,query,user);
+    page.learningPlan=await learningPlans(db,user,view==='path'?idText:'');return page;
+  }
+  if (['dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
   if (view === 'home') {
     const featured = await db
       .prepare(
@@ -133,7 +148,10 @@ export async function loadPage(db, path, query, user) {
       )),
       taxonomy: await taxonomy(db),
     };
-  if (view === 'subjects') return { view, taxonomy: await taxonomy(db) };
+  if(view==='subjects'||view==='tag'){
+    if(view==='tag')requireThat(typeof idText==='string'&&idText.length>0,'missing',404);
+    return {view,ontology:await ontologyDirectory(db,view==='tag'?idText:''),taxonomy:await taxonomy(db)};
+  }
   if (view === 'course' && idText === circuitCourse.slug) {
     const items = await db.prepare('SELECT ' + listColumns + listing +
       ' WHERE r.field=? AND r.course=? AND r.status=\'approved\' ORDER BY e.id LIMIT 1000'
@@ -154,7 +172,7 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user)}:{}) };
+    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id)}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
     const item = await authorizedRevision(db, id, user);

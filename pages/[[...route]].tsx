@@ -7,7 +7,9 @@ import { renderMarkdown } from '../server/render.mjs';
 import { Problem } from '../server/errors.mjs';
 import { Site, Heading, type Page, type Query, type User } from '../components/shared';
 import Shell from '../components/Shell';
-import { Home, Listing, Subjects } from '../components/Library';
+import { Home, Listing } from '../components/Library';
+import {KnowledgeExplorer,TagView} from '../components/KnowledgeExplorer';
+import {LearningExplorer,AcademicPathView} from '../components/LearningExplorer';
 import { Gate, Auth, Editor } from '../components/Forms';
 import { Reading, ActivityView, Guide } from '../components/Reading';
 import { CircuitCourse } from '../components/CircuitCourse';
@@ -103,13 +105,15 @@ export default function Unipedia(props: Props) {
     missing: ['صفحه پیدا نشد', 'Page not found'],
     gate: ['ورود به حساب', 'Sign in'],
   };
-  const title = data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  const title = (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
   else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
-  else if (v === 'subjects') content = <Subjects data={data} />;
+  else if (v === 'subjects') content = <KnowledgeExplorer data={data} />;
+  else if (v === 'tag') content = <TagView data={data} />;
   else if (v === 'course') content = <CircuitCourse data={data} />;
-  else if(v==='paths'||v==='path')content=<PathsView data={data}/>;
+  else if(v==='paths')content=<LearningExplorer data={data}/>;
+  else if(v==='path')content=<AcademicPathView data={data}/>;
   else if(v==='dashboard')content=<DashboardView data={data}/>;
   else if(v==='classrooms')content=<ClassroomsView data={data}/>;
   else if(v==='classroom')content=<ClassroomView data={data}/>;

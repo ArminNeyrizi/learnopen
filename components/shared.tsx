@@ -1,3 +1,4 @@
+import type {OntologyData,EntryTag,LearningPlan} from './ontology-types';
 import type {CareerData} from './career-types';
 import { createContext, useContext } from 'react';
 import type { DocumentSpace, ProfileDocumentData } from './ProfileDocuments';
@@ -85,6 +86,10 @@ export type Page = {
   adaptive?:AdaptiveData;
   network?:NetworkData;
   careerData?:CareerData;
+  ontology?:OntologyData;
+  ontologyTags?:EntryTag[];
+  learningPlan?:LearningPlan;
+  skillChecked?:boolean;
   leaderboard?: Board;
   community?: Community;
   paths?: LearningPath[];

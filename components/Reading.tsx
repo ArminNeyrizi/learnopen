@@ -63,6 +63,7 @@ export function Reading({ data }: { data: Page }) {
         </div>
         <h1 dir="auto">{r.title}</h1>
         <p dir="auto">{r.summary}</p>
+        {!!data.ontologyTags?.length&&<div className="workspace-skill-tags reading-ontology-tags">{data.ontologyTags.map(x=><a key={x.slug} href={href('tag/'+x.slug)} title={t('طبقه‌بندی دانش','Knowledge classification')}>{t(x.title,x.en)}</a>)}</div>}
         <div className="byline">
           <a href={href('profile/' + (r.creator_id||r.author_id))}>
             <UserRound size={15} />

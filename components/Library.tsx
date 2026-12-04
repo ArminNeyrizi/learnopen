@@ -227,7 +227,7 @@ export function Listing({ data }: { data: Page }) {
             : t('مقاله‌های دانشنامه', 'Encyclopedia articles')}
       </Heading>
       {q&&<a className="button primary" href={href('new',{kind:'question',field:query.field||'',course:query.course||'',topic:query.topic||''})}><SquarePen size={17}/>{t('طرح سؤال جدید','Create a question')}</a>}
-      <form className="panel filters" action={href(data.view)}>
+      <form className="panel filters" action={href(data.view)}>{query.disciplines&&<input type="hidden" name="disciplines" value={query.disciplines}/>} {query.lessons&&<input type="hidden" name="lessons" value={query.lessons}/>}
         <label className="wide">
           {t('عبارت جست‌وجو', 'Search term')}
           <input name="q" defaultValue={query.q || ''} maxLength={200} />
@@ -288,6 +288,7 @@ export function Listing({ data }: { data: Page }) {
           <a href={href(data.view)}>{t('پاک کردن', 'Clear')}</a>
         </div>
       </form>
+      {(query.disciplines||query.lessons)&&<div className="panel workspace-actions"><span>{t("فیلترهای طبقه‌بندی فعال‌اند؛ نتیجه‌ها بدون تکرار مقاله نمایش داده می‌شوند.","Classification filters are active; entries are not duplicated.")}</span><a className="button white" href={href("subjects")}>{t("تغییر طبقه‌بندی","Change classification")}</a><a className="text-link" href={href(data.view)}>{t("پاک کردن","Clear")}</a></div>}
       <p className="result-count">
         {number(data.total || 0)} {t('نتیجه', 'results')}
       </p>

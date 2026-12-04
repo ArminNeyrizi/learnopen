@@ -1,3 +1,4 @@
+import {planActions,planWrite} from '../../server/learning-plans.mjs';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { database, transaction,isStaging } from '../../server/runtime.mjs';
 import { viewer, authenticate, signout, limit } from '../../server/auth.mjs';
@@ -105,6 +106,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if(action==='project-propose')await limit(db,'project-propose:'+user.id,15,3600);
       if(action==='network-report')await limit(db,'network-report:'+user.id,12,3600);
       return res.json(await networkWrite(db,user,action,id,data));
+    }
+    if(planActions.includes(action)){
+      await limit(db,'learning-plan:'+user.id,120,3600);
+      return res.json(await planWrite(db,user,action,data));
     }
     if (socialActions.includes(action)) {
       if(action==='friend'&&data.action==='request')await limit(db,'friend-request:'+user.id,12,3600);

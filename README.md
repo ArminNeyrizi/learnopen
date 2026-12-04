@@ -103,3 +103,7 @@ The command verifies the database role and lack of production schema access, ini
 ## Industry Bridge — career skills and project marketplace
 
 Public career paths `/fa/path/<slug>`, shared skill lessons `/fa/skills` and `/fa/skill/<id>`, competency pages `/fa/competency/<id>`, live member opportunities `/fa/opportunities`, project marketplace `/fa/projects`, educational examples `?examples=1`. Catalog is curated starter content (15 roles, 56 shared skills, 30 competencies); sample briefs are not jobs or real commissions. Structured listings reference stable registry IDs; project proposals are private to applicant and owner, with one award, no payment or escrow. Run `npm run test:careers` for catalog, references, filtering, proposal privacy and award checks. Contents are original introductory lessons and need expert review; no credential claims.
+
+## Dynamic Ontology & Learning Journey
+
+`/fa/subjects` explores disciplines and courses with bilingual/alias search, faceted filters, and shared knowledge. `/fa/tag/<slug>` resolves stable academic tags. `/fa/paths` explores and compares learning paths, while `?tab=plan` manages multiple private goals and one primary goal. Shared skill self-checks are private, reversible, and never professional certification. Academic maps are indicative, not official curricula. Old field/course and path URLs remain. `npm run test:ontology` tests distinct approved counts, faceted filters, isolated plans and multi-role listings. Taxonomy moderation, merge/split and validated competency evidence remain future work.

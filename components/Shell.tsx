@@ -150,7 +150,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
             'subjects',
             t('رشته‌ها و درس‌ها', 'Fields and courses'),
             Shapes,
-            view === 'subjects',
+            view === 'subjects'||view==='tag',
           )}
           {nav('paths',t('مسیرهای یادگیری','Learning paths'),Route,view==='paths'||view==='path'||view==='career'||view==='skill'||view==='competency'||view==='skills')}
           <p className="nav-heading next">{t('یادگیری و جامعه','Learn and connect')}</p>

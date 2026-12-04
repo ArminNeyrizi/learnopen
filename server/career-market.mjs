@@ -11,15 +11,16 @@ function ids(value,max){
 }
 const integer=(v,min,max)=>{requireThat(v!==''&&v!=null,'invalid_fields');const n=Number(v);requireThat(Number.isSafeInteger(n)&&n>=min&&n<=max,'invalid_fields');return n;};
 export function opportunityInput(data,kind){
- const structured=data.structured==='1'||data.structured===true||data.careerSlug||data.requiredSkills||data.preferredSkills||data.requiredCompetencies;
+ const structured=data.structured==='1'||data.structured===true||data.careerSlug||data.careerSlugs||data.requiredSkills||data.preferredSkills||data.requiredCompetencies;
  if(!structured)return null; // Legacy collaboration listings remain valid and non-biddable.
  requireThat(data.realListing==='yes'||data.realListing===true,'invalid_fields');
- const careerSlug=textValue(data.careerSlug,100,false),career=careerSlug?getCareer(careerSlug):null;
- requireThat(!careerSlug||career,'invalid_fields');
+ const legacy=textValue(data.careerSlug,100,false);
+ const careerSlugs=[...new Set([...ids(data.careerSlugs,8),...(legacy?[legacy]:[])])];
+ requireThat(careerSlugs.length<=8&&careerSlugs.every(x=>getCareer(x)),'invalid_fields');
  const req=ids(data.requiredSkills,30),pref=ids(data.preferredSkills,30),competences=ids(data.requiredCompetencies,12);
  requireThat(req.length+pref.length<=30&&req.every(x=>!pref.includes(x)),'invalid_fields');
- requireThat([...req,...pref].every(x=>getSkill(x))&&competences.every(x=>getCompetency(x)&&(!career||getCompetency(x).careerSlug===career.slug)),'invalid_fields');
- requireThat(career||req.length||pref.length||competences.length,'invalid_fields');
+ requireThat([...req,...pref].every(x=>getSkill(x))&&competences.every(x=>getCompetency(x)&&(!careerSlugs.length||careerSlugs.includes(getCompetency(x).careerSlug))),'invalid_fields');
+ requireThat(careerSlugs.length||req.length||pref.length||competences.length,'invalid_fields');
  const responsibilities=field(data,'responsibilities',5000,true);
  const deliverables=field(data,'deliverables',5000,kind==='project');
  const acceptance=field(data,'acceptance',4000,kind==='project');
@@ -29,7 +30,7 @@ export function opportunityInput(data,kind){
    min=integer(data.budgetMin,1,2000000000);max=integer(data.budgetMax,min,2000000000);
    days=integer(data.durationDays,1,365);
  }
- const requirements=[...(career?[{type:'career',slug:career.slug,priority:'required'}]:[]),...req.map(x=>({type:'skill',slug:x,priority:'required'})),...pref.map(x=>({type:'skill',slug:x,priority:'preferred'})),...competences.map(x=>({type:'competency',slug:x,priority:'required'}))];
+ const requirements=[...careerSlugs.map(slug=>({type:'career',slug,priority:'required'})),...req.map(x=>({type:'skill',slug:x,priority:'required'})),...pref.map(x=>({type:'skill',slug:x,priority:'preferred'})),...competences.map(x=>({type:'competency',slug:x,priority:'required'}))];
  return {responsibilities,deliverables,acceptance,currency,min,max,days,requirements};
 }
 export async function saveOpportunitySpec(db,id,spec){
