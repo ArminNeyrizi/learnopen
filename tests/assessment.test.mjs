@@ -6,14 +6,14 @@ import {normalize} from '../server/catalog.mjs';
 import {seed} from '../server/seed.mjs';
 import {catalog,loadPage} from '../server/queries.mjs';
 import {assessmentPage,assessmentWrite,practiceReport} from '../server/assessment.mjs';
-import {practiceStats,reviewPage,reviewStamp} from '../server/practice-review.mjs';
+import {practiceStats,reviewPage,reviewStamp,quizOf} from '../server/practice-review.mjs';
 import {socialWrite} from '../server/social.mjs';
 import {issueWrite,issuePage} from '../server/issues.mjs';
 import {importQuestions,sourceFor} from '../server/question-import.mjs';
 import {questionTemplate,parseQuestionTable} from '../lib/question-import.mjs';
 import {circuitSVG,circuitTemplates,validateCircuitBlocks} from '../lib/circuit-diagram.mjs';
-import {renderMarkdown} from '../server/render.mjs';
-import {review} from '../server/workflow.mjs';
+import {renderMarkdown,renderQuestionMarkdown} from '../server/render.mjs';
+import {review,propose} from '../server/workflow.mjs';
 const actor=(id,role='student')=>({id,role});
 const learner=actor(2),other=actor(3),staff=actor(4,'reviewer');
 function fixture(){
@@ -101,5 +101,39 @@ test('CSV import: validation, atomic duplicate rejection, source metadata, pendi
   await review(db,staff,row.id,'approved','');
   assert.equal((await catalog(db,{q:'نمونه تمرین',track:'university'},'question')).items.some(x=>x.id===row.entryId),true);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ }finally{db.close();}
+});
+
+test('rich question Markdown: formulas, multiline code, raster attachment and safe image restriction',()=>{
+ const html=renderQuestionMarkdown('مقدار $I=2$ است.\n\n![شکل مدار](attachment)\n\n'+String.fromCharCode(96).repeat(3)+'python\nprint(2)\n'+String.fromCharCode(96).repeat(3),{revisionId:117,hasImage:true});
+ assert.match(html,/class="katex"/);assert.match(html,/src="\/api\/question-image\/117"/);assert.match(html,/alt="شکل مدار"/);assert.match(html,/question-code-block/);assert.match(html,/language-python/);
+ const hostile=renderQuestionMarkdown('![tracker](https://evil.example/track.png)\n\n<script>alert(1)</script>',{revisionId:117,hasImage:true});
+ assert.doesNotMatch(hostile,/<img|<script>/);assert.doesNotMatch(renderQuestionMarkdown('![image](attachment)',{revisionId:117,hasImage:false}),/<img/);
+ assert.doesNotMatch(renderMarkdown('![image](attachment)'),/<img/);
+});
+test('typed question specs preserve legacy quizzes, validate options and score reading and true/false',async()=>{
+ const db=fixture();try{
+  assert.ok(quizOf(JSON.stringify({choices:['A','B','C','D'],correct:4})));
+  assert.equal(quizOf(JSON.stringify({format:'true-false',choices:['True','False'],correct:3})),null);
+  assert.equal(quizOf(JSON.stringify({format:'reading',choices:['A','B'],correct:1})),null);
+  const spec={format:'reading',passage:'A circuit has $V=4$.',choices:['$I=2$','Two'],correct:1};
+  const base={kind:'question',title:'Reading pilot test',summary:'Reading pilot',body:'Choose the correct expression.',solution:'The first answer is correct.',field:'electrical',course:'Rich question QA',topic:'Reading',language:'en',difficulty:'easy',refs:''};
+  const created=await propose(db,learner,{...base,questionSpec:JSON.stringify(spec)},null);
+  await review(db,staff,created.id,'approved','');
+  const createdTF=await propose(db,learner,{...base,title:'True false pilot test',questionSpec:JSON.stringify({format:'true-false',choices:['True','False'],correct:2})},null);
+  await review(db,staff,createdTF.id,'approved','');
+  const started=await assessmentWrite(db,other,'test-start',0,{course:base.course,count:2,minutes:20,negative:'0'});
+  const path=['test',String(started.id)];
+  const page=(await assessmentPage(db,'test',path,{ui:'fa'},other)).testData;
+  assert.equal(page.items.length,2);
+  const reading=page.items.find(x=>x.format==='reading'),tf=page.items.find(x=>x.format==='true-false');
+  assert.match(reading.passageHtml,/katex/);assert.match(reading.choicesHtml[0],/katex/);assert.equal(tf.choices.length,2);
+  assert.ok(page.items.every(x=>!Object.hasOwn(x,'correct')&&!Object.hasOwn(x,'solutionHtml')&&!Object.hasOwn(x,'quiz')));
+  await assert.rejects(assessmentWrite(db,other,'test-answer',started.id,{position:tf.position,choice:3}));
+  await assessmentWrite(db,other,'test-answer',started.id,{position:reading.position,choice:1});
+  await assessmentWrite(db,other,'test-answer',started.id,{position:tf.position,choice:2});
+  await assessmentWrite(db,other,'test-submit',started.id,{});
+  const done=(await assessmentPage(db,'test',path,{},other)).testData;
+  assert.equal(done.report.correct,2);assert.equal(done.report.percent,100);
  }finally{db.close();}
 });

@@ -46,6 +46,8 @@ export type Card = {
 };
 export type Revision = Card & {
   quiz?:string;
+  choicesHtml?:string[];
+  passageHtml?:string;
   entry_id: number;
   current_id: number | null;
   base_id: number | null;

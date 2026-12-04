@@ -1,4 +1,5 @@
 import {SourceInfo} from './Assessments';
+import {QuestionPassage} from './QuestionContent';
 import {
   BookOpen,
   CalendarDays,
@@ -135,12 +136,13 @@ export function Reading({ data }: { data: Page }) {
             lang={r.language}
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
-            <div className="prose" dangerouslySetInnerHTML={{ __html: r.html || '' }} />
+            {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
+            <div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
                 <summary>{t('مشاهدهٔ پاسخ تشریحی', 'Show worked solution')}</summary>
-                <div className="prose" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />
+                <div className="prose question-rich" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />
               </details>
             )}
             {r.filename && (

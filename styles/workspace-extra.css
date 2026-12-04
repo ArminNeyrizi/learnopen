@@ -285,3 +285,45 @@
  .panel{box-shadow:none!important;background:#fff!important;color:#111!important;}
  .circuit-figure,.circuit-figure svg{break-inside:avoid!important;}
 }
+
+/* Shared question presentation: control placement is tied to the UI direction,
+   never to the first character of an option. Native radio inputs use fixed size. */
+.question-options{display:grid;gap:10px;min-width:0;width:100%;margin:0;padding:0;border:0;text-align:start;}
+.question-options legend{font-weight:650;font-size:.92rem;padding:0;margin-block-end:12px;}
+.question-option{display:grid;grid-template-columns:22px 30px minmax(0,1fr);align-items:start;gap:10px;padding:12px;min-width:0;border:1px solid var(--line-strong);border-radius:9px;background:var(--pale);line-height:1.75;}
+.question-options-static .question-option{grid-template-columns:30px minmax(0,1fr);}
+.question-options:not(:disabled) .question-option:has(.question-radio:not(:disabled)){cursor:pointer;}
+.question-option:focus-within{outline:2px solid var(--reading-link);outline-offset:2px;}
+.question-option.is-selected{border-color:var(--reading-link);background:var(--pending-bg);}
+.question-option.is-correct{border-color:var(--math-ink);background:var(--success-bg);}
+.question-option.is-wrong{border-color:var(--danger-ink);background:var(--danger-bg);}
+.question-option .question-radio,.question-authoring-correct input[type=radio]{appearance:auto;width:20px;min-width:20px;max-width:20px;height:20px;margin:5px 0 0;padding:0;accent-color:var(--reading-link);justify-self:center;cursor:pointer;box-shadow:none;}
+.question-option .question-radio:disabled{cursor:default;}
+.question-option-number{display:grid;place-items:center;min-width:28px;min-height:28px;width:28px;height:28px;border:1px solid var(--line-strong);border-radius:6px;font-size:.83rem;font-weight:650;margin:0;padding:0;align-self:start;}
+.question-option-content{min-width:0;font-size:1rem;text-align:start;overflow-wrap:anywhere;line-height:1.85;}
+.question-option-content p{margin:0 0 8px;}.question-option-content p:last-child{margin-block-end:0;}
+.question-option-status{display:block;font-size:.79rem;font-weight:650;margin-block-start:5px;}
+.question-option.is-correct .question-option-status{color:var(--success-ink);}
+.question-option.is-wrong .question-option-status{color:var(--danger-ink);}
+.question-rich{min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:start;}
+.question-rich p,.question-rich li{unicode-bidi:plaintext;}
+.question-rich .katex{direction:ltr;unicode-bidi:isolate;}
+.question-rich .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.question-rich code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;unicode-bidi:isolate;}
+.question-rich pre{direction:ltr;text-align:left;unicode-bidi:isolate;white-space:pre;overflow:auto;max-width:100%;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;line-height:1.6;}
+.question-code-block{max-width:100%;min-width:0;overflow:auto;}
+.question-rich .question-image{display:block;max-width:100%;height:auto;max-height:70vh;object-fit:contain;margin:12px auto;border-radius:6px;}
+.question-rich .circuit-figure{max-width:100%;min-width:0;}
+.question-rich table{display:block;overflow-x:auto;max-width:100%;}
+.question-passage{min-width:0;margin-block:0 16px;padding:15px;border:1px solid var(--line);border-inline-start:3px solid var(--reading-link);border-radius:8px;background:var(--pale);}
+.question-passage h3{margin:0 0 10px;font-size:.92rem;color:var(--muted);}
+.question-passage .prose{margin:0;line-height:1.9;}
+.question-practice{min-width:0;}.question-practice>p:empty{display:none;}
+.question-authoring{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:9px;min-width:0;}
+.question-authoring h3{margin:0;}
+.question-authoring-option{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0;}
+.question-authoring-correct{display:flex!important;align-items:center;gap:8px;justify-content:flex-start;}
+.question-authoring-correct input[type=radio]{margin:0;}
+@media(max-width:520px){.question-option{grid-template-columns:20px 26px minmax(0,1fr);gap:7px;padding:10px;}.question-options-static .question-option{grid-template-columns:26px minmax(0,1fr);}.question-option-number{width:26px;min-width:26px;height:26px;min-height:26px;}.question-practice,.question-passage{padding:10px;}.question-option-content{font-size:.96rem;}}
+@media print{.question-option,.question-passage{break-inside:avoid;background:#fff!important;color:#111!important;border-color:#aaa!important;}.question-rich pre{white-space:pre-wrap;overflow-wrap:anywhere;}.question-image{break-inside:avoid;}.question-options{gap:5px;}}
+

@@ -3,13 +3,22 @@ import MarkdownIt from 'markdown-it';
 import katex from 'katex';
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
-md.disable('image');
+// Only a revision's validated, authorized raster attachment can appear inline.
+md.renderer.rules.image=(tokens,i,options,env,self)=>{
+  const token=tokens[i],src=token.attrGet('src')||'',alt=md.utils.escapeHtml(token.content||'');
+  if(env.questionContent&&env.questionImageUrl&&src==='attachment'&&alt.trim()){
+    return '<img class="question-image" src="'+md.utils.escapeHtml(env.questionImageUrl)+'" alt="'+alt+'" loading="lazy" decoding="async" />';
+  }
+  // No remote images, data URLs, or arbitrary local resources in authored Markdown.
+  return md.utils.escapeHtml('!['+(token.content||'')+']('+src+')');
+};
 const originalFence=md.renderer.rules.fence;
 md.renderer.rules.fence=(tokens,i,options,env,self)=>{
  if(tokens[i].info.trim()==='circuit'){
   try{return '<figure class="circuit-figure" dir="ltr">'+circuitSVG(tokens[i].content)+'</figure>';}catch{return '<p class="circuit-error">Invalid circuit diagram / دیاگرام نامعتبر</p>';}
  }
- return originalFence(tokens,i,options,env,self);
+ const html=originalFence(tokens,i,options,env,self);
+ return env.questionContent?'<div class="question-code-block" dir="ltr">'+html+'</div>':html;
 };
 function formula(source, displayMode) {
   return katex.renderToString(source, {
@@ -81,3 +90,10 @@ md.core.ruler.push('document_headings',state=>{
   }
 });
 export const renderMarkdown = (value,env={}) => md.render(value || '',env);
+
+// Server-only rendering: no author-supplied HTML or external image requests.
+export function renderQuestionMarkdown(value,options={}){
+ const id=Number(options.revisionId);
+ const questionImageUrl=options.hasImage&&Number.isSafeInteger(id)&&id>0?'/api/question-image/'+id:undefined;
+ return renderMarkdown(value,{...options,questionContent:true,questionImageUrl});
+}
