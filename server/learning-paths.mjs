@@ -1,3 +1,4 @@
+import {careers,getSkill} from './career-catalog.mjs';
 // Curated educational views; article identities remain in the database.
 export const learningPaths = [
   {
@@ -215,4 +216,5 @@ export const learningPaths = [
     ]
   }
 ];
+for(const c of careers)if(!learningPaths.some(p=>p.slug===c.slug))learningPaths.push({slug:c.slug,kind:'career',title:c.title,en:c.en,description:c.description,enDescription:c.en+' — practical skills, competencies and projects.',sections:c.sections.map(s=>({title:s.title,en:s.en,topics:s.skillIds.map(id=>getSkill(id).title)}))});
 export const getLearningPath = slug => learningPaths.find(p=>p.slug===slug);

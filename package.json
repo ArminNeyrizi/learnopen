@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1",
-    "build": "node scripts/check-db-endpoint.mjs && npm run test:network && npm run test:demo && npm run test:connections && next build --webpack",
+    "build": "node scripts/check-db-endpoint.mjs && npm run test:network && npm run test:demo && npm run test:connections && npm run test:careers && next build --webpack",
     "start": "next start -H 127.0.0.1",
     "check": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
@@ -21,7 +21,8 @@
     "demo:seed": "node scripts/demo.mjs --seed-only",
     "test:demo": "node --test tests/demo-seed.test.mjs",
     "test:connections": "node --test tests/social.test.mjs",
-    "staging:accounts": "node scripts/staging-accounts.mjs"
+    "staging:accounts": "node scripts/staging-accounts.mjs",
+    "test:careers": "node --test tests/career-market.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",

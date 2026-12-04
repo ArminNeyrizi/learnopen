@@ -30,3 +30,55 @@
 .adaptive-bar{height:8px;border-radius:9px;overflow:hidden;background:var(--pale);border:1px solid var(--line);}
 .adaptive-bar>span{display:block;height:100%;background:#56a98c;border-radius:9px;}
 @media(max-width:560px){.class-banner-role{justify-items:start}.class-member-row{align-items:flex-start}.workspace-search{flex-wrap:wrap}}
+
+
+/* Career graph and marketplace: responsive, native form controls, shared tokens. */
+.career-workspace h1,.career-reading h1,.market-detail h1{font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.55;margin:0;}
+.career-banner{background:radial-gradient(ellipse at 80% 10%,#245e65,transparent 58%),linear-gradient(125deg,#142c40,#26344b);}
+.career-banner>div:last-child.workspace-actions{flex:0 1 auto;min-width:0;}
+.career-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.career-metrics>.panel{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;}
+.career-metrics svg{grid-row:span 2;color:var(--muted);}
+.career-metrics strong{font-size:1.5rem;font-variant-numeric:tabular-nums;}
+.career-metrics small{color:var(--muted);font-size:.77rem;}
+.career-note{font-size:.82rem;line-height:1.85;color:var(--muted);border-inline-start:3px solid var(--line-strong);padding-inline-start:12px;margin:6px 0;}
+.career-step{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:6px;background:var(--pale);color:var(--muted);font-size:.78rem;}
+.career-responsibilities,.career-example ul{padding-inline-start:20px;margin:0;line-height:1.85;}
+.career-lesson-list,.career-directory{display:grid;gap:4px;}
+.career-skill-link{display:flex;align-items:center;gap:9px;padding:12px 9px;border-bottom:1px solid var(--line);text-decoration:none!important;color:var(--ink);font-weight:550;font-size:.88rem;}
+.career-skill-link span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.career-skill-link svg{color:var(--muted);flex:none;}
+.career-skill-link:hover{background:var(--hover);border-radius:5px;color:var(--reading-link);}
+.career-skill-link:last-child{border-bottom:0;}
+.career-prose{line-height:2;font-size:1rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;}
+.competency-card>svg{color:var(--math-ink);}
+.workspace-skill-tags a{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--pale);color:var(--reading-link);font-size:.76rem;overflow-wrap:anywhere;text-decoration:none!important;}
+.workspace-skill-tags a:hover{border-color:var(--reading-link);}
+.workspace-skill-tags a.career-tag{background:var(--physics-bg);color:var(--physics-ink);}
+.workspace-skill-tags a.competency-tag{background:var(--math-bg);color:var(--math-ink);}
+.sample-tag{background:#e8c88728;color:var(--ink);border:1px solid #b692584a;width:max-content;max-width:100%;}
+.career-example{scroll-margin-top:90px;align-content:start;}
+.market-mode{display:flex;gap:6px;flex-wrap:wrap;border:1px solid var(--line);background:var(--pale);border-radius:9px;padding:5px;}
+.market-mode a{flex:1;min-width:130px;text-align:center;padding:9px 10px;border-radius:6px;font-size:.86rem;color:var(--muted);font-weight:600;text-decoration:none!important;}
+.market-mode a.selected{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #0001;}
+.market-card{display:grid;gap:10px;align-content:start;min-width:0;}
+.market-card .network-title{font-size:1.05rem;}
+.market-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.market-budget{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--pale);padding:11px;}
+.market-budget>div{display:grid;gap:5px;min-width:0;}
+.market-budget small{color:var(--muted);font-size:.73rem;}
+.market-budget strong{font-size:.87rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.market-static-field{border:1px solid var(--line);padding:8px;border-radius:7px;}
+.market-requirement-picker{border:1px solid var(--line);background:var(--pale);border-radius:9px;padding:13px;}
+.market-requirement-picker h3{margin:0;font-size:.92rem;}
+.market-check{display:flex!important;align-items:flex-start;gap:8px;line-height:1.65;}
+.workspace-form .market-check input[type=checkbox]{width:17px!important;height:17px;flex:none;margin-top:3px;}
+.market-skill-picker{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--surface);}
+.market-pick-row{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line);}
+.market-pick-row:last-child{border:0;}
+.market-pick-row a{flex:1;font-size:.83rem;min-width:0;overflow-wrap:anywhere;}
+.market-pick-row select{width:auto;max-width:130px;font-size:.76rem;flex:none;}
+.market-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:end;}
+.market-filter label{display:grid;gap:5px;flex:1;min-width:160px;font-size:.78rem;color:var(--muted);}
+.market-filter select{width:100%;padding:8px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);}
+@media(max-width:560px){.career-metrics{gap:6px}.career-metrics>.panel{display:flex;flex-direction:column;align-items:flex-start;padding:10px}.career-metrics small{font-size:.67rem}.market-budget{grid-template-columns:1fr}.market-pick-row{gap:6px}.market-pick-row select{max-width:110px}.market-filter label{min-width:100%}.career-banner>div:last-child.workspace-actions{width:100%}}

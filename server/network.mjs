@@ -2,8 +2,10 @@ import {requireThat} from './errors.mjs';
 import {transaction} from './runtime.mjs';
 import {isReviewer} from './catalog.mjs';
 import {one,all,run,validId,intId,now,field,instant,classAccess,blocked} from './classroom.mjs';
-export const networkViews=['forums','discussion','opportunities','network-reports'];
-export const networkActions=['network-post','network-reply','network-vote','network-accept','network-hide','network-lock','opportunity-create','opportunity-close','network-report','network-review'];
+import {marketplaceActions,projectAction,opportunityInput,saveOpportunitySpec,enrichOpportunities,opportunityDetail,catalogChoices,marketExamples} from './career-market.mjs';
+import {getCareer,getSkill,getCompetency} from './career-catalog.mjs';
+export const networkViews=['forums','discussion','opportunities','projects','opportunity','network-reports'];
+export const networkActions=['network-post','network-reply','network-vote','network-accept','network-hide','network-lock','opportunity-create','opportunity-close','network-report','network-review',...marketplaceActions];
 export const categories=['general','math','physics','computing','statistics','electrical','career'];
 export const opportunityKinds=['job','internship','research','scholarship','project'];
 const reasons=['spam','abuse','incorrect','copyright','fraud','other'];
@@ -30,6 +32,7 @@ const insert=(db,sql,...params)=>one(db,sql+' RETURNING id',...params);
 export async function networkWrite(db,user,action,id,data){
   requireThat(user&&validId(user.id),'signin',401);
   return transaction(db,async()=>{
+    if(marketplaceActions.includes(action))return projectAction(db,user,action,id,data);
     if(action==='network-post'){
       const classId=data.classId?intId(data.classId):null;
       const kind=field(data,'kind',20),category=classId?'classroom':field(data,'category',20);
@@ -91,6 +94,7 @@ export async function networkWrite(db,user,action,id,data){
     }
     if(action==='opportunity-create'){
       const kind=field(data,'kind',20);requireThat(opportunityKinds.includes(kind),'invalid_fields');
+      const spec=opportunityInput(data,kind);
       const expires=instant(data.expiresAt);requireThat(expires>now()&&new Date(expires)-Date.now()<=180*86400000,'invalid_fields');
       const url=field(data,'applyUrl',500,false);
       if(url){
@@ -99,11 +103,14 @@ export async function networkWrite(db,user,action,id,data){
       }
       const n=await one(db,"SELECT count(*) AS n FROM opportunities WHERE author_id=? AND status='open' AND expires_at>?",user.id,now());requireThat(Number(n.n)<15,'rate_limit',429);
       const p=await insert(db,'INSERT INTO opportunities(author_id,kind,title,organization,location,description,skills,apply_url,expires_at) VALUES(?,?,?,?,?,?,?,?,?)',user.id,kind,field(data,'title',160),field(data,'organization',120),field(data,'location',120),field(data,'description',10000),field(data,'skills',500,false),url,expires);
+      await saveOpportunitySpec(db,p.id,spec);
       return {id:p.id};
     }
     if(action==='opportunity-close'){
       const row=await opportunity(db,id,user);requireThat(row.author_id===user.id,'forbidden',403);
-      await run(db,"UPDATE opportunities SET status='closed' WHERE id=?",id);return {ok:true};
+      await run(db,"UPDATE opportunities SET status='closed' WHERE id=?",id);
+      await run(db,"UPDATE project_proposals SET status='declined' WHERE opportunity_id=? AND status='pending'",id);
+      return {ok:true};
     }
     if(action==='network-report'){
       const type=field(data,'targetType',20),reason=field(data,'reason',20);requireThat(reasons.includes(reason),'invalid_fields');
@@ -166,14 +173,21 @@ export async function networkPage(db,view,path,query,user){
     const entry=p.entry_id?await one(db,"SELECT e.id,r.title FROM entries e JOIN revisions r ON r.id=e.current_id WHERE e.id=? AND r.status='approved'",p.entry_id):null;
     return {view,network:{post,replies,moderator:Boolean(mod),entry:entry||null,readOnly:p.status==='locked'||c?.status==='archived',classTitle:c?.title||''}};
   });
-  if(view==='opportunities'){
-    const uid=memberId(user),kind=opportunityKinds.includes(query.kind)?query.kind:'';
+  if(view==='opportunity')return transaction(db,async()=>({view,network:await opportunityDetail(db,await opportunity(db,Number(path[1]),user),user)}));
+  if(view==='opportunities'||view==='projects'){
+    const uid=memberId(user),kind=view==='projects'?'project':opportunityKinds.includes(query.kind)?query.kind:'';
     const own=query.mine==='1'&&user;
+    if(query.examples==='1')return {view,network:{kind:view==='projects'?'project':'job',exampleMode:true,examples:marketExamples(query,kind),catalog:catalogChoices(),career:query.career||'',skill:query.skill||'',competency:query.competency||''}};
     const condition=own?'o.author_id=? AND o.status<>\'hidden\'':"o.status='open' AND o.expires_at>?";
-    const args=[own?uid:now(),uid,uid,...(kind?[kind]:[])];
+    const career=getCareer(query.career)?query.career:'';
+    const skill=getSkill(query.skill)?query.skill:'';
+    const competency=getCompetency(query.competency)?query.competency:'';
+    const filter=[...(career?[['career',career]]:[]),...(skill?[['skill',skill]]:[]),...(competency?[['competency',competency]]:[])];
+    const reqFilter=filter.map(()=>" AND EXISTS(SELECT 1 FROM opportunity_requirements r WHERE r.opportunity_id=o.id AND r.entity_type=? AND r.entity_slug=?)").join('');
+    const args=[own?uid:now(),uid,uid,...(kind?[kind]:[]),...filter.flat()];
     const page=Math.min(10000,Math.max(1,parseInt(query.page,10)||1));
-    const items=await all(db,"SELECT o.*,u.name AS author FROM opportunities o JOIN users u ON u.id=o.author_id WHERE "+condition+" AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.user_id=? AND b.target_id=o.author_id) OR (b.target_id=? AND b.user_id=o.author_id)) "+(kind?'AND o.kind=? ':'')+"ORDER BY o.id DESC LIMIT 30 OFFSET ?",...args,(page-1)*30);
-    return {view,network:{opportunities:items,kind,mine:Boolean(own)}};
+    const items=await all(db,"SELECT o.*,u.name AS author FROM opportunities o JOIN users u ON u.id=o.author_id WHERE "+condition+" AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.user_id=? AND b.target_id=o.author_id) OR (b.target_id=? AND b.user_id=o.author_id)) "+(kind?'AND o.kind=? ':'')+reqFilter+" ORDER BY o.id DESC LIMIT 30 OFFSET ?",...args,(page-1)*30);
+    return {view,network:{opportunities:await enrichOpportunities(db,items),kind,mine:Boolean(own),career,skill,competency,catalog:catalogChoices(),template:getCareer(query.template)||null}};
   }
   if(view==='network-reports')return {view,network:{reports:await reports(db,user)}};
   requireThat(false,'missing',404);

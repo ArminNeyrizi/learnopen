@@ -14,7 +14,9 @@ import { CircuitCourse } from '../components/CircuitCourse';
 import { DashboardView,CommunityView,PathsView,ReportsView,LeaderboardView } from '../components/Social';
 import { ProfileView } from '../components/Profile';
 import { ClassroomView,ClassroomsView,AdaptiveView } from '../components/Classroom';
-import { ForumsView,DiscussionView,OpportunitiesView,NetworkReportsView } from '../components/Network';
+import { ForumsView,DiscussionView,NetworkReportsView } from '../components/Network';
+import {MarketplaceView,OpportunityView} from '../components/Marketplace';
+import {CareerView,SkillsView,SkillView,CompetencyView} from '../components/Career';
 
 type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query; demoMode?: boolean };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -88,6 +90,7 @@ export default function Unipedia(props: Props) {
     course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
     paths:['مسیرهای یادگیری','Learning paths'],path:['مسیر یادگیری','Learning path'],dashboard:['داشبورد یادگیری','Learning dashboard'],community:['جامعه و دوستان','Community and friends'],leaderboard:['رتبه‌بندی','Leaderboard'],reports:['صف گزارش‌ها','Report queue'],
     classrooms:['کلاس‌های من','My classrooms'],classroom:['کلاس','Classroom'],adaptive:['یادگیری تطبیقی','Adaptive learning'],forums:['انجمن‌های علمی','Communities'],discussion:['گفت‌وگو','Discussion'],opportunities:['فرصت‌ها','Opportunities'],'network-reports':['گزارش‌های جامعه','Community reports'],
+    projects:['پروژه‌ها','Projects'],opportunity:['فرصت','Opportunity'],career:['مسیر شغلی','Career path'],skills:['مهارت‌ها','Skills'],skill:['مهارت','Skill'],competency:['شایستگی','Competency'],
     search: ['نتایج جست‌وجو', 'Search results'],
     new: ['ارسال مطلب', 'Submit content'],
     review: ['صف بازبینی', 'Review queue'],
@@ -100,7 +103,7 @@ export default function Unipedia(props: Props) {
     missing: ['صفحه پیدا نشد', 'Page not found'],
     gate: ['ورود به حساب', 'Sign in'],
   };
-  const title = data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  const title = data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
   else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
@@ -113,7 +116,12 @@ export default function Unipedia(props: Props) {
   else if(v==='adaptive')content=<AdaptiveView data={data}/>;
   else if(v==='forums')content=<ForumsView data={data}/>;
   else if(v==='discussion')content=<DiscussionView data={data}/>;
-  else if(v==='opportunities')content=<OpportunitiesView data={data}/>;
+  else if(v==='opportunities'||v==='projects')content=<MarketplaceView data={data}/>;
+  else if(v==='opportunity')content=<OpportunityView data={data}/>;
+  else if(v==='career')content=<CareerView data={data}/>;
+  else if(v==='skills')content=<SkillsView data={data}/>;
+  else if(v==='skill')content=<SkillView data={data}/>;
+  else if(v==='competency')content=<CompetencyView data={data}/>;
   else if(v==='network-reports')content=<NetworkReportsView data={data}/>;
   else if(v==='community')content=<CommunityView data={data}/>;
   else if(v==='leaderboard')content=<LeaderboardView data={data}/>;

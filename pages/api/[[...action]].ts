@@ -102,6 +102,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     if(networkActions.includes(action)){
       if(action==='network-post'||action==='opportunity-create')await limit(db,'network-publish:'+user.id,10,3600);
+      if(action==='project-propose')await limit(db,'project-propose:'+user.id,15,3600);
       if(action==='network-report')await limit(db,'network-report:'+user.id,12,3600);
       return res.json(await networkWrite(db,user,action,id,data));
     }

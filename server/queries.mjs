@@ -6,6 +6,8 @@ import { profileDetails } from './profile.mjs';
 import { publishedSpaces, profileDocuments } from './documents.mjs';
 import { classViews,classList,classPage,adaptivePage } from './classroom.mjs';
 import { networkViews,networkPage,classDiscussion } from './network.mjs';
+import {careerPage} from './career-market.mjs';
+import {getCareer} from './career-catalog.mjs';
 
 const listColumns =
   'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
@@ -85,6 +87,12 @@ export async function loadPage(db, path, query, user) {
     return page;
   }
   if(view==='adaptive')return adaptivePage(db,user);
+  if(view==='path'&&getCareer(idText)){
+    const page=await careerPage(db,'career',idText,query);
+    if(['devops','mlops'].includes(idText))page.pathSections=(await loadSocialPage(db,'path',path,query,user)).pathSections;
+    return page;
+  }
+  if(['skills','skill','competency','career'].includes(view))return careerPage(db,view,idText,query);
   if(networkViews.includes(view))return networkPage(db,view,path,query,user);
   if (['paths','path','dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
   if (view === 'home') {

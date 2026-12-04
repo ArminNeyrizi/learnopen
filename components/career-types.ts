@@ -1,0 +1,11 @@
+export type SkillOption={id:string;title:string;en:string};
+export type Skill=SkillOption&{lesson:string;example:string;exercise:string;criteria:string;prerequisites:string[];wiki:string};
+export type Competency={id:string;title:string;en:string;skillIds:string[];evidence:string;careerSlug?:string};
+export type Career={slug:string;title:string;en:string;group:string;description:string;responsibilities:string[];sections:{title:string;en:string;skillIds:string[]}[];competencies:Competency[];job:{title:string;brief:string};project:{title:string;brief:string;deliverables:string;acceptance:string;days:number}};
+export type CareerOption={slug:string;title:string;en:string;group:string;skillIds:string[];competencies:SkillOption[]};
+export type Catalog={careers:CareerOption[];skills:SkillOption[]};
+export type CareerData={career?:Career;skill?:Skill;competency?:Competency;skills?:SkillOption[];relatedSkills?:SkillOption[];roles?:{slug:string;title:string;en:string}[];articles?:{id:number;title:string;summary:string}[];source?:string;sources?:{title:string;url:string}[];catalog?:Catalog;example?:string};
+export type Requirement={opportunity_id:number;entity_type:'career'|'skill'|'competency';entity_slug:string;title:string;priority:'required'|'preferred'};
+export type OpportunitySpec={opportunity_id:number;responsibilities:string;deliverables:string;acceptance:string;currency:'IRT'|'USD'|'EUR'|null;budget_min:number|null;budget_max:number|null;duration_days:number|null};
+export type Proposal={applicant_id:number;applicant:string;amount:number;duration_days:number;message:string;status:'pending'|'accepted'|'withdrawn'|'declined';created_at:string};
+export type OpportunityExample={slug:string;title:string;en:string;group:string;job:Career['job'];project:Career['project'];skillCount:number};

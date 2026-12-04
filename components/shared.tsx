@@ -1,3 +1,4 @@
+import type {CareerData} from './career-types';
 import { createContext, useContext } from 'react';
 import type { DocumentSpace, ProfileDocumentData } from './ProfileDocuments';
 import type { ClassSummary,ClassData,AdaptiveData,NetworkData } from './classroom-types';
@@ -83,6 +84,7 @@ export type Page = {
   classroom?:ClassData;
   adaptive?:AdaptiveData;
   network?:NetworkData;
+  careerData?:CareerData;
   leaderboard?: Board;
   community?: Community;
   paths?: LearningPath[];

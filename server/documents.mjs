@@ -1,6 +1,7 @@
 import { requireThat } from './errors.mjs';
 import { renderMarkdown,wikiTarget } from './render.mjs';
 import { getLearningPath } from './learning-paths.mjs';
+import {getSkill,getCompetency} from './career-catalog.mjs';
 
 // Public, read-only project packages. Never expose a draft project's spaces.
 export async function publishedSpaces(db,ownerId) {
@@ -9,7 +10,7 @@ export async function publishedSpaces(db,ownerId) {
   ).all(ownerId);
   return rows.filter(x=>Number(x.page_count)>0).map(x=>({...x,page_count:Number(x.page_count)}));
 }
-const appPaths=new Set(['dashboard','community','leaderboard','questions','articles','subjects','paths','course/circuits-1','classrooms','forums','opportunities','adaptive']);
+const appPaths=new Set(['dashboard','community','leaderboard','questions','articles','subjects','paths','course/circuits-1','classrooms','forums','opportunities','projects','skills','adaptive']);
 async function resolveLinks(db,body,locale,ownerId,space,pages){
   const targets=[...new Set(Array.from(body.matchAll(/\[\[([^\[\]\n]{1,120})\]\]/g),m=>wikiTarget(m[1],true).target))].slice(0,200);
   const documentLinks=new Map();
@@ -20,7 +21,7 @@ async function resolveLinks(db,body,locale,ownerId,space,pages){
   }
   for(const target of targets.filter(t=>t.startsWith('app:'))){
     const route=target.slice(4);
-    if(appPaths.has(route)||(route.startsWith('path/')&&getLearningPath(route.slice(5))))documentLinks.set(target,'/'+locale+'/'+route);
+    if(appPaths.has(route)||(route.startsWith('path/')&&getLearningPath(route.slice(5)))||(route.startsWith('skill/')&&getSkill(route.slice(6)))||(route.startsWith('competency/')&&getCompetency(route.slice(11))))documentLinks.set(target,'/'+locale+'/'+route);
   }
   const terms=targets.filter(t=>t&&!t.startsWith('doc:')&&!t.startsWith('app:'));
   const concepts=new Map();

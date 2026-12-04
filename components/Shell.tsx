@@ -152,7 +152,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
             Shapes,
             view === 'subjects',
           )}
-          {nav('paths',t('مسیرهای یادگیری','Learning paths'),Route,view==='paths'||view==='path')}
+          {nav('paths',t('مسیرهای یادگیری','Learning paths'),Route,view==='paths'||view==='path'||view==='career'||view==='skill'||view==='competency'||view==='skills')}
           <p className="nav-heading next">{t('یادگیری و جامعه','Learn and connect')}</p>
           {nav('dashboard',t('داشبورد من','My dashboard'),ChartNoAxesCombined,view==='dashboard')}
           {user&&nav('profile/'+user.id,t('پروفایل من','My profile'),UserRound,view==='profile'&&path[1]===String(user.id))}
@@ -160,7 +160,8 @@ export default function Shell({ view, children }: { view: string; children: Reac
           {nav('adaptive',t('یادگیری تطبیقی','Adaptive learning'),Sparkles,view==='adaptive')}
           {nav('forums',t('انجمن‌های علمی','Communities'),MessageSquareText,view==='forums'||view==='discussion')}
           {nav('community',t('دوستان و ارتباطات','Friends and connections'),Users,view==='community')}
-          {nav('opportunities',t('فرصت‌ها','Opportunities'),BriefcaseBusiness,view==='opportunities')}
+          {nav('opportunities',t('فرصت‌ها','Opportunities'),BriefcaseBusiness,view==='opportunities'||view==='opportunity')}
+          {nav('projects',t('بازار پروژه‌ها','Projects'),FolderOpen,view==='projects')}
           {nav('leaderboard',t('رتبه‌بندی','Leaderboard'),Trophy,view==='leaderboard')}
           <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>
           {nav('new', t('ارسال مطلب', 'Submit content'), SquarePen, view === 'new')}

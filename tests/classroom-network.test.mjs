@@ -10,7 +10,7 @@ const future=()=>new Date(Date.now()+86400000).toISOString();
 function fixture(){
  const db=new DatabaseSync(':memory:');
  db.exec('PRAGMA foreign_keys=ON');
- for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','009_classroom_network.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
+ for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','009_classroom_network.sql','012_career_marketplace.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
  for(let i=1;i<=5;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');
  for(let i=1;i<=3;i++){
   db.prepare('INSERT INTO entries(id,kind,creator_id,demo) VALUES(?,?,1,0)').run(i,i===1?'article':'question');

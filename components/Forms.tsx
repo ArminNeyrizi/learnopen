@@ -120,7 +120,7 @@ export function Gate({ next }: { next?: string }) {
 export function Auth({ signup }: { signup: boolean }) {
   const { t, href, query, user } = useSite();
   const req = useSend();
-  const target = /^(new|me|review|admin|community|classrooms|adaptive|forums|opportunities|dashboard|profile\/\d+|classroom\/\d+|discussion\/\d+|edit\/\d+)$/.test(query.next || '') ? query.next : 'me';
+  const target = /^(new|me|review|admin|community|classrooms|adaptive|forums|opportunities|projects|opportunity\/\d+|dashboard|profile\/\d+|classroom\/\d+|discussion\/\d+|edit\/\d+)$/.test(query.next || '') ? query.next : 'me';
   if (user)
     return (
       <div className="panel">

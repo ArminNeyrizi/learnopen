@@ -99,3 +99,7 @@ npm run staging:accounts
 ```
 
 The command verifies the database role and lack of production schema access, initializes only known synthetic accounts with NULL passwords, and prints each newly generated demo-only password locally. It never resets an existing account's password. Use the protected Preview deployment for testing. Redeploy staging after environment changes and verify that pages load and two demo users can connect. Do not treat a successful build as a successful database connection.
+
+## Industry Bridge — career skills and project marketplace
+
+Public career paths `/fa/path/<slug>`, shared skill lessons `/fa/skills` and `/fa/skill/<id>`, competency pages `/fa/competency/<id>`, live member opportunities `/fa/opportunities`, project marketplace `/fa/projects`, educational examples `?examples=1`. Catalog is curated starter content (15 roles, 56 shared skills, 30 competencies); sample briefs are not jobs or real commissions. Structured listings reference stable registry IDs; project proposals are private to applicant and owner, with one award, no payment or escrow. Run `npm run test:careers` for catalog, references, filtering, proposal privacy and award checks. Contents are original introductory lessons and need expert review; no credential claims.
