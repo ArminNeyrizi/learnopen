@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,ClipboardCheck,GraduationCap,ListChecks,Route,Target} from 'lucide-react';
-import {useSite,Heading,Field,type Page,type Query} from './shared';
+import {useSite,Heading,type Page,type Query} from './shared';
 import type {QuestionNavigationData,StudyStatus} from './assessment-types';
 import {circuitCourse} from '../server/courses.mjs';
 
@@ -14,7 +14,7 @@ export function StudyView({data}:{data:Page}){
  const {t,href,number,user,en}=useSite(),d=data.study!;
  const [selection,setSelection]=useState(()=>JSON.stringify([d.filters.field||'',d.filters.course||'']));
  const [field,course]=JSON.parse(selection) as [string,string];
- const priority=d.reviewFirst?{priority:'review'}:{};
+ const priority:Query=d.reviewFirst?{priority:'review'}:{};
  const allTopics={...d.filters};delete allTopics.topic;
  const open=(id:number,scope:Query=d.filters)=>href('entry/'+id,{...scope,...priority,practice:'study'});
  const goal=d.filters.midterm==='1'?t('میان‌ترم مدار الکتریکی ۱','Electric Circuits I midterm'):d.filters.course;
