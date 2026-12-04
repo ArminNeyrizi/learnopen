@@ -60,7 +60,9 @@ export type Page = {
   featured?: Card[];
   questions?: Card[];
   items?: any[];
-  profile?: User;
+  profile?: User & {created_at?:string};
+  profileDetails?: {appearance:{headline:string;accent:string;has_avatar:number;show_connections:number};counts:{articles:number;questions:number;edits:number;likes:number};fields:{field:string;n:number}[];friendsCount:number|null;friends:{id:number;name:string;has_avatar:number;accent:string}[]};
+  profileTab?: string;
   related?: Card[];
   history?: { id: number; title: string; author: string; reviewed_at: string }[];
   taxonomy?: Taxon[];
@@ -210,6 +212,7 @@ export function ContentCard({ card }: { card: Card }) {
           <BookOpen size={14} />
           <bdi>{card.course}</bdi>
         </span>
+        <span className="card-author"><bdi>{card.creator_name||card.author}</bdi></span>
         {card.demo === 1 && <small>{t('نمونه', 'Demo')}</small>}
       </div>
     </a>

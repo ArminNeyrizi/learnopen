@@ -12,6 +12,7 @@ import { Gate, Auth, Editor } from '../components/Forms';
 import { Reading, ActivityView, Guide } from '../components/Reading';
 import { CircuitCourse } from '../components/CircuitCourse';
 import { DashboardView,CommunityView,PathsView,ReportsView,LeaderboardView } from '../components/Social';
+import { ProfileView } from '../components/Profile';
 
 type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -106,7 +107,8 @@ export default function Unipedia(props: Props) {
   else if(v==='reports')content=<ReportsView data={data}/>;
   else if (['entry', 'history', 'revision'].includes(v)) content = <Reading data={data} />;
   else if (['new', 'edit'].includes(v)) content = <Editor data={data} />;
-  else if (['me', 'admin', 'review', 'profile'].includes(v)) content = <ActivityView data={data} />;
+  else if (v === 'profile') content = <ProfileView data={data}/>;
+  else if (['me', 'admin', 'review'].includes(v)) content = <ActivityView data={data} />;
   else if (v === 'signin' || v === 'signup') content = <Auth signup={v === 'signup'} />;
   else if (v === 'gate') content = <Gate next={data.next} />;
   else if (v === 'guide') content = <Guide />;

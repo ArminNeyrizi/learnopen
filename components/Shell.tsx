@@ -152,6 +152,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
           {nav('paths',t('مسیرهای یادگیری','Learning paths'),Route,view==='paths'||view==='path')}
           <p className="nav-heading next">{t('یادگیری و جامعه','Learn and connect')}</p>
           {nav('dashboard',t('داشبورد من','My dashboard'),ChartNoAxesCombined,view==='dashboard')}
+          {user&&nav('profile/'+user.id,t('پروفایل من','My profile'),UserRound,view==='profile'&&path[1]===String(user.id))}
           {nav('community',t('جامعه و دوستان','Community and friends'),Users,view==='community')}
           {nav('leaderboard',t('رتبه‌بندی','Leaderboard'),Trophy,view==='leaderboard')}
           <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>

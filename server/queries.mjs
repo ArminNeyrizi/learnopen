@@ -2,6 +2,7 @@ import { normalize, isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
 import { circuitCourse } from './courses.mjs';
 import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
+import { profileDetails } from './profile.mjs';
 
 const listColumns =
   'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
@@ -178,19 +179,17 @@ export async function loadPage(db, path, query, user) {
       items: await db.prepare(details + 'WHERE r.author_id=? ORDER BY r.id DESC').all(user.id),
     };
   if (view === 'profile') {
-    const profile = await db
-      .prepare('SELECT id,name,bio,role,created_at FROM users WHERE id=?')
-      .get(id);
-    requireThat(profile, 'missing', 404);
-    const items = await db
-      .prepare(
-        'SELECT ' +
-          listColumns +
-          listing +
-          " WHERE EXISTS(SELECT 1 FROM revisions a WHERE a.entry_id=e.id AND a.author_id=? AND a.status='approved') ORDER BY r.reviewed_at DESC,r.id DESC",
-      )
-      .all(id);
-    return { view, profile, items, profileSocial:await profileSocial(db,id,user) };
+    const profile=await db.prepare('SELECT id,name,bio,role,created_at FROM users WHERE id=?').get(id);
+    requireThat(profile,'missing',404);
+    const tab=['overview','articles','questions','edits','about'].includes(query.tab)?query.tab:'overview';
+    const page=Math.max(1,Math.min(100000,parseInt(query.page,10)||1));
+    const edited="EXISTS(SELECT 1 FROM revisions a WHERE a.entry_id=e.id AND a.author_id=? AND a.base_id IS NOT NULL AND a.status='approved') AND e.creator_id<>?";
+    const filter=tab==='articles'?"e.creator_id=? AND e.kind='article'":tab==='questions'?"e.creator_id=? AND e.kind='question'":tab==='edits'?edited:"(e.creator_id=? OR ("+edited+"))";
+    const args=tab==='articles'||tab==='questions'?[id]:tab==='edits'?[id,id]:[id,id,id];
+    const where=" WHERE r.status='approved' AND "+filter;
+    const total=tab==='about'?0:Number((await db.prepare('SELECT count(*) AS n'+listing+where).get(...args)).n);
+    const items=tab==='about'?[]:await db.prepare('SELECT '+listColumns+listing+where+' ORDER BY r.reviewed_at DESC,r.id DESC LIMIT 12 OFFSET ?').all(...args,(page-1)*12);
+    return {view,profile,items,profileSocial:await profileSocial(db,id,user),profileDetails:await profileDetails(db,id,user),profileTab:tab,page,total};
   }
   if (view === 'admin') {
     requireThat(user.role === 'admin', 'forbidden', 403);

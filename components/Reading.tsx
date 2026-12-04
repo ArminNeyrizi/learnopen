@@ -68,7 +68,7 @@ export function Reading({ data }: { data: Page }) {
             <UserRound size={15} />
             {r.kind==='question'?t('طراح سؤال:','Question author:'):t('نویسنده:','Author:')} {r.creator_name||r.author}
           </a>
-          {r.creator_id&&r.creator_id!==r.author_id&&<a href={href('profile/'+r.author_id)}>{t('ویرایش نسخه:','Revision editor:')} {r.author}</a>}
+          {r.base_id&&r.creator_id&&r.creator_id!==r.author_id&&<a href={href('profile/'+r.author_id)}>{t('ویرایش نسخه:','Revision editor:')} {r.author}</a>}
           <span>
             <CalendarDays size={15} />
             {date(r.reviewed_at || r.created_at)}

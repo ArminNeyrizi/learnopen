@@ -8,6 +8,7 @@ import { authorizedRevision } from '../../server/queries.mjs';
 import { uploadObject, downloadObject, removeObject } from '../../server/storage.mjs';
 import { discoverVideos } from '../../server/video-search.mjs';
 import { socialActions,socialWrite } from '../../server/social.mjs';
+import { profileAvatar,cleanAvatar,saveProfile } from '../../server/profile.mjs';
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -19,6 +20,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let user = await viewer(db, req);
     if (req.method === 'GET') {
       if (action === 'session') return res.json({ user });
+      if(action==='avatar'){
+        const bytes=await profileAvatar(db,id);
+        res.setHeader('Content-Type','image/webp');
+        res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox");
+        res.setHeader('Content-Disposition','inline; filename="avatar.webp"');
+        return res.send(bytes);
+      }
       if (action === 'file') {
         const rev = await authorizedRevision(db, id, user);
         const file =
@@ -49,7 +57,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       await signout(db, req, res);
       return res.json({ ok: true });
     }
-    if (action !== 'submit') {
+    if (action !== 'submit' && action !== 'profile') {
       requireThat(req.headers['content-type']?.split(';')[0] === 'application/json', 'media', 415);
     }
     if (action === 'signup' || action === 'signin') {
@@ -62,6 +70,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     await limit(db, 'write:' + user.id, 75, 300);
     const { data, file } = await parseBody(req);
     const attachment = action === 'submit' ? await validatedFile(file) : null;
+    if(action==='profile'&&file)await limit(db,'profile-avatar:'+user.id,8,3600);
+    const avatar=action==='profile'&&file?await cleanAvatar(file):null;
     // Re-read the current session and role after awaiting the upload and its validation.
     user = await viewer(db, req);
     requireThat(user, 'signin', 401);
@@ -96,12 +106,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       await transaction(db, async () => await changeRole(db, id, data.role));
       return res.json({ ok: true });
     }
-    if (action === 'profile') {
-      await db
-        .prepare('UPDATE users SET name=?,bio=? WHERE id=?')
-        .run(textValue(data.name, 60), textValue(data.bio, 600, false), user.id);
-      return res.json({ ok: true });
-    }
+    if (action === 'profile') return res.json(await saveProfile(db,user,data,avatar));
     throw new Problem('missing', 404);
   } catch (error) {
     const known = error instanceof Problem;

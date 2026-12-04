@@ -68,7 +68,7 @@ export function ScoredPractice({item,activity}:{item:Revision;activity?:EntryAct
     {action.error&&<p role="alert" className="social-error">{action.error}</p>}
   </fieldset>;
 }
-function Connection({id,initial}:{id:number;initial:string}) {
+export function Connection({id,initial}:{id:number;initial:string}) {
   const {t,user,href}=useSite();const [state,setState]=useState(initial);const action=useAction();
   if(!user)return <a className="button white" href={href('signin')}>{t('ورود برای ارتباط','Sign in to connect')}</a>;
   if(user.id===id)return null;
