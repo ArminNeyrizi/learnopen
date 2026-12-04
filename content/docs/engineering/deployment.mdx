@@ -1,0 +1,41 @@
+---
+title: "انتشار و کنترل تغییرات"
+description: "GitHub، Vercel، Preview و انتشار کنترل‌شده"
+---
+
+## محیط‌ها
+
+| محیط | کاربرد |
+| --- | --- |
+| Local | توسعه و آزمون با دادهٔ آزمایشی |
+| Preview | بررسی شاخهٔ توسعه قبل از ادغام |
+| Production | نسخهٔ عمومی در دامنهٔ اصلی |
+
+ریپازیتوری: [Unipedia](https://github.com/ArminNeyrizi/unipedia)
+
+نسخهٔ اصلی: [دانشنامه](https://unipedia-eight.vercel.app/) · [مستندات](https://unipedia-eight.vercel.app/docs)
+
+## گردش تغییر
+
+<Steps>
+<Step>
+### شاخهٔ توسعه
+از آخرین main شاخهٔ مستقل بسازید و تغییرات را محدود به هدف نگه دارید.
+</Step>
+<Step>
+### Commit و Preview
+با Push، یک Preview Deployment از Git Integration ایجاد می‌شود؛ وضعیت Build و خطاها را در Vercel بررسی کنید.
+</Step>
+<Step>
+### Pull Request و آزمون
+صفحه‌های تغییر یافته، مسیرهای قبلی، RTL، جست‌وجو، موبایل و بازگشت به دانشنامه را بررسی کنید. آزمون‌های موجود نباید آسیب ببینند.
+</Step>
+<Step>
+### Merge و Production
+فقط پس از اعتبارسنجی Build، lockfile و رفتار محصول، شاخه را با main ادغام کنید. نسخهٔ Production را پس از انتشار بررسی کنید.
+</Step>
+</Steps>
+
+<Callout type="warn" title="عدم انتشار تغییر آزموده‌نشده">
+  اتصال GitHub و Vercel برقرار است؛ موفقیت هر Deployment باید مستقل تأیید شود. Preview جایگزین آزمون Production نیست و نباید دادهٔ آزمایشی به محیط اصلی وارد شود.
+</Callout>

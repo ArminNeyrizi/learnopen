@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+:root {
+  --fd-layout-width: 1440px;
+}
+body {
+  font-family: 'Vazirmatn Variable', system-ui, sans-serif;
+}
+pre, code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+pre {
+  text-align: left;
+}
+.prose table {
+  font-size: 0.875rem;
+}
