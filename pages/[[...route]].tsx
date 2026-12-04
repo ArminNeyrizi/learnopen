@@ -6,7 +6,8 @@ import type { GetServerSideProps } from 'next';
 import { database,isStaging } from '../server/runtime.mjs';
 import { viewer } from '../server/auth.mjs';
 import { loadPage } from '../server/queries.mjs';
-import { renderMarkdown } from '../server/render.mjs';
+import { renderMarkdown, renderQuestionMarkdown } from '../server/render.mjs';
+import { quizOf } from '../server/practice-review.mjs';
 import { Problem } from '../server/errors.mjs';
 import { Site, Heading, type Page, type Query, type User } from '../components/shared';
 import Shell from '../components/Shell';
@@ -65,8 +66,16 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
           .all(...terms);
         for (const row of rows) concepts.set(String(row.title), '/' + locale + '/entry/' + row.id);
       }
-      data.item.html = renderMarkdown(data.item.body, { locale, concepts });
-      data.item.solutionHtml = renderMarkdown(data.item.solution, { locale, concepts });
+      const item=data.item;
+      const render=(value:string)=>item.kind==='question'
+        ?renderQuestionMarkdown(value,{locale,concepts,revisionId:item.id,hasImage:/^image\.(png|jpe?g)$/i.test(item.filename||'')})
+        :renderMarkdown(value,{locale,concepts});
+      item.html=render(item.body);
+      item.solutionHtml=render(item.solution);
+      if(item.kind==='question'){
+        const quiz=quizOf(item.quiz);
+        if(quiz){item.choicesHtml=quiz.choices.map(render);if(quiz.passage)item.passageHtml=render(quiz.passage);}
+      }
     }
     return { props: { data, en, user, path, query, demoMode } };
   } catch (error) {

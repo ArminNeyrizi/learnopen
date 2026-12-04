@@ -1,4 +1,5 @@
 import {PracticeMetrics} from './Assessments';
+import {QuestionOptions} from './QuestionContent';
 import { useState,useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, Flag, CheckCircle2, BookOpen, Trophy, Users, GraduationCap, BriefcaseBusiness, Target, ArrowUpRight, UserPlus, UserCheck, Shield, Sparkles, ChartNoAxesCombined, CircleHelp,Search,MoreHorizontal,Clock,UserRoundPlus,UserRoundCheck,UserRoundSearch,ArrowLeft,Inbox,Check,X } from 'lucide-react';
 import { learningPaths } from '../server/learning-paths.mjs';
@@ -59,16 +60,16 @@ export function ScoredPractice({item,activity}:{item:Revision;activity?:EntryAct
   const {t,user,number,href}=useSite();const [pick,setPick]=useState(0),[result,setResult]=useState<{correct:boolean;first:boolean;points:number}|null>(null);
   const action=useAction();
   let quiz;try{quiz=JSON.parse(item.quiz||'');}catch{return null;}
-  if(!Array.isArray(quiz?.choices)||quiz.choices.length!==4)return null;
-  return <fieldset className="practice-card"><legend>{t('تمرین تعاملی','Interactive practice')}</legend>
-    {quiz.choices.map((choice:string,i:number)=><label className="checkbox" key={i}><input type="radio" name={'practice-'+item.id} checked={pick===i+1} onChange={()=>{setPick(i+1);setResult(null);}}/>{choice}</label>)}
+  if(!Array.isArray(quiz?.choices)||quiz.choices.length<2||quiz.choices.length>4)return null;
+  return <section className="practice-card question-practice" aria-label={t('تمرین تعاملی','Interactive practice')}>
+    <QuestionOptions choices={quiz.choices} rendered={item.choicesHtml} language={item.language} selected={pick} correct={result?quiz.correct:undefined} disabled={action.busy} onSelect={n=>{setPick(n);setResult(null);}} title={t('تمرین تعاملی · یک گزینه را انتخاب کنید','Interactive practice · select one answer')}/>
     <button type="button" className="button primary" disabled={!pick||action.busy} onClick={()=>{if(user&&activity)void action.send('attempt/'+item.entry_id,{revisionId:item.id,choice:pick},setResult);else setResult({correct:pick===quiz.correct,first:false,points:0});}}>{t('بررسی پاسخ','Check answer')}</button>
     <p aria-live="polite">{result?(result.correct?t('پاسخ درست است.','Correct.'):t('پاسخ درست نیست. راه‌حل را بررسی کنید.','Incorrect. Check the worked solution.')):''}{result?.points? ' · +'+number(result.points)+' XP':''}</p>
     {activity?.attempt&&<small>{t('تلاش اول قبلاً ثبت شده است. تکرار برای تمرین آزاد است اما امتیاز ندارد.','Your first attempt is recorded. Repeat practice is free but earns no extra XP.')}</small>}
     {user&&activity&&<a className="text-link" href={href('review-questions')}>{t('دفترچه اشتباهات و مرور','Error notebook and review')}</a>}
     <small>{t('امتیاز تمرین فقط برای اولین پاسخ ثبت‌شده به سؤال است؛ معیار رسمی تسلط نیست.','Practice XP is awarded only for the first recorded response; it is not a formal mastery measure.')}</small>
     {action.error&&<p role="alert" className="social-error">{action.error}</p>}
-  </fieldset>;
+  </section>;
 }
 export function Connection({id,initial,onChange}:{id:number;initial:string;onChange?:(state:string)=>void}) {
   const {t,user,href}=useSite();const [state,setState]=useState(initial);const action=useAction();

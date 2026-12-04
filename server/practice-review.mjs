@@ -2,7 +2,16 @@
 const one=(db,q,...a)=>db.prepare(q).get(...a),run=(db,q,...a)=>db.prepare(q).run(...a);
 export const reviewStamp=(ms=Date.now())=>new Date(ms).toISOString().slice(0,19).replace('T',' ');
 export function quizOf(raw){
- try{const q=JSON.parse(raw||'');if(Array.isArray(q.choices)&&q.choices.length===4&&q.choices.every(x=>typeof x==='string'&&x.length>0&&x.length<=1600)&&new Set(q.choices).size===4&&Number.isInteger(q.correct)&&q.correct>=1&&q.correct<=4)return q;}catch{}
+ try{
+  const q=JSON.parse(raw||''),format=q?.format??'single';
+  if(!['single','true-false','reading'].includes(format)||!Array.isArray(q.choices)||q.choices.length<2||q.choices.length>4)return null;
+  if(!q.choices.every(x=>typeof x==='string'&&x.trim().length>0&&x.length<=1600)||new Set(q.choices.map(x=>x.trim())).size!==q.choices.length)return null;
+  if(!Number.isInteger(q.correct)||q.correct<1||q.correct>q.choices.length)return null;
+  if(format==='true-false'&&q.choices.length!==2)return null;
+  if(format==='reading'&&(typeof q.passage!=='string'||!q.passage.trim()||q.passage.length>12000))return null;
+  if(format!=='reading'&&q.passage)return null;
+  return {choices:q.choices,correct:q.correct,...(q.format?{format}:{}),...(format==='reading'?{passage:q.passage}:{})};
+ }catch{}
  return null;
 }
 export async function recordPractice(db,userId,entryId,revisionId,correct){

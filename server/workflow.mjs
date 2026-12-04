@@ -1,3 +1,4 @@
+import {quizOf} from './practice-review.mjs';
 import {validateCircuitBlocks} from '../lib/circuit-diagram.mjs';
 import { fields, roles, isReviewer, canWriteArticle } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
@@ -48,10 +49,25 @@ export async function propose(db, user, data, file) {
   const course = textValue(data.course, 100),
     topic = textValue(data.topic, 100);
   const difficulty = data.difficulty || 'medium';
-  const choices=textValue(data.choices,1600,false).split('\n').map(s=>s.trim()).filter(Boolean);
-  const correct=Number(data.correct || 1);
-  if(choices.length)requireThat(kind==='question' && choices.length===4 && new Set(choices).size===4 && Number.isInteger(correct) && correct>=1 && correct<=4,'invalid_fields');
-  const quiz=choices.length?JSON.stringify({choices,correct}):'';
+  // Keep the legacy newline-based API working; the editor sends a typed JSON spec.
+  let quiz='';
+  if(data.questionSpec!==undefined){
+    const raw=textValue(data.questionSpec,24000,false);
+    if(raw){
+      requireThat(kind==='question','invalid_fields');
+      const spec=quizOf(raw);requireThat(spec,'invalid_fields');
+      try{for(const choice of spec.choices)validateCircuitBlocks(choice);if(spec.passage)validateCircuitBlocks(spec.passage);}catch{requireThat(false,'invalid_fields');}
+      quiz=JSON.stringify(spec);
+    }
+  }else{
+    const choices=textValue(data.choices,1600,false).split('\n').map(s=>s.trim()).filter(Boolean);
+    const correct=Number(data.correct||1);
+    if(choices.length){
+      requireThat(kind==='question','invalid_fields');
+      const spec=quizOf(JSON.stringify({choices,correct}));requireThat(spec,'invalid_fields');
+      quiz=JSON.stringify(spec);
+    }
+  }
   requireThat(['easy', 'medium', 'hard'].includes(difficulty), 'invalid_fields');
   return await transaction(db, async () => {
     let entry = entryId ? await db.prepare('SELECT * FROM entries WHERE id=?').get(entryId) : null;

@@ -1,3 +1,4 @@
+import {QuestionSpecEditor} from './QuestionContent';
 import { useState, type FormEvent } from 'react';
 import { Check, Send, LogIn, LockKeyhole } from 'lucide-react';
 import { fields, roles, canWriteArticle } from '../server/catalog.mjs';
@@ -240,9 +241,10 @@ export function ProfileForm() {
   );
 }
 export function Editor({ data }: { data: Page }) {
-  const { t, href, user,query } = useSite();
+  const { t, href, user,query,en } = useSite();
   const r = data.item;
-  const quiz=r?.quiz?JSON.parse(r.quiz):null;
+  let quiz=null;try{quiz=r?.quiz?JSON.parse(r.quiz):null;}catch{}
+  const [language,setLanguage]=useState(r?.language||(en?'en':'fa'));
   const [refs,setRefs]=useState(r?.refs || '');
   const req = useSend();
   const [kind, setKind] = useState(
@@ -251,7 +253,6 @@ export function Editor({ data }: { data: Page }) {
   const retry = r?.status === 'changes',
     stale = retry && r?.base_id !== r?.current_id;
   const attachment = r?.filename;
-  const en = useSite().en;
   function submit(e: FormEvent<HTMLFormElement>) {
     const values = formData(e);
     values.set('kind', kind);
@@ -306,7 +307,7 @@ export function Editor({ data }: { data: Page }) {
           </label>
           <label>
             {t('زبان محتوا', 'Content language')}
-            <select name="language" defaultValue={r?.language || (en ? 'en' : 'fa')}>
+            <select name="language" value={language} onChange={e=>setLanguage(e.target.value)}>
               <option value="fa">فارسی</option>
               <option value="en">English</option>
             </select>
@@ -371,8 +372,8 @@ export function Editor({ data }: { data: Page }) {
         </label>
         <small>
           {t(
-            'برای پیوند به یک مفهوم بنویسید [[عنوان مقاله]]. برای فرمول از $ یا $$ استفاده کنید.',
-            'Use Markdown and LaTeX formulas enclosed in $ or $$.',
+            'برای پیوند به یک مفهوم بنویسید [[عنوان مقاله]]. برای فرمول از $ یا $، برای کد از سه بک‌تیک و برای تصویر پیوست سؤال از ![توضیح شکل](attachment) استفاده کنید.',
+            'Use Markdown, LaTeX ($ or $), fenced code blocks, and ![Image description](attachment) to embed the question’s uploaded PNG or JPEG.',
           )}
         </small>
         {kind === 'question' && (
@@ -388,7 +389,7 @@ export function Editor({ data }: { data: Page }) {
             />
           </label>
         )}
-        {kind==='question'&&<details open={!!quiz}><summary>{t('تبدیل به تست چهارگزینه‌ای','Multiple-choice practice')}</summary><label>{t('چهار گزینه، هر گزینه در یک سطر','Four options, one per line')}<textarea name="choices" rows={4} maxLength={1600} defaultValue={quiz?.choices.join('\n')}/></label><label>{t('شمارهٔ گزینهٔ صحیح','Correct option number')}<input type="number" min={1} max={4} name="correct" defaultValue={quiz?.correct||1}/></label></details>}
+        {kind==='question'&&<QuestionSpecEditor initial={quiz} language={language}/>}
         <label>
           {t('منابع', 'References')}
           <textarea

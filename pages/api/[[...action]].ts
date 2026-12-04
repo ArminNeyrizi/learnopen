@@ -42,14 +42,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         res.setHeader('Content-Disposition','inline; filename="avatar.webp"');
         return res.send(bytes);
       }
-      if (action === 'file') {
+      if (action === 'file' || action === 'question-image') {
         const rev = await authorizedRevision(db, id, user);
         const file =
           rev.file_id && (await db.prepare('SELECT * FROM files WHERE id=?').get(rev.file_id));
         requireThat(file, 'missing', 404);
+        if(action==='question-image')requireThat(rev.kind==='question'&&['image/png','image/jpeg'].includes(file.mime),'missing',404);
         res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
         res.setHeader('Content-Type', file.mime);
-        res.setHeader('Content-Disposition', 'attachment; filename="' + file.filename + '"');
+        res.setHeader('Content-Disposition', (action==='question-image'?'inline':'attachment')+'; filename="' + file.filename + '"');
         return res.send(
           file.object_key ? await downloadObject(file.object_key) : Buffer.from(file.bytes),
         );

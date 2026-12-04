@@ -2,7 +2,7 @@ import {requireThat,textValue} from './errors.mjs';
 import {fields,normalize} from './catalog.mjs';
 import {transaction} from './runtime.mjs';
 import {quizOf,recordPractice,practiceStats,reviewPage,reviewStamp} from './practice-review.mjs';
-import {renderMarkdown} from './render.mjs';
+import {renderQuestionMarkdown} from './render.mjs';
 import {circuitCourse} from './courses.mjs';
 import {ontologyFilter,tagPredicate} from './ontology.mjs';
 const all=(db,q,...a)=>db.prepare(q).all(...a),one=(db,q,...a)=>db.prepare(q).get(...a),run=(db,q,...a)=>db.prepare(q).run(...a);
@@ -10,7 +10,7 @@ const midtermTopics=circuitCourse.chapters.slice(0,3).flatMap(c=>c.topics);
 export const assessmentActions=['test-start','test-answer','test-submit'];
 function int(v,low,high){const n=Number(v);requireThat(v!==''&&v!=null&&Number.isInteger(n)&&n>=low&&n<=high,'invalid_fields');return n;}
 const owned=async(db,id,user)=>{requireThat(Number.isSafeInteger(id)&&id>0,'missing',404);const test=await one(db,'SELECT * FROM practice_tests WHERE id=? AND user_id=?',id,user.id);requireThat(test,'missing',404);return test;};
-async function itemsOf(db,id){return all(db,'SELECT p.position,p.choice,p.revision_id,r.entry_id,r.title,r.body,r.solution,r.quiz,r.course,r.topic,r.difficulty,r.language,r.author_id,e.creator_id,e.current_id FROM practice_test_items p JOIN revisions r ON r.id=p.revision_id JOIN entries e ON e.id=r.entry_id WHERE p.test_id=? ORDER BY p.position',id);}
+async function itemsOf(db,id){return all(db,'SELECT p.position,p.choice,p.revision_id,r.entry_id,r.title,r.body,r.solution,r.quiz,r.course,r.topic,r.difficulty,r.language,r.author_id,e.creator_id,e.current_id,f.mime AS attachment_mime FROM practice_test_items p JOIN revisions r ON r.id=p.revision_id JOIN entries e ON e.id=r.entry_id LEFT JOIN files f ON f.id=r.file_id WHERE p.test_id=? ORDER BY p.position',id);}
 export function practiceReport(rows,negative){
  const group=new Map();let correct=0,wrong=0,blank=0;
  for(const r of rows){
@@ -54,7 +54,8 @@ export async function assessmentWrite(db,user,action,id,data){
   if(action==='test-answer'){
    requireThat(!test.submitted_at&&test.ends_at>=reviewStamp(),'conflict',409);
    const position=int(data.position,1,30),choice=int(data.choice,0,4);
-   const item=await one(db,'SELECT position FROM practice_test_items WHERE test_id=? AND position=?',id,position);requireThat(item,'missing',404);
+   const item=await one(db,'SELECT p.position,r.quiz FROM practice_test_items p JOIN revisions r ON r.id=p.revision_id WHERE p.test_id=? AND p.position=?',id,position);requireThat(item,'missing',404);
+   const quiz=quizOf(item.quiz);requireThat(quiz&&choice<=quiz.choices.length,'invalid_fields');
    await run(db,'UPDATE practice_test_items SET choice=? WHERE test_id=? AND position=?',choice,id,position);
    return {ok:true,choice,position};
   }
@@ -79,7 +80,11 @@ export async function assessmentPage(db,view,path,query,user){
  if(view==='test'){
    const test=await owned(db,Number(path[1]),user),rows=await itemsOf(db,test.id),finished=!!test.submitted_at,locale=query.ui==='en'?'en':'fa';
    // Expose only choices, not answer keys or solutions, before submission.
-   const items=rows.map(r=>{const quiz=quizOf(r.quiz);requireThat(quiz,'invalid_fields');return {position:r.position,revisionId:r.revision_id,entryId:r.entry_id,title:r.title,course:r.course,topic:r.topic,difficulty:r.difficulty,language:r.language,html:renderMarkdown(r.body,{locale}),choices:quiz.choices,choice:r.choice,...(finished?{correct:quiz.correct,solutionHtml:renderMarkdown(r.solution,{locale})}:{})};});
+   const items=rows.map(r=>{
+     const quiz=quizOf(r.quiz);requireThat(quiz,'invalid_fields');
+     const render=value=>renderQuestionMarkdown(value,{locale,revisionId:r.revision_id,hasImage:['image/png','image/jpeg'].includes(r.attachment_mime)});
+     return {position:r.position,revisionId:r.revision_id,entryId:r.entry_id,title:r.title,course:r.course,topic:r.topic,difficulty:r.difficulty,language:r.language,format:quiz.format||'single',html:render(r.body),choices:quiz.choices,choicesHtml:quiz.choices.map(render),...(quiz.passage?{passageHtml:render(quiz.passage)}:{}),choice:r.choice,...(finished?{correct:quiz.correct,solutionHtml:render(r.solution)}:{})};
+   });
    return {view,testData:{...test,serverNow:reviewStamp(),items,report:finished?practiceReport(rows,!!test.negative):null}};
  }
  const courses=await all(db,"SELECT r.field,r.course,r.topic,count(*) AS n FROM entries e JOIN revisions r ON r.id=e.current_id WHERE r.status='approved' AND e.kind='question' AND r.quiz<>'' GROUP BY r.field,r.course,r.topic ORDER BY r.field,r.course,r.topic");

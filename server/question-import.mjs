@@ -1,3 +1,4 @@
+import {quizOf} from './practice-review.mjs';
 import {parseQuestionTable} from '../lib/question-import.mjs';
 import {validateCircuitBlocks} from '../lib/circuit-diagram.mjs';
 import {requireThat,textValue} from './errors.mjs';
@@ -17,8 +18,12 @@ export function importRows(source){
    requireThat(Object.hasOwn(fields,field)&&['easy','medium','hard'].includes(difficulty)&&['fa','en'].includes(language),'invalid_fields');
    try{validateCircuitBlocks(body);validateCircuitBlocks(solution);}catch{requireThat(false,'invalid_fields');}
    const choices=[1,2,3,4].map(i=>textValue(row['choice'+i],400,false)),correct=Number(row.correct||0);
-   requireThat(choices.every(c=>!c)&&!correct||choices.every(Boolean)&&new Set(choices).size===4&&Number.isInteger(correct)&&correct>=1&&correct<=4,'invalid_fields');
-   const quiz=choices.every(Boolean)?JSON.stringify({choices,correct}):'';
+   const count=choices.filter(Boolean).length;
+   requireThat((count===0&&!correct)||(count>=2&&choices.slice(0,count).every(Boolean)&&choices.slice(count).every(c=>!c)),'invalid_fields');
+   const spec=count?quizOf(JSON.stringify({choices:choices.slice(0,count),correct})):null;
+   requireThat(!count||spec,'invalid_fields');
+   if(spec)try{for(const choice of spec.choices)validateCircuitBlocks(choice);}catch{requireThat(false,'invalid_fields');}
+   const quiz=spec?JSON.stringify(spec):'';
    const track=row.track||'general',sourceKind=row.source_kind||'original';
    requireThat(tracks.includes(track)&&sourceKinds.includes(sourceKind),'invalid_fields');
    const year=row.exam_year?Number(row.exam_year):null;
