@@ -1805,3 +1805,55 @@ blockquote {
 .workspace-skill-tags span{padding:3px 7px;border-radius:5px;border:1px solid var(--line);font-size:.74rem;overflow-wrap:anywhere;max-width:100%;}
 @media(max-width:850px){.network-layout{grid-template-columns:1fr}.network-sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.network-sidebar h3{width:100%}.network-sidebar a{padding:6px 8px}}
 @media(max-width:560px){.workspace-form-grid{grid-template-columns:1fr}.workspace-banner{padding:16px}.network-post{padding:12px;gap:9px}.network-votes{width:34px;min-width:34px}.workspace-tabs{gap:2px}.workspace-tabs a{padding:7px 8px;font-size:.77rem}}
+
+
+/* Network workspace: discovery, consent, requests and private controls */
+.connection-workspace{gap:17px;}
+.network-overview{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:20px;position:relative;}
+.network-overview-symbol{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;flex:none;color:#b8d7f0;background:linear-gradient(140deg,#1d374d,#25314b);}
+.network-overview-main{flex:1;min-width:180px;}
+.network-overview-main h2{margin:0 0 3px;font-size:1.13rem;}
+.network-overview-main p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.7;}
+.connection-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.connection-metrics button{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center;text-align:start;padding:14px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--surface);}
+.connection-metrics button:hover{border-color:var(--line-strong);background:var(--hover);}
+.connection-metrics svg{grid-row:span 2;color:var(--muted);}
+.connection-metrics strong{font-size:1.4rem;line-height:1.2;font-variant-numeric:tabular-nums;}
+.connection-metrics small{font-size:.74rem;color:var(--muted);}
+.connection-tabs{gap:6px;flex-wrap:wrap;}
+.connection-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:inherit;font-size:.81rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:10px 9px;}
+.connection-tabs button.selected{border-bottom-color:var(--reading-link);color:var(--ink);}
+.connection-tabs button:hover{background:var(--hover);border-radius:5px;}
+.connection-tabs button small{border-radius:5px;background:var(--pale);padding:1px 5px;color:var(--ink);}
+.connection-search{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);padding:7px 8px 7px 12px;border-radius:9px;color:var(--muted);}
+.connection-search input:not([type=hidden]){flex:1;min-width:0;background:transparent;color:var(--ink);font:inherit;font-size:.9rem;border:0;outline:none;padding:7px 2px;}
+.connection-search:focus-within{border-color:var(--line-strong);outline:1px solid var(--focus);}
+.connection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:12px;}
+.connection-card{display:flex;flex-direction:column;justify-content:space-between;gap:15px;min-width:0;padding:16px;}
+.connection-person{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none!important;min-width:0;}
+.connection-person>div{flex:1;min-width:0;}
+.connection-person>svg{color:var(--muted);flex:none;}
+.connection-person h3{margin:0;overflow-wrap:anywhere;font-size:1rem;}
+.connection-person p{margin:3px 0 0;color:var(--muted);font-size:.78rem;line-height:1.7;overflow-wrap:anywhere;}
+.connection-avatar{height:48px;width:48px;display:grid;place-items:center;overflow:hidden;border-radius:50%;flex:none;background:var(--physics-bg);color:var(--physics-ink);font-weight:700;font-size:.95rem;}
+.connection-avatar img{width:100%;height:100%;object-fit:cover;}
+.connection-avatar.accent-ocean{background:#234e69;color:#d4edff}.connection-avatar.accent-sunset{background:#664037;color:#ffe0c5}.connection-avatar.accent-violet{background:#43366d;color:#e3ddff}.connection-avatar.accent-forest{background:#285949;color:#cbf5dd}.connection-avatar.accent-graphite{background:#3d4350;color:#e6e9f1}
+.connection-polished{max-width:100%;min-width:0;}
+.connection-button-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;}
+.connection-card .connection-button-row>.button:first-child{flex:1;justify-content:center;}
+.connection-status{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:.79rem;min-height:34px;color:var(--muted);}
+.connection-status.connected{color:var(--math-ink);background:var(--math-bg);}
+.connection-status.pending{background:var(--pale);}
+.connection-menu{position:relative;display:inline-block;}
+.connection-menu summary{list-style:none;cursor:pointer;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:7px;width:35px;height:35px;color:var(--ink);background:var(--surface);}
+.connection-menu summary::-webkit-details-marker{display:none;}
+.connection-menu summary:hover{background:var(--hover);}
+.connection-menu-pop{position:absolute;inset-inline-end:0;top:calc(100% + 5px);width:max-content;max-width:220px;min-width:155px;z-index:20;background:var(--surface);border:1px solid var(--line-strong);border-radius:7px;padding:4px;box-shadow:0 8px 24px #0003;}
+.connection-menu-pop button{display:flex;align-items:center;gap:6px;width:100%;text-align:start;font:inherit;font-size:.78rem;color:var(--ink);background:transparent;border:0;border-radius:4px;padding:8px;}
+.connection-menu-pop button:hover{background:var(--hover);}
+.connection-empty{padding:30px 18px;display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted);}
+.connection-empty>svg{color:var(--dim);}
+.connection-empty h3{margin:0;color:var(--ink);font-size:1rem;}
+.connection-empty p{margin:0;max-width:460px;line-height:1.8;font-size:.84rem;}
+.connection-empty .button{margin-top:5px;}
+@media(max-width:560px){.connection-metrics{gap:6px}.connection-metrics button{display:flex;flex-direction:column;align-items:flex-start;padding:10px;gap:4px}.connection-metrics small{font-size:.68rem}.connection-tabs button{padding:7px 5px;font-size:.75rem}.connection-grid{grid-template-columns:1fr}.connection-search{gap:6px}.network-overview{padding:15px}.network-overview-symbol{width:46px;height:46px;}}

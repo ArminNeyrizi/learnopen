@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { ThumbsUp, ThumbsDown, Flag, CheckCircle2, BookOpen, Trophy, Users, GraduationCap, BriefcaseBusiness, Target, ArrowUpRight, UserPlus, UserCheck, Shield, Sparkles, ChartNoAxesCombined, CircleHelp } from 'lucide-react';
+import { useState,useEffect } from 'react';
+import { ThumbsUp, ThumbsDown, Flag, CheckCircle2, BookOpen, Trophy, Users, GraduationCap, BriefcaseBusiness, Target, ArrowUpRight, UserPlus, UserCheck, Shield, Sparkles, ChartNoAxesCombined, CircleHelp,Search,MoreHorizontal,Clock,UserRoundPlus,UserRoundCheck,UserRoundSearch,ArrowLeft,Inbox,Check,X } from 'lucide-react';
 import { learningPaths } from '../server/learning-paths.mjs';
 import { useSite, Heading, Empty, type Page, type Revision } from './shared';
-import type { Board, EntryActivity, RankedMember, ProfileSocial } from './social-types';
+import type { Board, EntryActivity, RankedMember, ProfileSocial, NetworkMember } from './social-types';
 
 function useAction() {
   const {t}=useSite();
@@ -68,19 +68,29 @@ export function ScoredPractice({item,activity}:{item:Revision;activity?:EntryAct
     {action.error&&<p role="alert" className="social-error">{action.error}</p>}
   </fieldset>;
 }
-export function Connection({id,initial}:{id:number;initial:string}) {
+export function Connection({id,initial,onChange}:{id:number;initial:string;onChange?:(state:string)=>void}) {
   const {t,user,href}=useSite();const [state,setState]=useState(initial);const action=useAction();
-  if(!user)return <a className="button white" href={href('signin')}>{t('ورود برای ارتباط','Sign in to connect')}</a>;
+  useEffect(()=>setState(initial),[id,initial]);
+  if(!user)return <a className="button primary" href={href('signin',{next:'profile/'+id})}>{t('ورود برای ارتباط','Sign in to connect')}</a>;
   if(user.id===id)return null;
-  const change=(name:string)=>void action.send('friend/'+id,{action:name},r=>setState(r.state));
-  const options=state==='none'?[['request',t('درخواست دوستی','Add friend')]]:state==='incoming'?[['accept',t('پذیرش درخواست','Accept')],['decline',t('رد درخواست','Decline')]]:state==='outgoing'?[['decline',t('لغو درخواست','Cancel request')]]:state==='accepted'?[['remove',t('حذف دوستی','Remove friend')]]:state==='blocked'?[['unblock',t('رفع مسدودی','Unblock')]]:[];
-  return <div className="connection-actions"><div className="social-actions">
-    {state==='accepted'&&<span className="positive"><UserCheck size={16}/>{t('دوست','Friend')}</span>}
-    {state==='outgoing'&&<small>{t('در انتظار پذیرش','Pending')}</small>}
-    {state==='unavailable'&&<small>{t('ارتباط در دسترس نیست','Connection unavailable')}</small>}
-    {options.map(([key,label])=><button type="button" className={'button '+(key==='request'||key==='accept'?'primary':'white')} disabled={action.busy} key={key} onClick={()=>change(key)}>{key==='request'&&<UserPlus size={16}/>} {label}</button>)}
-    {state!=='blocked'&&state!=='unavailable'&&<button type="button" className="button white" disabled={action.busy} onClick={()=>change('block')}><Shield size={15}/>{t('مسدود کردن','Block')}</button>}
-  </div>{action.error&&<small role="alert" className="social-error">{action.error}</small>}</div>;
+  const change=(name:string)=>void action.send('friend/'+id,{action:name},r=>{setState(r.state);onChange?.(r.state);});
+  const confirmChange=(name:string,message:string)=>{if(window.confirm(message))change(name);};
+  return <div className="connection-actions connection-polished">
+    <div className="connection-button-row">
+      {state==='none'&&<button type="button" className="button primary" disabled={action.busy} onClick={()=>change('request')}><UserPlus size={16}/>{action.busy?t('در حال ارسال','Sending'):t('ارتباط','Connect')}</button>}
+      {state==='incoming'&&<><button type="button" className="button primary" disabled={action.busy} onClick={()=>change('accept')}><Check size={16}/>{t('پذیرش','Accept')}</button><button type="button" className="button white" disabled={action.busy} onClick={()=>change('decline')}>{t('رد','Decline')}</button></>}
+      {state==='outgoing'&&<span className="connection-status pending"><Clock size={15}/>{t('درخواست ارسال شد','Request sent')}</span>}
+      {state==='accepted'&&<span className="connection-status connected"><UserCheck size={16}/>{t('در ارتباط','Connected')}</span>}
+      {state==='blocked'&&<button type="button" className="button white" disabled={action.busy} onClick={()=>change('unblock')}><Shield size={15}/>{t('رفع مسدودی','Unblock')}</button>}
+      {state==='unavailable'&&<span className="connection-status">{t('ارتباط در دسترس نیست','Connection unavailable')}</span>}
+      {state!=='blocked'&&state!=='unavailable'&&<details className="connection-menu"><summary aria-label={t('گزینه‌های ارتباط','Connection options')} title={t('گزینه‌های ارتباط','Connection options')}><MoreHorizontal size={19}/></summary><div className="connection-menu-pop">
+        {state==='outgoing'&&<button type="button" disabled={action.busy} onClick={()=>change('decline')}>{t('لغو درخواست','Cancel request')}</button>}
+        {state==='accepted'&&<button type="button" disabled={action.busy} onClick={()=>confirmChange('remove',t('این ارتباط حذف شود؟','Remove this connection?'))}>{t('حذف ارتباط','Remove connection')}</button>}
+        <button type="button" disabled={action.busy} onClick={()=>confirmChange('block',t('با مسدود کردن، ارتباط و درخواست‌ها حذف می‌شوند. ادامه می‌دهید؟','Blocking removes this connection and stops future requests. Continue?'))}><Shield size={15}/>{t('مسدود کردن','Block')}</button>
+      </div></details>}
+    </div>
+    <div aria-live="polite">{action.error&&<small role="alert" className="social-error">{action.error}</small>}</div>
+  </div>;
 }
 export function ProfileExtras({id,social}:{id:number;social:ProfileSocial}) {
   const {t,number,user,href}=useSite();
@@ -136,18 +146,51 @@ export function DashboardView({data}:{data:Page}) {
     <PreferencesForm initial={d.preferences}/>
   </div>;
 }
+function ConnectionAvatar({member}:{member:NetworkMember}){
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>setFailed(false),[member.id,member.has_avatar]);
+  return <span className={'connection-avatar accent-'+(member.accent||'aurora')}>
+    {member.has_avatar&&!failed?<img src={'/api/avatar/'+member.id} alt="" onError={()=>setFailed(true)}/>:<span dir="auto">{Array.from(member.name||'?').slice(0,2).join('').toUpperCase()}</span>}
+  </span>;
+}
 export function CommunityView({data}:{data:Page}) {
-  const {t,href,user,query}=useSite();const c=data.community!;
+  const {t,href,user,query,number}=useSite();const c=data.community!;
+  const [tab,setTab]=useState(query.tab==='friends'?'friends':query.tab==='requests'?'requests':query.tab==='activity'?'activity':query.tab==='blocked'?'blocked':'discover');
+  const [search,setSearch]=useState(query.q||'');
   const state=(f:typeof c.friends[number])=>f.status==='accepted'?'accepted':f.sender_id===user?.id?'outgoing':'incoming';
-  return <div className="social-page"><Heading description={t('دوستان یادگیری خود را پیدا کنید و مشارکت‌های عمومی آن‌ها را دنبال کنید.','Find learning friends and follow their public contributions.')}>{t('جامعه و دوستان','Community and friends')}</Heading>
-    <form className="panel social-form" action={href('community')}><label>{t('جست‌وجو با نام کاربر','Search by display name')}<input name="q" maxLength={60} minLength={2} defaultValue={query.q||''} placeholder={t('نام نمایشی','Display name')}/></label><button className="button primary">{t('یافتن اعضا','Find members')}</button>
-      {query.q&&(!c.found.length?<p className="social-muted">{t('عضو قابل نمایش پیدا نشد.','No visible members found.')}</p>:c.found.map(m=><a className="list-link" key={m.id} href={href('profile/'+m.id)}><strong dir="auto">{m.name}</strong><ArrowUpRight size={16}/></a>))}
-    </form>
-    <section className="panel"><h2><Users size={20}/> {t('دوستان و درخواست‌ها','Friends and requests')}</h2>
-      {c.friends.length?c.friends.map(f=><div className="member-row" key={f.id}><a href={href('profile/'+f.id)} dir="auto">{f.name}</a><Connection id={f.id} initial={state(f)}/></div>):<p className="social-muted">{t('هنوز ارتباطی ثبت نشده است.','No connections yet.')}</p>}
-    </section>
-    <section className="panel"><h2>{t('مشارکت‌های عمومی دوستان','Friends’ public contributions')}</h2>{c.activity.length?c.activity.map(a=><div className="member-row" key={a.id}><div><a href={href('entry/'+a.id)} dir="auto">{a.title}</a><small><a href={href('profile/'+a.member_id)}>{a.name}</a> · {a.course}</small></div></div>):<p className="social-muted">{t('هنوز مشارکت منتشرشده‌ای از دوستان وجود ندارد.','No published contributions from friends yet.')}</p>}</section>
-    <section className="panel"><h2>{t('اعضای مسدودشده','Blocked members')}</h2>{c.blocked.length?c.blocked.map(m=><div className="member-row" key={m.id}><a href={href('profile/'+m.id)}>{m.name}</a><Connection id={m.id} initial="blocked"/></div>):<p className="social-muted">{t('فهرست خالی است.','No blocked members.')}</p>}<small>{t('مسدود کردن، ارتباط و درخواست دوستی را متوقف می‌کند؛ محتوای عمومی دانشنامه همچنان عمومی است.','Blocking stops connections and requests; public encyclopedia content remains public.')}</small></section>
+  const [members,setMembers]=useState<(NetworkMember&{state:string})[]>(()=>{
+    const rows=[...c.friends.map(m=>({...m,state:state(m)})),...c.blocked.map(m=>({...m,state:'blocked'})),...(c.found||[]).map(m=>({...m,state:m.state||'none'})),...(c.discover||[]).map(m=>({...m,state:m.state||'none'}))];
+    return [...new Map(rows.map(m=>[m.id,m])).values()];
+  });
+  const update=(id:number,next:string)=>setMembers(rows=>rows.map(m=>m.id===id?{...m,state:next}:m));
+  const groups={friends:members.filter(m=>m.state==='accepted'),incoming:members.filter(m=>m.state==='incoming'),outgoing:members.filter(m=>m.state==='outgoing'),blocked:members.filter(m=>m.state==='blocked')};
+  const sourceIds=new Set([...(c.found||[]),...(c.discover||[])].map(m=>m.id));
+  const discovered=members.filter(m=>sourceIds.has(m.id)&&m.state!=='blocked'&&m.state!=='unavailable'&&(query.q||m.state!=='accepted'));
+  const [share,setShare]=useState(false);
+  const tabs=[{key:'discover',label:t('کشف افراد','Discover'),icon:UserRoundSearch,n:null},{key:'friends',label:t('ارتباطات من','My connections'),icon:Users,n:groups.friends.length},{key:'requests',label:t('درخواست‌ها','Requests'),icon:Inbox,n:groups.incoming.length},{key:'activity',label:t('فعالیت دوستان','Activity'),icon:BookOpen,n:null},{key:'blocked',label:t('مدیریت حریم خصوصی','Privacy'),icon:Shield,n:null}];
+  function card(m:NetworkMember&{state:string}){
+    return <article className="panel connection-card" key={m.id}>
+      <a className="connection-person" href={href('profile/'+m.id)}><ConnectionAvatar member={m}/><div><h3 dir="auto">{m.name}</h3><p dir="auto">{m.headline||t('عضو یونی‌پدیا','Unipedia member')}</p></div><ArrowUpRight size={17}/></a>
+      <Connection id={m.id} initial={m.state} onChange={next=>update(m.id,next)}/>
+    </article>;
+  }
+  function empty(icon:React.ReactNode,title:string,desc:string,action?:React.ReactNode){return <div className="panel connection-empty">{icon}<h3>{title}</h3><p>{desc}</p>{action}</div>;}
+  const goDiscover=<button type="button" className="button primary" onClick={()=>setTab('discover')}><UserPlus size={16}/>{t('پیدا کردن افراد','Discover people')}</button>;
+  return <div className="social-page connection-workspace">
+    <Heading description={t('هم‌کلاسی‌ها، استادان و همکاران علمی خود را پیدا کنید.','Find classmates, teachers and academic collaborators.')}>{t('شبکه من','My network')}</Heading>
+    <section className="panel network-overview"><div className="network-overview-symbol"><Users size={30}/></div><div className="network-overview-main"><h2>{t('با هم بهتر یاد بگیریم','Learn better together')}</h2><p>{t('ارتباط در یونی‌پدیا با پذیرش دوطرفه شکل می‌گیرد.','Connections require mutual acceptance.')}</p></div><button type="button" className="button white" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+href('profile/'+user?.id));setShare(true);}catch{setShare(false);}}}>{share?t('لینک کپی شد','Link copied'):t('اشتراک پروفایل','Share profile')}<ArrowUpRight size={15}/></button></section>
+    <div className="connection-metrics"><button type="button" onClick={()=>setTab('friends')}><Users size={19}/><strong>{number(groups.friends.length)}</strong><small>{t('ارتباط','Connections')}</small></button><button type="button" onClick={()=>setTab('requests')}><Inbox size={19}/><strong>{number(groups.incoming.length)}</strong><small>{t('درخواست دریافتی','Received requests')}</small></button><button type="button" onClick={()=>setTab('requests')}><Clock size={19}/><strong>{number(groups.outgoing.length)}</strong><small>{t('درخواست ارسالی','Sent requests')}</small></button></div>
+    <nav className="workspace-tabs connection-tabs" aria-label={t('بخش‌های شبکه','Network sections')}>{tabs.map(p=><button type="button" key={p.key} className={tab===p.key?'selected':''} aria-current={tab===p.key?'page':undefined} onClick={()=>setTab(p.key)}><p.icon size={16}/>{p.label}{p.n!==null&&p.n>0&&<small>{number(p.n)}</small>}</button>)}</nav>
+    {tab==='discover'&&<section className="workspace-stack">
+      <form className="connection-search" action={href('community')} method="GET"><input type="hidden" name="tab" value="discover"/><Search size={20}/><input name="q" value={search} onChange={e=>setSearch(e.target.value)} maxLength={60} placeholder={t('جست‌وجوی نام یا عنوان پروفایل…','Search name or profile headline…')} aria-label={t('جست‌وجوی افراد','Search people')}/>{query.q&&<a href={href('community')} title={t('پاک کردن جست‌وجو','Clear search')}><X size={17}/></a>}<button className="button primary">{t('جست‌وجو','Search')}</button></form>
+      <div className="section-head"><h2>{query.q?t('نتایج جست‌وجو','Search results'):t('افرادی برای آشنایی','People to discover')}</h2><small>{query.q?t('بر اساس نام و پروفایل عمومی','By name and public profile'):t('اعضای جدید و قابل دسترس','Available members')}</small></div>
+      {discovered.length?<div className="connection-grid">{discovered.map(card)}</div>:empty(<UserRoundSearch size={34}/>,query.q?t('عضوی با این عبارت پیدا نشد','No matching members'):t('هنوز فرد دیگری برای آشنایی وجود ندارد','No more people to discover'),query.q?t('نام یا عبارت کوتاه‌تری جست‌وجو کنید.','Try another name or a shorter query.'):t('لینک پروفایل خود را برای هم‌کلاسی‌ها بفرستید یا به یک کلاس یا انجمن بپیوندید.','Share your profile with classmates, or join a classroom or community.'),query.q?<a className="button white" href={href('community')}>{t('نمایش همه','Show everyone')}</a>:<a className="button white" href={href('forums')}>{t('انجمن‌های علمی','Communities')}</a>)}
+      <div className="workspace-actions">{c.page>1&&<a className="button white" href={href('community',{q:query.q||'',page:String(c.page-1)})}>{t('قبلی','Previous')}</a>}{c.more&&<a className="button white" href={href('community',{q:query.q||'',page:String(c.page+1)})}>{t('افراد بیشتر','More people')}</a>}</div>
+    </section>}
+    {tab==='friends'&&<section className="workspace-stack"><div className="section-head"><h2>{t('ارتباطات پذیرفته‌شده','Accepted connections')}</h2></div>{groups.friends.length?<div className="connection-grid">{groups.friends.map(card)}</div>:empty(<Users size={34}/>,t('شبکه شما هنوز خالی است','Your network is empty'),t('از بخش کشف افراد، برای اعضای دیگر درخواست ارتباط ارسال کنید.','Connect with members from Discover.'),goDiscover)}</section>}
+    {tab==='requests'&&<section className="workspace-stack"><div className="section-head"><h2>{t('درخواست‌های دریافتی','Received requests')}</h2><small>{number(groups.incoming.length)}</small></div>{groups.incoming.length?<div className="connection-grid">{groups.incoming.map(card)}</div>:empty(<Inbox size={30}/>,t('درخواست جدیدی ندارید','No incoming requests'),t('درخواست‌ها اینجا ظاهر می‌شوند و با پذیرش شما ارتباط ایجاد خواهد شد.','Requests appear here. Accepting one creates a connection.'))}<div className="section-head"><h2>{t('درخواست‌های ارسالی','Sent requests')}</h2><small>{number(groups.outgoing.length)}</small></div>{groups.outgoing.length?<div className="connection-grid">{groups.outgoing.map(card)}</div>:empty(<Clock size={30}/>,t('درخواستی در انتظار نیست','No pending requests'),t('وضعیت درخواست‌های ارسالی را در اینجا دنبال کنید.','Track your sent requests here.'),goDiscover)}</section>}
+    {tab==='activity'&&<section className="panel workspace-stack"><h2>{t('مشارکت‌های عمومی ارتباطات شما','Public contributions from your connections')}</h2>{c.activity.filter(a=>groups.friends.some(m=>m.id===a.member_id)).length?c.activity.filter(a=>groups.friends.some(m=>m.id===a.member_id)).map(a=><div className="workspace-record" key={a.id}><a href={href('entry/'+a.id)} dir="auto"><strong>{a.title}</strong></a><small><a href={href('profile/'+a.member_id)}>{a.name}</a> · {a.course}</small></div>):<p className="social-muted">{t('هنوز مشارکت عمومی جدیدی ثبت نشده است.','No public contributions yet.')}</p>}<small>{t('فعالیت‌های خصوصی و نمرات نمایش داده نمی‌شوند.','Private activities and grades are never displayed here.')}</small></section>}
+    {tab==='blocked'&&<section className="workspace-stack"><h2>{t('اعضای مسدودشده','Blocked members')}</h2>{groups.blocked.length?<div className="connection-grid">{groups.blocked.map(card)}</div>:empty(<Shield size={34}/>,t('فهرست مسدودی خالی است','No blocked members'),t('می‌توانید از منوی هر پروفایل، ارتباط با آن عضو را محدود کنید.','Use a member’s profile menu to restrict connections.'))}<p className="social-muted">{t('مسدود کردن، ارتباط و درخواست دوستی را متوقف می‌کند؛ محتوای عمومی دانشنامه همچنان عمومی است.','Blocking stops connections and requests; public encyclopedia content remains public.')}</p></section>}
   </div>;
 }
 export function PathsView({data}:{data:Page}) {

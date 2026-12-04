@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import {isStaging} from './runtime.mjs';
 let session;
 async function request(method,key,body,mime) {
+  if(isStaging())throw Error('Production object storage is disabled in staging');
   const url=process.env.UNIPEDIA_SUPABASE_URL;
   const apikey=process.env.UNIPEDIA_SUPABASE_KEY;
   if(!session || session.until<Date.now()){

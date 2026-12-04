@@ -4,7 +4,11 @@ import { database as sqlite } from './db.mjs';
 
 const scope = new AsyncLocalStorage();
 let cloud;
+export const isStaging = () => process.env.UNIPEDIA_STAGE === '1';
 export function database() {
+  const staging=isStaging();
+  if(process.env.VERCEL_GIT_COMMIT_REF==='staging'&&!staging)throw Error('Staging deployment must have isolated configuration');
+  if(staging&&(!process.env.UNIPEDIA_DATABASE_URL||process.env.VERCEL_ENV==='production'))throw Error('Invalid staging configuration');
   if (!process.env.UNIPEDIA_DATABASE_URL) {
     if (process.env.VERCEL) throw Error('Missing Unipedia database connection');
     return sqlite();
@@ -20,7 +24,11 @@ export function database() {
   async function within(fn) {
     if (scope.getStore()) return fn(scope.getStore());
     return pool.begin(async (sql) => {
-      await sql.unsafe('SET LOCAL search_path=unipedia,pg_catalog');
+      if(staging){
+        const [identity]=await sql.unsafe('SELECT current_user AS role');
+        if(identity?.role!=='unipedia_staging_web')throw Error('Staging database role mismatch');
+      }
+      await sql.unsafe(staging?'SET LOCAL search_path=unipedia_staging,pg_catalog':'SET LOCAL search_path=unipedia,pg_catalog');
       return scope.run(sql, () => fn(sql));
     });
   }
@@ -56,7 +64,7 @@ export function database() {
 export async function transaction(db, fn) {
   if (db.within)
     return db.within(async (sql) => {
-      await sql.unsafe('SELECT pg_advisory_xact_lock(129144611,1)');
+      await sql.unsafe(isStaging()?'SELECT pg_advisory_xact_lock(129144611,3)':'SELECT pg_advisory_xact_lock(129144611,1)');
       return fn();
     });
   db.exec('BEGIN IMMEDIATE');

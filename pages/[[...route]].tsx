@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
-import { database } from '../server/runtime.mjs';
+import { database,isStaging } from '../server/runtime.mjs';
 import { viewer } from '../server/auth.mjs';
 import { loadPage } from '../server/queries.mjs';
 import { renderMarkdown } from '../server/render.mjs';
@@ -24,7 +24,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   const query = Object.fromEntries(
     Object.entries(ctx.query).filter(([k, v]) => k !== 'route' && typeof v === 'string'),
   ) as Query;
-  const demoMode = process.env.UNIPEDIA_DEMO_MODE==='1' && !process.env.UNIPEDIA_DATABASE_URL && !process.env.VERCEL;
+  const demoMode = isStaging() || (process.env.UNIPEDIA_DEMO_MODE==='1' && !process.env.UNIPEDIA_DATABASE_URL && !process.env.VERCEL);
   if(demoMode)ctx.res.setHeader('X-Robots-Tag','noindex, nofollow');
   const db = database();
   const user = (await viewer(db, ctx.req)) as User | null;
@@ -157,7 +157,7 @@ export default function Unipedia(props: Props) {
         />
         <link rel="icon" href="/icon.svg" />
       </Head>
-      <Shell view={v}>{props.demoMode&&<div role="note" style={{padding:'10px 14px',marginBottom:16,border:'1px solid var(--line-strong)',borderRadius:8,background:'var(--warning-bg)',color:'var(--warning-ink)',fontSize:13}}><strong>{en?'LOCAL DEMO — Synthetic data':'محیط آزمایشی — داده مصنوعی'}</strong> · {en?'No real accounts, classes or job listings.':'حساب‌ها، کلاس‌ها و فرصت‌ها واقعی نیستند.'}</div>}{content}</Shell>
+      <Shell view={v}>{props.demoMode&&<div role="note" style={{padding:'10px 14px',marginBottom:16,border:'1px solid var(--line-strong)',borderRadius:8,background:'var(--warning-bg)',color:'var(--warning-ink)',fontSize:13}}><strong>{en?'DEMO / STAGING — Synthetic data':'محیط آزمایشی — داده مصنوعی'}</strong> · {en?'No real accounts, classes or job listings.':'حساب‌ها، کلاس‌ها و فرصت‌ها واقعی نیستند؛ اطلاعات واقعی یا محرمانه وارد نکنید.'}</div>}{content}</Shell>
     </Site.Provider>
   );
 }

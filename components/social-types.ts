@@ -8,5 +8,6 @@ export type Concept = {id:number;title:string;topic:string;course:string;field:s
 export type LearningPath = {slug:string;kind:string;title:string;en:string;description:string;enDescription:string;sections:{title:string;en:string;topics:string[]}[]};
 export type PathSection = {title:string;en:string;topics:{title:string;entry:Concept|null}[]};
 export type Dashboard = {preferences:Preferences;score:Score;series:{day:string;reads:number;attempts:number}[];friends:number;recommendations:(Concept&{source:string})[];myLearning:number|null;myContribution:number|null};
-export type Community = {friends:{id:number;name:string;status:string;sender_id:number}[];blocked:{id:number;name:string}[];found:{id:number;name:string}[];activity:{id:number;title:string;kind:string;course:string;member_id:number;name:string}[]};
+export type NetworkMember = {id:number;name:string;role:string;headline:string;accent:string;has_avatar:number;state?:string};
+export type Community = {friends:(NetworkMember&{status:string;sender_id:number})[];blocked:NetworkMember[];found:NetworkMember[];discover:NetworkMember[];page:number;more:boolean;activity:{id:number;title:string;kind:string;course:string;member_id:number;name:string}[]};
 export type ProfileSocial = {isMember:boolean;state:string;score:Pick<Score,'learningXP'|'contributionXP'>|null};

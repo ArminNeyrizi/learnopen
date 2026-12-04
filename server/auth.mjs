@@ -1,12 +1,12 @@
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { requireThat, textValue } from './errors.mjs';
-import { transaction } from './runtime.mjs';
+import { transaction,isStaging } from './runtime.mjs';
 
 const derive = promisify(scrypt);
 const hash = (value) => createHash('sha256').update(value).digest('hex');
 const publicFields = 'u.id,u.name,u.role,u.bio';
-const cookieName = 'unipedia_session';
+const cookieName = isStaging()?'unipedia_staging_session':'unipedia_session';
 const lifetime = 60 * 60 * 24 * 14;
 export async function limit(db, key, max, seconds) {
   const now = Date.now();
@@ -61,6 +61,7 @@ export async function authenticate(db, req, res, data, signup) {
   await limit(db, (signup ? 'signup:' : 'login:') + email, 12, 900);
   let id;
   if (signup) {
+    requireThat(!isStaging()||email.endsWith('@unipedia.invalid'),'invalid_email');
     requireThat(password.length >= 10, 'password');
     const name = textValue(data.name, 60);
     const salt = randomBytes(16).toString('hex');

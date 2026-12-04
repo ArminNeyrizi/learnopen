@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { database, transaction } from '../../server/runtime.mjs';
+import { database, transaction,isStaging } from '../../server/runtime.mjs';
 import { viewer, authenticate, signout, limit } from '../../server/auth.mjs';
 import { Problem, requireThat, textValue } from '../../server/errors.mjs';
 import { parseBody, validatedFile } from '../../server/uploads.mjs';
@@ -15,6 +15,7 @@ import {networkActions,networkWrite} from '../../server/network.mjs';
 export const config = { api: { bodyParser: false, responseLimit: false } };
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'private, no-store');
+  if(isStaging())res.setHeader('X-Robots-Tag','noindex, nofollow');
   try {
     const db = database();
     const [action, idText] = Array.isArray(req.query.action) ? req.query.action : [];
@@ -116,7 +117,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     if (action === 'submit') {
       const objectKey =
-        attachment && process.env.UNIPEDIA_DATABASE_URL ? await uploadObject(attachment) : null;
+        attachment && process.env.UNIPEDIA_DATABASE_URL && !isStaging() ? await uploadObject(attachment) : null;
       try {
         return res
           .status(201)

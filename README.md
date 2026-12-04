@@ -77,3 +77,9 @@ npm run test:docs
 
 [معماری و محدودیت‌ها](docs/ARCHITECTURE.md) · [بررسی و مجوز منابع متن‌باز](docs/OPEN-SOURCE.md)
 
+
+## Network UX and staging isolation
+
+Discover shows available registered members without a search, with public profile headline and avatar; search by name/headline/bio, direct connect, separate received/sent requests, accepted connections and privacy controls. No fabricated suggestions are shown in production. UX-first: clear empty/loading/error states, explicit consent, minimal clicks, mobile/RTL, and immediate confirmation of server-acknowledged actions.
+
+`UNIPEDIA_STAGE=1` is reserved for the isolated Preview staging deployment with a dedicated `unipedia_staging_web` database role and `unipedia_staging` schema. The runtime verifies role, rejects production staging mode, uses separate session cookie and advisory lock, disables production object storage and live YouTube searches, and marks pages noindex. Production and staging share Supabase compute and quota only. Do not copy real user/password/session records or grant staging role access to production.

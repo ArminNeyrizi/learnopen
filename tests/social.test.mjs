@@ -2,11 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {normalize} from '../server/catalog.mjs';
 import {socialWrite,entryActivity,memberScore,leaderboard,collaborativeSuggestions,connectionState,loadSocialPage,profileSocial} from '../server/social.mjs';
 function fixture(){
  const db=new DatabaseSync(':memory:');
- db.exec('PRAGMA foreign_keys=ON');
- for(const file of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql'])db.exec(readFileSync('migrations/'+file,'utf8'));
+ db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
+ for(const file of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql'])db.exec(readFileSync('migrations/'+file,'utf8'));
  for(let i=1;i<=6;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');
  const add=(id,kind,author,demo=0,quiz='')=>{
    db.prepare('INSERT INTO entries(id,kind,creator_id,demo) VALUES(?,?,?,?)').run(id,kind,author,demo);
@@ -62,4 +63,28 @@ test('collaborative suggestions respect opt-in, overlap, distinct peers and bloc
  await socialWrite(db,user(4),'preferences',0,{goal:'',personalize:false,shareRank:false});
  assert.deepEqual(await collaborativeSuggestions(db,1),[]);
  db.close();
+});
+
+test('network discovery is useful without a search and excludes blocked members and seed identities',async()=>{
+ const db=fixture();try{
+   db.prepare("INSERT INTO users(name) VALUES('Seed publisher')").run();
+   db.prepare("INSERT INTO profile_appearance(user_id,headline,accent) VALUES(2,'مدرس مدار','ocean')").run();
+   let page=(await loadSocialPage(db,'community',[],{},user(1))).community;
+   assert.equal(page.discover.length,5);
+   assert.ok(page.discover.every(m=>m.id!==1));
+   assert.equal(page.discover.find(m=>m.id===2).headline,'مدرس مدار');
+   page=(await loadSocialPage(db,'community',[],{q:'مدار'},user(1))).community;
+   assert.deepEqual(page.found.map(m=>m.id),[2]);
+   assert.equal(page.found[0].state,'none');
+   await socialWrite(db,user(1),'friend',2,{action:'request'});
+   page=(await loadSocialPage(db,'community',[],{q:'Member 2'},user(1))).community;
+   assert.equal(page.found[0].state,'outgoing');
+   await socialWrite(db,user(2),'friend',1,{action:'accept'});
+   page=(await loadSocialPage(db,'community',[],{},user(1))).community;
+   assert.equal(page.friends[0].status,'accepted');
+   assert.ok(!page.discover.some(m=>m.id===2));
+   await socialWrite(db,user(2),'friend',1,{action:'block'});
+   page=(await loadSocialPage(db,'community',[],{q:'Member 2'},user(1))).community;
+   assert.equal(page.found.length,0);
+ }finally{db.close();}
 });

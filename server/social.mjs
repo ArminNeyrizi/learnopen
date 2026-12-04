@@ -216,7 +216,7 @@ async function goalSuggestions(db,pref,id) {
   return sections.flatMap(s=>s.topics.map(t=>t.entry)).filter(x=>x&&!excluded.has(x.id)).slice(0,8);
 }
 async function friendList(db,id) {
-  return await all(db,"SELECT u.id,u.name,f.status,f.sender_id FROM friendships f JOIN users u ON u.id=CASE WHEN f.user_low=? THEN f.user_high ELSE f.user_low END WHERE f.user_low=? OR f.user_high=? ORDER BY f.status,u.name,u.id",id,id,id);
+  return await all(db,"SELECT u.id,u.name,u.role,COALESCE(a.headline,'') AS headline,COALESCE(a.accent,'aurora') AS accent,CASE WHEN length(COALESCE(a.avatar_data,''))>0 THEN 1 ELSE 0 END AS has_avatar,f.status,f.sender_id FROM friendships f JOIN users u ON u.id=CASE WHEN f.user_low=? THEN f.user_high ELSE f.user_low END LEFT JOIN profile_appearance a ON a.user_id=u.id WHERE f.user_low=? OR f.user_high=? ORDER BY f.status,u.name,u.id",id,id,id);
 }
 export async function profileSocial(db,profileId,user) {
   const member=await one(db,'SELECT id FROM users WHERE id=? AND email IS NOT NULL',profileId);
@@ -247,11 +247,19 @@ export async function loadSocialPage(db,view,path,query,user) {
   }
   if(view==='community'){
     const friends=await friendList(db,user.id);
-    const blocked=await all(db,'SELECT u.id,u.name FROM member_blocks b JOIN users u ON u.id=b.target_id WHERE b.user_id=? ORDER BY u.name LIMIT 100',user.id);
+    const blocked=await all(db,"SELECT u.id,u.name,u.role,COALESCE(a.headline,'') AS headline,COALESCE(a.accent,'aurora') AS accent,CASE WHEN length(COALESCE(a.avatar_data,''))>0 THEN 1 ELSE 0 END AS has_avatar FROM member_blocks b JOIN users u ON u.id=b.target_id LEFT JOIN profile_appearance a ON a.user_id=u.id WHERE b.user_id=? ORDER BY u.name LIMIT 100",user.id);
     const q=normalize(query.q).slice(0,60);
-    const found=q.length>=2?await all(db,"SELECT u.id,u.name FROM users u WHERE u.email IS NOT NULL AND u.id<>? AND instr(search_text(u.name),?)>0 AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.user_id=? AND b.target_id=u.id) OR (b.target_id=? AND b.user_id=u.id)) ORDER BY u.name,u.id LIMIT 20",user.id,q,user.id,user.id):[];
+    const page=Math.min(10000,Math.max(1,parseInt(query.page,10)||1));
+    const visible="u.email IS NOT NULL AND u.id<>? AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.user_id=? AND b.target_id=u.id) OR (b.target_id=? AND b.user_id=u.id))";
+    const relation="CASE WHEN f.status='accepted' THEN 'accepted' WHEN f.sender_id=? THEN 'outgoing' WHEN f.status='pending' THEN 'incoming' ELSE 'none' END AS state";
+    const join=" FROM users u LEFT JOIN profile_appearance a ON a.user_id=u.id LEFT JOIN friendships f ON ((f.user_low=u.id AND f.user_high=?) OR (f.user_high=u.id AND f.user_low=?)) WHERE "+visible;
+    const search=q.length>0?" AND instr(search_text(u.name||' '||COALESCE(a.headline,'')||' '||COALESCE(u.bio,'')),?)>0":"";
+    const list=await all(db,"SELECT u.id,u.name,u.role,COALESCE(a.headline,'') AS headline,COALESCE(a.accent,'aurora') AS accent,CASE WHEN length(COALESCE(a.avatar_data,''))>0 THEN 1 ELSE 0 END AS has_avatar,"+relation+join+(search||" AND f.status IS NULL")+" ORDER BY u.created_at DESC,u.id DESC LIMIT 25 OFFSET ?",user.id,user.id,user.id,user.id,user.id,user.id,...(search?[q]:[]),(page-1)*24);
+    const more=list.length>24;
+    const found=q?list.slice(0,24):[];
+    const discover=q?[]:list.slice(0,24);
     const activity=await all(db,"SELECT e.id,r.title,e.kind,r.course,u.id AS member_id,u.name FROM entries e JOIN revisions r ON r.id=e.current_id JOIN users u ON u.id=e.creator_id WHERE e.demo=0 AND r.status='approved' AND EXISTS(SELECT 1 FROM friendships f WHERE f.status='accepted' AND ((f.user_low=? AND f.user_high=u.id) OR (f.user_high=? AND f.user_low=u.id))) ORDER BY r.reviewed_at DESC,e.id DESC LIMIT 12",user.id,user.id);
-    return {view,community:{friends,blocked,found,activity}};
+    return {view,community:{friends,blocked,found,discover,activity,page,more}};
   }
   if(view==='reports'){
     requireThat(isReviewer(user.role),'forbidden',403);

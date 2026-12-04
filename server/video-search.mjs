@@ -14,7 +14,7 @@ export async function discoverVideos(db, user, query, language = 'fa') {
   };
   for (const row of rows) for (const item of parseReferences(row.refs)) add(item);
   let live = false, liveUnavailable = false;
-  const key = process.env.YOUTUBE_API_KEY;
+  const key = process.env.UNIPEDIA_STAGE==='1'?'':process.env.YOUTUBE_API_KEY;
   if (key) {
     try {
       // A shared cap protects the project's API quota, in addition to the per-user cap.
