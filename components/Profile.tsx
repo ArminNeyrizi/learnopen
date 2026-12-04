@@ -72,11 +72,13 @@ export function ProfileView({data}:{data:Page}) {
   const [editing,setEditing]=useState(false),[copy,setCopy]=useState(''),[layout,setLayout]=useState<'list'|'grid'>('list');
   async function share(){try{const url=location.origin+href('profile/'+profile.id);if(navigator.share){await navigator.share({title:profile.name+' | Unipedia',url});}else if(navigator.clipboard){await navigator.clipboard.writeText(url);setCopy(t('پیوند کپی شد','Link copied'));}else setCopy(url);}catch{setCopy(t('پیوند را از نوار نشانی کپی کنید.','Copy the link from your address bar.'));}}
   const docCount=(data.documentSpaces||[]).reduce((n,s)=>n+s.page_count,0);
-  const stats=[{n:docCount,l:t('مستند','Docs'),tab:'documents'},{n:counts.articles,l:t('مقاله','Articles'),tab:'articles'},{n:counts.questions,l:t('سؤال','Questions'),tab:'questions'},{n:counts.edits,l:t('ویرایش','Edits'),tab:'edits'},{n:counts.likes,l:t('پسند دریافتی','Likes received'),tab:null}];
-  const tabs=[['overview',t('فعالیت‌ها','Overview')],['articles',t('مقاله‌ها','Articles')],['questions',t('سؤال‌ها','Questions')],['edits',t('ویرایش‌ها','Edits')],['documents',t('مستندات','Documentation')],['about',t('درباره','About')]];
+  const projectCount=new Set((data.documentSpaces||[]).map(s=>s.project_slug||'space:'+s.slug)).size;
+  const stats=[{n:projectCount,l:t('پروژه','Projects'),tab:'documents'},{n:counts.articles,l:t('مقاله','Articles'),tab:'articles'},{n:counts.questions,l:t('سؤال','Questions'),tab:'questions'},{n:counts.edits,l:t('ویرایش','Edits'),tab:'edits'},{n:counts.likes,l:t('پسند دریافتی','Likes received'),tab:null}];
+  const tabs=[['overview',t('فعالیت‌ها','Overview')],['articles',t('مقاله‌ها','Articles')],['questions',t('سؤال‌ها','Questions')],['edits',t('ویرایش‌ها','Edits')],['documents',t('پروژه‌ها و مستندات','Projects & docs')],['about',t('درباره','About')]];
   const base='profile/'+profile.id;
   const joined=profile.created_at?date(profile.created_at):'';
   const showStats=stats.filter(s=>s.tab!==null||counts.likes>0);
+  if(tab==='documents'&&data.profileDocuments?.selected)return <div className="member-profile doc-reader-profile"><ProfileDocuments data={data}/></div>;
   return <div className="member-profile">
     <section className={'member-hero panel accent-'+appearance.accent}>
       <div className="member-cover"><CoverArt accent={appearance.accent}/><span className="member-cover-label" dir="ltr">UNIPEDIA / COMMUNITY</span></div>
@@ -94,7 +96,7 @@ export function ProfileView({data}:{data:Page}) {
         {copy&&<small role="status" className="profile-share-status">{copy}</small>}
         <div className="member-stats">{showStats.map(s=>s.tab?<a key={s.l} href={href(base,{tab:s.tab})}><strong>{number(s.n)}</strong><small>{s.l}</small></a>:<div key={s.l}><strong>{number(s.n)}</strong><small>{s.l}</small></div>)}</div>
       </div>
-      <nav className="profile-tabs" aria-label={t('بخش‌های پروفایل','Profile sections')}>{tabs.map(([key,label])=><a key={key} aria-current={tab===key?'page':undefined} className={tab===key?'selected':''} href={href(base,{tab:key})}>{label}{key==='articles'&&<small>{number(counts.articles)}</small>}{key==='questions'&&<small>{number(counts.questions)}</small>}{key==='documents'&&<small>{number(docCount)}</small>}</a>)}</nav>
+      <nav className="profile-tabs" aria-label={t('بخش‌های پروفایل','Profile sections')}>{tabs.map(([key,label])=><a key={key} aria-current={tab===key?'page':undefined} className={tab===key?'selected':''} href={href(base,{tab:key})}>{label}{key==='articles'&&<small>{number(counts.articles)}</small>}{key==='questions'&&<small>{number(counts.questions)}</small>}{key==='documents'&&<small>{number(projectCount)}</small>}</a>)}</nav>
     </section>
     {editing&&own&&<ProfileEditor profile={profile} appearance={appearance} onCancel={()=>setEditing(false)}/>}
     {tab==='documents'?<ProfileDocuments data={data}/>:<div className="member-profile-grid">

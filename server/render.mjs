@@ -32,16 +32,44 @@ md.inline.ruler.before('escape', 'math', (state, silent) => {
 });
 md.renderer.rules.inline_math = (tokens, i) => formula(tokens[i].content, false);
 md.renderer.rules.display_math = (tokens, i) => formula(tokens[i].content, true);
+// Document links reuse wiki syntax. Aliases and scoped targets are enabled
+// only in the documentation renderer; existing article links remain compatible.
+export function wikiTarget(raw,documents=false) {
+  const divider=documents?raw.indexOf('|'):-1;
+  return divider<0?{target:raw.trim(),label:raw.trim()}:{target:raw.slice(0,divider).trim(),label:raw.slice(divider+1).trim()};
+}
 md.inline.ruler.before('link','concept',(state,silent)=>{
   const match=/^\[\[([^\[\]\n]{1,120})\]\]/.exec(state.src.slice(state.pos));
   if(!match || state.linkLevel)return false;
+  const docs=Boolean(state.env.documentLinks);
+  const {target,label}=wikiTarget(match[1],docs);
+  if(!target||!label)return false;
   if(!silent){
-    const term=match[1].trim();
+    const internal=docs?state.env.documentLinks.get(target):null;
+    const concept=state.env.concepts?.get(target);
+    const locale=state.env.locale==='en'?'en':'fa';
+    const href=internal||concept||'/'+locale+'/search?q='+encodeURIComponent(target);
     const link=state.push('link_open','a',1);
-    link.attrSet('href',state.env.concepts?.get(term) || '/'+(state.env.locale || 'fa')+'/search?q='+encodeURIComponent(term));
-    state.push('text','',0).content=term;
+    link.attrSet('href',href);
+    if(docs){
+      link.attrSet('class',internal?'doc-crosslink':concept?'doc-concept-link':'doc-search-link');
+      link.attrSet('title',internal?(locale==='en'?'Related page':'صفحه مرتبط'):concept?(locale==='en'?'Encyclopedia article':'مقاله دانشنامه'):(locale==='en'?'Search this concept in Unipedia':'جست‌وجوی این مفهوم در یونی‌پدیا'));
+    }
+    state.push('text','',0).content=label;
     state.push('link_close','a',-1);
   }
   state.pos+=match[0].length;return true;
+});
+md.core.ruler.push('document_headings',state=>{
+  if(!Array.isArray(state.env.headings))return;
+  for(let i=0;i<state.tokens.length;i++){
+    const tok=state.tokens[i];
+    if(tok.type!=='heading_open'||!['h2','h3'].includes(tok.tag))continue;
+    const inline=state.tokens[i+1];
+    const title=(inline?.children||[]).filter(t=>t.type==='text'||t.type==='code_inline').map(t=>t.content).join('')||inline?.content||'';
+    const id='section-'+(state.env.headings.length+1);
+    tok.attrSet('id',id);
+    state.env.headings.push({id,title,level:Number(tok.tag[1])});
+  }
 });
 export const renderMarkdown = (value,env={}) => md.render(value || '',env);
