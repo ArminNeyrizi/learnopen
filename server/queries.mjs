@@ -4,6 +4,8 @@ import { circuitCourse } from './courses.mjs';
 import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
 import { profileDetails } from './profile.mjs';
 import { publishedSpaces, profileDocuments } from './documents.mjs';
+import { classViews,classList,classPage,adaptivePage } from './classroom.mjs';
+import { networkViews,networkPage,classDiscussion } from './network.mjs';
 
 const listColumns =
   'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
@@ -75,7 +77,15 @@ export async function loadPage(db, path, query, user) {
   const [view = 'home', idText] = path;
   const id = Number(idText) || 0;
   const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports'];
-  if (protectedViews.includes(view) && !user) return { view: 'gate', next: path.join('/') };
+  if ((protectedViews.includes(view)||classViews.includes(view)||view==='network-reports') && !user) return { view: 'gate', next: path.join('/') };
+  if(view==='classrooms')return {view,classes:await classList(db,user)};
+  if(view==='classroom'){
+    const page=await classPage(db,id,user,query);
+    if(page.classroom.tab==='discussion')page.network=await classDiscussion(db,id,user,query);
+    return page;
+  }
+  if(view==='adaptive')return adaptivePage(db,user);
+  if(networkViews.includes(view))return networkPage(db,view,path,query,user);
   if (['paths','path','dashboard','community','leaderboard','reports'].includes(view)) return loadSocialPage(db,view,path,query,user);
   if (view === 'home') {
     const featured = await db

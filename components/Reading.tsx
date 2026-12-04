@@ -151,6 +151,7 @@ export function Reading({ data }: { data: Page }) {
             <Sources item={r} />
           </article>
           {data.entryActivity&&<FeedbackPanel key={r.id} item={r} activity={data.entryActivity}/>}
+          {data.entryActivity&&<section className="panel workspace-stack"><h2>{t('گفت‌وگو درباره این مطلب','Discuss this entry')}</h2><p className="social-muted">{t('پرسش‌ها و بحث‌های عمومی مرتبط با این مفهوم را در انجمن علمی دنبال کنید.','Explore public questions and discussions connected to this concept.')}</p><a className="button white" href={href('forums',{entry:String(r.entry_id)})}>{t('انجمن مرتبط','Related discussions')}</a></section>}
           {revision && data.base && (
             <details className="panel">
               <summary>{t('مقایسه با نسخهٔ پایه', 'Compare with base revision')}</summary>

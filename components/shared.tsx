@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { DocumentSpace, ProfileDocumentData } from './ProfileDocuments';
+import type { ClassSummary,ClassData,AdaptiveData,NetworkData } from './classroom-types';
 import type { EntryActivity, Dashboard, Board, Community, ProfileSocial, LearningPath, PathSection } from './social-types';
 import {
   Activity,
@@ -78,6 +79,10 @@ export type Page = {
   entryActivity?: EntryActivity;
   profileSocial?: ProfileSocial;
   dashboard?: Dashboard;
+  classes?:ClassSummary[];
+  classroom?:ClassData;
+  adaptive?:AdaptiveData;
+  network?:NetworkData;
   leaderboard?: Board;
   community?: Community;
   paths?: LearningPath[];

@@ -9,7 +9,7 @@ export async function publishedSpaces(db,ownerId) {
   ).all(ownerId);
   return rows.filter(x=>Number(x.page_count)>0).map(x=>({...x,page_count:Number(x.page_count)}));
 }
-const appPaths=new Set(['dashboard','community','leaderboard','questions','articles','subjects','paths','course/circuits-1']);
+const appPaths=new Set(['dashboard','community','leaderboard','questions','articles','subjects','paths','course/circuits-1','classrooms','forums','opportunities','adaptive']);
 async function resolveLinks(db,body,locale,ownerId,space,pages){
   const targets=[...new Set(Array.from(body.matchAll(/\[\[([^\[\]\n]{1,120})\]\]/g),m=>wikiTarget(m[1],true).target))].slice(0,200);
   const documentLinks=new Map();

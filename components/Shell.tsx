@@ -24,6 +24,9 @@ import {
   Users,
   ChartNoAxesCombined,
   Flag,
+  GraduationCap,
+  BriefcaseBusiness,
+  Sparkles,
 } from 'lucide-react';
 import { useSite } from './shared';
 
@@ -153,7 +156,11 @@ export default function Shell({ view, children }: { view: string; children: Reac
           <p className="nav-heading next">{t('یادگیری و جامعه','Learn and connect')}</p>
           {nav('dashboard',t('داشبورد من','My dashboard'),ChartNoAxesCombined,view==='dashboard')}
           {user&&nav('profile/'+user.id,t('پروفایل من','My profile'),UserRound,view==='profile'&&path[1]===String(user.id))}
-          {nav('community',t('جامعه و دوستان','Community and friends'),Users,view==='community')}
+          {nav('classrooms',t('کلاس‌های من','Classrooms'),GraduationCap,view==='classrooms'||view==='classroom')}
+          {nav('adaptive',t('یادگیری تطبیقی','Adaptive learning'),Sparkles,view==='adaptive')}
+          {nav('forums',t('انجمن‌های علمی','Communities'),MessageSquareText,view==='forums'||view==='discussion')}
+          {nav('community',t('دوستان و ارتباطات','Friends and connections'),Users,view==='community')}
+          {nav('opportunities',t('فرصت‌ها','Opportunities'),BriefcaseBusiness,view==='opportunities')}
           {nav('leaderboard',t('رتبه‌بندی','Leaderboard'),Trophy,view==='leaderboard')}
           <p className="nav-heading next">{t('مشارکت', 'Contribute')}</p>
           {nav('new', t('ارسال مطلب', 'Submit content'), SquarePen, view === 'new')}
@@ -162,6 +169,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
             ['reviewer', 'admin'].includes(user.role) &&
             nav('review', t('صف بازبینی', 'Review queue'), ClipboardCheck, view === 'review')}
           {user&&['reviewer','admin'].includes(user.role)&&nav('reports',t('صف گزارش‌ها','Report queue'),Flag,view==='reports')}
+          {user&&['reviewer','admin'].includes(user.role)&&nav('network-reports',t('گزارش‌های جامعه','Community reports'),Flag,view==='network-reports')}
           {user?.role === 'admin' &&
             nav('admin', t('مدیریت کاربران', 'Manage users'), ShieldCheck, view === 'admin')}
         </nav>

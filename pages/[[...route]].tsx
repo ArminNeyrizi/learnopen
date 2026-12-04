@@ -13,6 +13,8 @@ import { Reading, ActivityView, Guide } from '../components/Reading';
 import { CircuitCourse } from '../components/CircuitCourse';
 import { DashboardView,CommunityView,PathsView,ReportsView,LeaderboardView } from '../components/Social';
 import { ProfileView } from '../components/Profile';
+import { ClassroomView,ClassroomsView,AdaptiveView } from '../components/Classroom';
+import { ForumsView,DiscussionView,OpportunitiesView,NetworkReportsView } from '../components/Network';
 
 type Props = { data: Page; en: boolean; user: User | null; path: string[]; query: Query };
 export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
@@ -82,6 +84,7 @@ export default function Unipedia(props: Props) {
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
     course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
     paths:['مسیرهای یادگیری','Learning paths'],path:['مسیر یادگیری','Learning path'],dashboard:['داشبورد یادگیری','Learning dashboard'],community:['جامعه و دوستان','Community and friends'],leaderboard:['رتبه‌بندی','Leaderboard'],reports:['صف گزارش‌ها','Report queue'],
+    classrooms:['کلاس‌های من','My classrooms'],classroom:['کلاس','Classroom'],adaptive:['یادگیری تطبیقی','Adaptive learning'],forums:['انجمن‌های علمی','Communities'],discussion:['گفت‌وگو','Discussion'],opportunities:['فرصت‌ها','Opportunities'],'network-reports':['گزارش‌های جامعه','Community reports'],
     search: ['نتایج جست‌وجو', 'Search results'],
     new: ['ارسال مطلب', 'Submit content'],
     review: ['صف بازبینی', 'Review queue'],
@@ -94,7 +97,7 @@ export default function Unipedia(props: Props) {
     missing: ['صفحه پیدا نشد', 'Page not found'],
     gate: ['ورود به حساب', 'Sign in'],
   };
-  const title = data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  const title = data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
   else if (['articles', 'questions', 'search'].includes(v)) content = <Listing data={data} />;
@@ -102,6 +105,13 @@ export default function Unipedia(props: Props) {
   else if (v === 'course') content = <CircuitCourse data={data} />;
   else if(v==='paths'||v==='path')content=<PathsView data={data}/>;
   else if(v==='dashboard')content=<DashboardView data={data}/>;
+  else if(v==='classrooms')content=<ClassroomsView data={data}/>;
+  else if(v==='classroom')content=<ClassroomView data={data}/>;
+  else if(v==='adaptive')content=<AdaptiveView data={data}/>;
+  else if(v==='forums')content=<ForumsView data={data}/>;
+  else if(v==='discussion')content=<DiscussionView data={data}/>;
+  else if(v==='opportunities')content=<OpportunitiesView data={data}/>;
+  else if(v==='network-reports')content=<NetworkReportsView data={data}/>;
   else if(v==='community')content=<CommunityView data={data}/>;
   else if(v==='leaderboard')content=<LeaderboardView data={data}/>;
   else if(v==='reports')content=<ReportsView data={data}/>;

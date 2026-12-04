@@ -9,6 +9,8 @@ import { uploadObject, downloadObject, removeObject } from '../../server/storage
 import { discoverVideos } from '../../server/video-search.mjs';
 import { socialActions,socialWrite } from '../../server/social.mjs';
 import { profileAvatar,cleanAvatar,saveProfile } from '../../server/profile.mjs';
+import {classActions,classWrite,classFile,classAccess} from '../../server/classroom.mjs';
+import {networkActions,networkWrite} from '../../server/network.mjs';
 
 export const config = { api: { bodyParser: false, responseLimit: false } };
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -20,6 +22,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let user = await viewer(db, req);
     if (req.method === 'GET') {
       if (action === 'session') return res.json({ user });
+      if(action==='class-file'){
+        const f=await classFile(db,user,id);
+        res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox");
+        res.setHeader('X-Content-Type-Options','nosniff');
+        res.setHeader('Content-Type',f.mime);
+        res.setHeader('Content-Disposition','attachment; filename="'+f.filename+'"');
+        return res.send(f.bytes);
+      }
       if(action==='avatar'){
         const bytes=await profileAvatar(db,id);
         res.setHeader('Content-Type','image/webp');
@@ -57,7 +67,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       await signout(db, req, res);
       return res.json({ ok: true });
     }
-    if (action !== 'submit' && action !== 'profile') {
+    if (action !== 'submit' && action !== 'profile' && action !== 'class-submit') {
       requireThat(req.headers['content-type']?.split(';')[0] === 'application/json', 'media', 415);
     }
     if (action === 'signup' || action === 'signin') {
@@ -75,6 +85,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Re-read the current session and role after awaiting the upload and its validation.
     user = await viewer(db, req);
     requireThat(user, 'signin', 401);
+    if(classActions.includes(action)){
+      if(action==='class-join')await limit(db,'class-join:'+user.id,15,3600);
+      if(action==='class-create')await limit(db,'class-create:'+user.id,8,3600);
+      let classAttachment=null;
+      if(action==='class-submit'&&file){
+        const c=await classAccess(db,id,user,false,true);
+        requireThat(c.role==='student','forbidden',403);
+        requireThat(file.bytes.length<=2*1024*1024,'too_large',413);
+        await limit(db,'class-upload:'+user.id,12,3600);
+        classAttachment=await validatedFile(file);
+      }
+      user=await viewer(db,req);requireThat(user,'signin',401);
+      return res.json(await classWrite(db,user,action,id,data,classAttachment));
+    }
+    if(networkActions.includes(action)){
+      if(action==='network-post'||action==='opportunity-create')await limit(db,'network-publish:'+user.id,10,3600);
+      if(action==='network-report')await limit(db,'network-report:'+user.id,12,3600);
+      return res.json(await networkWrite(db,user,action,id,data));
+    }
     if (socialActions.includes(action)) {
       if(action==='friend'&&data.action==='request')await limit(db,'friend-request:'+user.id,12,3600);
       if(action==='report-content')await limit(db,'content-report:'+user.id,10,3600);

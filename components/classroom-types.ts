@@ -1,0 +1,13 @@
+export type ClassSummary={id:number;title:string;description:string;term:string;status:string;role:string;teacher:string;members:number};
+export type Material={id:number;revision_id:number;entry_id:number;module:string;note:string;title:string;summary:string};
+export type Assignment={id:number;title:string;body:string;due_at:string;max_points:number;status:string;submission_count?:number};
+export type Submission={id:number;assignment_id:number;student_id:number;name:string;body:string;file_name:string;submitted_at:string;score:number|null;feedback:string;graded_at:string|null};
+export type ClassSession={id:number;title:string;starts_at:string;ends_at:string;meet_url:string;status:string};
+export type ClassMember={user_id:number;name:string;role:string;status:string};
+export type ClassData={id:number;title:string;description:string;term:string;status:string;role:string;teacher:string;owner_id:number;tab:string;staff:boolean;own:boolean;materials:Material[];assignments:Assignment[];submissions:Submission[];sessions:ClassSession[];members:ClassMember[];invite:{active:number;expires_at:string}|null;available:{id:number;title:string;course:string}[];assignmentId?:number;submissionPage?:number};
+export type Post={id:number;classroom_id:number|null;author_id:number;author:string;category:string;kind:string;title:string;body:string;entry_id:number|null;status:string;accepted_reply_id:number|null;created_at:string;votes:number;mine:number;replies:number};
+export type Reply={id:number;author_id:number;author:string;parent_id:number|null;body:string;created_at:string};
+export type Opportunity={id:number;author_id:number;author:string;kind:string;title:string;organization:string;location:string;description:string;skills:string;apply_url:string;expires_at:string;status:string;created_at:string};
+export type NetworkReport={id:number;target_type:string;target_id:number;reason:string;created_at:string;target:string|null};
+export type NetworkData={posts?:Post[];post?:Post;replies?:Reply[];moderator?:boolean;entry?:{id:number;title:string}|null;readOnly?:boolean;classTitle?:string;category?:string;sort?:string;opportunities?:Opportunity[];kind?:string;mine?:boolean;reports?:NetworkReport[]};
+export type AdaptiveData={enabled:boolean;topics:{field:string;course:string;topic:string;attempts:number;correct:number}[];suggestions:{id:number;kind:string;title:string;course:string;topic:string;reason:string}[];goal:string};
