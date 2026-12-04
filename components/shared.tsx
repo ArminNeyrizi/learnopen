@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { DocumentSpace, ProfileDocumentData } from './ProfileDocuments';
 import type { EntryActivity, Dashboard, Board, Community, ProfileSocial, LearningPath, PathSection } from './social-types';
 import {
   Activity,
@@ -63,6 +64,8 @@ export type Page = {
   profile?: User & {created_at?:string};
   profileDetails?: {appearance:{headline:string;accent:string;has_avatar:number;show_connections:number};counts:{articles:number;questions:number;edits:number;likes:number};fields:{field:string;n:number}[];friendsCount:number|null;friends:{id:number;name:string;has_avatar:number;accent:string}[]};
   profileTab?: string;
+  documentSpaces?: DocumentSpace[];
+  profileDocuments?: ProfileDocumentData;
   related?: Card[];
   history?: { id: number; title: string; author: string; reviewed_at: string }[];
   taxonomy?: Taxon[];

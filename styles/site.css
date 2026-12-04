@@ -1616,3 +1616,42 @@ blockquote {
 .card-author {overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;}
 @media(max-width:900px){.member-profile-grid{grid-template-columns:1fr}.member-side{grid-template-columns:repeat(2,minmax(0,1fr));}.profile-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:600px){.member-identity{padding:0 14px 12px}.member-cover{height:120px}.member-avatar-row{margin-top:-38px;align-items:flex-end}.member-avatar.large{width:80px;height:80px;font-size:1.6rem}.member-header-actions{padding-bottom:0;max-width:70%}.member-header-actions .button{font-size:.75rem;padding:6px 8px}.member-meta{gap:9px}.member-stats{gap:17px}.profile-tabs{padding:0 7px}.profile-tabs a{padding:12px 9px}.member-side,.profile-card-grid,.profile-edit-grid{grid-template-columns:1fr}.profile-feed-item{padding:12px}.profile-feed-content{padding:10px}.profile-feed-content .field-icon{width:32px;height:32px}.member-cover-label{font-size:.53rem}}
+
+
+/* Profile-bound documentation: safe Markdown, versioned published pages. */
+.profile-document-space{display:grid;gap:14px;min-width:0;}
+.document-space-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:17px;}
+.document-space-symbol{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--physics-bg);color:var(--physics-ink);}
+.document-space-info{flex:1;min-width:0;}
+.document-space-info h2{margin:4px 0;font-size:1.15rem;overflow-wrap:anywhere;}
+.document-space-info p{margin:2px 0 0;color:var(--muted);font-size:.86rem;}
+.document-count{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:.8rem;color:var(--muted);}
+.document-space-switch{display:flex;gap:8px;flex-wrap:wrap;}
+.profile-docs-layout{display:grid;grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:14px;align-items:start;}
+.profile-docs-nav{display:grid;gap:14px;padding:15px;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto;}
+.profile-docs-nav h3{display:flex;gap:8px;align-items:center;font-size:.94rem;margin:0;}
+.document-nav-group{display:grid;gap:4px;}
+.document-nav-group h4{font-size:.77rem;color:var(--muted);margin:0 6px 4px;}
+.document-nav-group a{display:flex;align-items:flex-start;gap:7px;font-size:.8rem;color:var(--muted);padding:7px;border-radius:6px;text-decoration:none;line-height:1.55;border:1px solid transparent;}
+.document-nav-group a svg{flex:none;margin-top:3px;}
+.document-nav-group a:hover{background:var(--hover);color:var(--ink);}
+.document-nav-group a.selected{background:var(--pale);color:var(--ink);border-color:var(--line);font-weight:650;}
+.profile-docs-reading{display:grid;gap:12px;min-width:0;}
+.profile-doc-page{padding:clamp(18px,3vw,32px);min-width:0;overflow-wrap:anywhere;}
+.document-breadcrumb,.document-version{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:.75rem;}
+.profile-doc-page h1{font-size:clamp(1.35rem,2.4vw,1.9rem);line-height:1.5;margin:12px 0 6px;}
+.document-description{color:var(--muted);margin:5px 0 10px;}
+.document-version span{display:inline-flex;align-items:center;gap:5px;}
+.document-prose{margin-top:20px;line-height:1.9;}
+.document-prose table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;}
+.document-prose td,.document-prose th{border:1px solid var(--line);padding:8px 10px;text-align:start;}
+.document-prose th{background:var(--pale);}
+.document-prose h2{font-size:1.2rem;margin-top:1.7em;}
+.document-license{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;}
+.document-pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.document-pager a{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);text-decoration:none;padding:12px;}
+.document-pager a:hover{border-color:var(--line-strong);}
+.document-pager a span{display:grid;gap:3px;}
+.document-pager a strong{font-size:.82rem;}
+.document-pager svg{flex:none;}
+@media(max-width:900px){.profile-docs-layout{grid-template-columns:1fr}.profile-docs-nav{position:static;max-height:360px}.document-space-heading{align-items:flex-start}}

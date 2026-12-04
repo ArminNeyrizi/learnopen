@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {publishedSpaces,profileDocuments} from '../server/documents.mjs';
+test('official documents are scoped to their publisher and render only published spaces',async()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec('PRAGMA foreign_keys=ON');
+ db.exec(readFileSync('migrations/001_initial.sql','utf8'));
+ db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(1,'گروه آموزشی یونی‌پدیا',null);
+ db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(2,'Member','member@example.test');
+ db.exec(readFileSync('migrations/006_profile_documents.sql','utf8'));
+ const spaces=await publishedSpaces(db,1);
+ assert.equal(spaces.length,1);
+ assert.equal(spaces[0].page_count,11);
+ assert.deepEqual(await publishedSpaces(db,2),[]);
+ const result=await profileDocuments(db,1,{doc:'scholar',ui:'fa'},spaces);
+ assert.equal(result.selected.version,1);
+ assert.match(result.selected.html,/OpenAlex/);
+ await assert.rejects(profileDocuments(db,2,{space:'product'},[]));
+ await assert.rejects(profileDocuments(db,1,{doc:'missing'},spaces));
+ db.prepare("UPDATE document_spaces SET status='draft' WHERE id=?").run(spaces[0].id);
+ assert.deepEqual(await publishedSpaces(db,1),[]);
+ db.close();
+});

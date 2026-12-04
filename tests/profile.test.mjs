@@ -7,7 +7,7 @@ import {saveProfile,profileDetails,profileAvatar,cleanAvatar} from '../server/pr
 import {loadPage} from '../server/queries.mjs';
 function fixture(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
- for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
+ for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql','006_profile_documents.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
  db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(1,'Original',null);
  db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(2,'Member','member@example.test');
  db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(3,'Friend','friend@example.test');

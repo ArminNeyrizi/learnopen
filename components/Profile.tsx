@@ -2,6 +2,7 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {BookOpen,MessageSquareText,PenLine,ThumbsUp,CalendarDays,Users,ArrowUpRight,Share2,Settings2,ImagePlus,Camera,UserRound,Check,LayoutGrid,List,Activity,Trophy,ExternalLink,ArrowLeft,ArrowRight} from 'lucide-react';
 import {useSite,Field,ContentCard,Role,iconMap,type Page,type Card} from './shared';
 import {Connection} from './Social';
+import {ProfileDocuments} from './ProfileDocuments';
 
 const themes=[
   {id:'aurora',fa:'شفق',en:'Aurora',color:'#53cdb5'},
@@ -70,8 +71,9 @@ export function ProfileView({data}:{data:Page}) {
   const tab=data.profileTab||'overview',items=(data.items||[]) as Card[],page=data.page||1,total=data.total||0;
   const [editing,setEditing]=useState(false),[copy,setCopy]=useState(''),[layout,setLayout]=useState<'list'|'grid'>('list');
   async function share(){try{const url=location.origin+href('profile/'+profile.id);if(navigator.share){await navigator.share({title:profile.name+' | Unipedia',url});}else if(navigator.clipboard){await navigator.clipboard.writeText(url);setCopy(t('پیوند کپی شد','Link copied'));}else setCopy(url);}catch{setCopy(t('پیوند را از نوار نشانی کپی کنید.','Copy the link from your address bar.'));}}
-  const stats=[{n:counts.articles,l:t('مقاله','Articles'),tab:'articles'},{n:counts.questions,l:t('سؤال','Questions'),tab:'questions'},{n:counts.edits,l:t('ویرایش','Edits'),tab:'edits'},{n:counts.likes,l:t('پسند دریافتی','Likes received'),tab:null}];
-  const tabs=[['overview',t('فعالیت‌ها','Overview')],['articles',t('مقاله‌ها','Articles')],['questions',t('سؤال‌ها','Questions')],['edits',t('ویرایش‌ها','Edits')],['about',t('درباره','About')]];
+  const docCount=(data.documentSpaces||[]).reduce((n,s)=>n+s.page_count,0);
+  const stats=[{n:docCount,l:t('مستند','Docs'),tab:'documents'},{n:counts.articles,l:t('مقاله','Articles'),tab:'articles'},{n:counts.questions,l:t('سؤال','Questions'),tab:'questions'},{n:counts.edits,l:t('ویرایش','Edits'),tab:'edits'},{n:counts.likes,l:t('پسند دریافتی','Likes received'),tab:null}];
+  const tabs=[['overview',t('فعالیت‌ها','Overview')],['articles',t('مقاله‌ها','Articles')],['questions',t('سؤال‌ها','Questions')],['edits',t('ویرایش‌ها','Edits')],['documents',t('مستندات','Documentation')],['about',t('درباره','About')]];
   const base='profile/'+profile.id;
   const joined=profile.created_at?date(profile.created_at):'';
   const showStats=stats.filter(s=>s.tab!==null||counts.likes>0);
@@ -84,7 +86,7 @@ export function ProfileView({data}:{data:Page}) {
             <button type="button" className="button white" aria-label={t('اشتراک‌گذاری پروفایل','Share profile')} onClick={()=>void share()}><Share2 size={16}/></button>
           </div>
         </div>
-        <div className="member-name"><h1 dir="auto">{profile.name}</h1><span className="member-role">{social.isMember?<Role role={profile.role}/>:t('مؤلف محتوای اولیه','Seed content author')}</span></div>
+        <div className="member-name"><h1 dir="auto">{profile.name}</h1><span className="member-role">{social.isMember?<Role role={profile.role}/>:docCount?t('ناشر مستندات پروژه','Project documentation publisher'):t('مؤلف محتوای اولیه','Seed content author')}</span></div>
         {appearance.headline&&<p className="member-headline" dir="auto">{appearance.headline}</p>}
         {profile.bio&&<p className="member-bio" dir="auto">{profile.bio}</p>}
         {!profile.bio&&own&&<button type="button" className="bio-prompt" onClick={()=>setEditing(true)}><PenLine size={14}/>{t('معرفی کوتاهی از خودت اضافه کن','Add a short bio')}</button>}
@@ -92,10 +94,10 @@ export function ProfileView({data}:{data:Page}) {
         {copy&&<small role="status" className="profile-share-status">{copy}</small>}
         <div className="member-stats">{showStats.map(s=>s.tab?<a key={s.l} href={href(base,{tab:s.tab})}><strong>{number(s.n)}</strong><small>{s.l}</small></a>:<div key={s.l}><strong>{number(s.n)}</strong><small>{s.l}</small></div>)}</div>
       </div>
-      <nav className="profile-tabs" aria-label={t('بخش‌های پروفایل','Profile sections')}>{tabs.map(([key,label])=><a key={key} aria-current={tab===key?'page':undefined} className={tab===key?'selected':''} href={href(base,{tab:key})}>{label}{key==='articles'&&<small>{number(counts.articles)}</small>}{key==='questions'&&<small>{number(counts.questions)}</small>}</a>)}</nav>
+      <nav className="profile-tabs" aria-label={t('بخش‌های پروفایل','Profile sections')}>{tabs.map(([key,label])=><a key={key} aria-current={tab===key?'page':undefined} className={tab===key?'selected':''} href={href(base,{tab:key})}>{label}{key==='articles'&&<small>{number(counts.articles)}</small>}{key==='questions'&&<small>{number(counts.questions)}</small>}{key==='documents'&&<small>{number(docCount)}</small>}</a>)}</nav>
     </section>
     {editing&&own&&<ProfileEditor profile={profile} appearance={appearance} onCancel={()=>setEditing(false)}/>}
-    <div className="member-profile-grid">
+    {tab==='documents'?<ProfileDocuments data={data}/>:<div className="member-profile-grid">
       <section className="member-feed" aria-label={t('آثار منتشرشده','Published contributions')}>
         {tab==='about'?<section className="panel profile-about"><h2>{t('درباره','About')}</h2>{appearance.headline&&<strong dir="auto">{appearance.headline}</strong>}<p dir="auto">{profile.bio||t('هنوز معرفی ثبت نشده است.','No bio has been added yet.')}</p><small>{joined}</small></section>:<>
         <div className="profile-section-title"><div><h2>{tab==='overview'?t('آخرین مشارکت‌ها','Recent contributions'):tabs.find(x=>x[0]===tab)?.[1]}</h2><small>{number(total)} {t('اثر منتشرشده','published items')}</small></div><div className="profile-layout-switch"><button type="button" aria-label={t('نمای فهرست','List view')} aria-pressed={layout==='list'} onClick={()=>setLayout('list')}><List size={17}/></button><button type="button" aria-label={t('نمای شبکه‌ای','Grid view')} aria-pressed={layout==='grid'} onClick={()=>setLayout('grid')}><LayoutGrid size={17}/></button></div></div>
@@ -119,6 +121,6 @@ export function ProfileView({data}:{data:Page}) {
         {own&&<a className="panel member-dashboard-link" href={href('dashboard')}><Activity size={21}/><span><strong>{t('داشبورد یادگیری','Learning dashboard')}</strong><small>{t('پیشرفت و پیشنهادهای شخصی','Progress and recommendations')}</small></span><ArrowUpRight size={17}/></a>}
         {own&&<a className="button white" href={href('me')}>{t('مدیریت مشارکت‌ها و حساب','Manage contributions and account')}</a>}
       </aside>
-    </div>
+    </div>}
   </div>;
 }
