@@ -1,20 +1,31 @@
 :root {
   color-scheme: dark;
-  --ink: #f3f3f1;
-  --muted: #b7b7b6;
+  --ink: #ededed;
+  --muted: #a1a1a1;
   --dim: #929292;
   --blue: #ededeb;
-  --line: #333334;
-  --line-strong: #555556;
-  --pale: #1b1b1c;
-  --paper: #101011;
-  --surface: #171718;
-  --hover: #242425;
-  --action: #f1f1ef;
+  --line: #262626;
+  --line-strong: #444444;
+  --pale: #141414;
+  --paper: #000000;
+  --surface: #0a0a0a;
+  --hover: #1c1c1c;
+  --action: #fafafa;
   --action-hover: #d7d7d5;
   --on-action: #101010;
   --focus: #e7e7e5;
-  --cover-label: #171718e8;
+  --cover-label: #0a0a0af0;
+  --math-bg: #102b24;
+  --math-ink: #72dfb7;
+  --physics-bg: #1c2141;
+  --physics-ink: #aab9ff;
+  --computing-bg: #302316;
+  --computing-ink: #ffcb82;
+  --statistics-bg: #341d30;
+  --statistics-ink: #f0add8;
+  --reading-link: #75b8ff;
+  --pending-bg: #14283f;
+  --pending-ink: #a0cbff;
   --shadow: #00000035;
   --overlay: #00000088;
   --success-bg: #1b2b24;
@@ -32,17 +43,28 @@
   --muted: #525252;
   --dim: #686868;
   --blue: #242424;
-  --line: #dededc;
-  --line-strong: #b1b1ad;
-  --pale: #f2f2ef;
-  --paper: #fafaf8;
+  --line: #eaeaea;
+  --line-strong: #b3b3b3;
+  --pale: #f5f5f5;
+  --paper: #ffffff;
   --surface: #fff;
-  --hover: #eeeeeb;
+  --hover: #f0f0f0;
   --action: #171717;
   --action-hover: #343434;
   --on-action: #fff;
   --focus: #303030;
   --cover-label: #fffffff0;
+  --math-bg: #e6f7ee;
+  --math-ink: #126343;
+  --physics-bg: #edf0ff;
+  --physics-ink: #39479b;
+  --computing-bg: #fff3e1;
+  --computing-ink: #854d0d;
+  --statistics-bg: #fbeaf5;
+  --statistics-ink: #8d3068;
+  --reading-link: #145dbd;
+  --pending-bg: #e7f2ff;
+  --pending-ink: #195895;
   --shadow: #00000012;
   --overlay: #00000055;
   --success-bg: #e5f1e8;
@@ -685,21 +707,25 @@ small {
   flex: none;
 }
 .math {
-  background: var(--pale);
-  color: var(--muted);
+  background: var(--math-bg);
+  color: var(--math-ink);
 }
+.cover.math .cover-label svg { color: var(--math-ink); }
 .physics {
-  background: var(--pale);
-  color: var(--muted);
+  background: var(--physics-bg);
+  color: var(--physics-ink);
 }
+.cover.physics .cover-label svg { color: var(--physics-ink); }
 .computing {
-  background: var(--pale);
-  color: var(--muted);
+  background: var(--computing-bg);
+  color: var(--computing-ink);
 }
+.cover.computing .cover-label svg { color: var(--computing-ink); }
 .statistics {
-  background: var(--pale);
-  color: var(--muted);
+  background: var(--statistics-bg);
+  color: var(--statistics-ink);
 }
+.cover.statistics .cover-label svg { color: var(--statistics-ink); }
 .level {
   margin-inline-start: auto;
   border-radius: 5px;
@@ -722,8 +748,8 @@ small {
   color: var(--danger-ink);
 }
 .pending {
-  background: var(--pale);
-  color: var(--ink);
+  background: var(--pending-bg);
+  color: var(--pending-ink);
 }
 .question-list > a > svg {
   color: var(--dim);
@@ -1310,29 +1336,31 @@ blockquote {
   }
 }
 
-/* Monochrome learning surface; the mathematical illustration stays a dark board
-   in either reading theme. Keep state colours only for review/assessment. */
+/* Neutral Vercel-inspired interface; full-colour learning media and semantic accents. */
 .hero {
-  border-color: #363637;
-  background-color: #111112;
+  border-color: var(--line);
+  background-color: #080808;
   border-radius: 12px;
 }
 .hero:before {
-  background: linear-gradient(to left, #111112 6%, #111112f5 36%, #11111218 75%, transparent 100%);
+  background: linear-gradient(to left, #080808 6%, #080808f5 36%, #08080818 75%, transparent 100%);
 }
-.hero h1 { color: #fafaf8; font-weight: 850; }
+.hero h1 { color: #ffffff; font-weight: 850; }
 .hero-copy p { color: #c3c3c1; }
 .hero-label { color: #c9c9c7; letter-spacing: 0.01em; }
-.hero-label span { background: #e6e6e4; }
+.hero-label span { background: #62d9c8; }
 .hero-figure > span { color: #b5b5b3; }
 .hero-figure i { border-color: #8a8a88; }
-.hero-figure img { transform: none; }
+.hero-figure img { transform: none; filter: none; }
+.hero-figure > span i { border-color: #58cfe3; }
 .hero .primary { background: #f5f5f2; color: #151515; border-color: #f5f5f2; }
 .hero .primary:hover { background: #d7d7d3; }
-.hero .white { background: #1c1c1d; color: #f3f3f1; border-color: #4a4a4c; }
+.hero .white { background: #1c1c1d; color: #ededed; border-color: #4a4a4c; }
 .hero .white:hover { background: #2b2b2c; }
 .hero a:focus-visible { outline-color: #f5f5f2; }
-.cover img { filter: grayscale(1) contrast(1.05); }
+.cover img { filter: none; }
+/* Preserve the source colours of all learning media, including in dark mode. */
+.reading-body img, .prose img { filter: none; }
 .brand-mark { border: 1px solid var(--line-strong); box-shadow: none; }
 .brand-text small { font-size: 0.73rem; white-space: nowrap; letter-spacing: -0.02em; }
 .theme-toggle {
@@ -1352,7 +1380,8 @@ blockquote {
   text-underline-offset: 3px;
   text-decoration-color: var(--dim);
 }
-:root.light .prose a { text-decoration-color: #717171; }
+.prose a, .references a { color: var(--reading-link); text-decoration-color: currentColor; }
+:root.light .hero { border-color: #262626; }
 @media (max-width: 600px) {
   .theme-toggle { width: 30px; height: 30px; }
   .hero-figure { height: 125px; width: 76%; }
