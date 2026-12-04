@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack -H 127.0.0.1",
-    "build": "node scripts/check-db-endpoint.mjs && npm run test:network && npm run test:demo && npm run test:connections && npm run test:careers && npm run test:ontology && npm run test:assessments && next build --webpack",
+    "build": "node scripts/check-db-endpoint.mjs && npm run test:network && npm run test:demo && npm run test:connections && npm run test:careers && npm run test:ontology && npm run test:assessments && npm run test:docs && next build --webpack",
     "start": "next start -H 127.0.0.1",
     "check": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
@@ -15,7 +15,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "postinstall": "node scripts/notices.mjs",
-    "test:docs": "node scripts/check-docs.mjs",
+    "test:docs": "node --test tests/documents.test.mjs tests/docs-redirects.test.mjs",
     "test:network": "node --test tests/classroom-network.test.mjs",
     "demo": "node scripts/demo.mjs",
     "demo:seed": "node scripts/demo.mjs --seed-only",
@@ -29,9 +29,6 @@
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",
     "busboy": "^1.6.0",
-    "fumadocs-core": "^16.19.10",
-    "fumadocs-mdx": "15.6.5",
-    "fumadocs-ui": "^16.19.10",
     "katex": "^0.16.0",
     "lucide-react": "^0.577.0",
     "markdown-it": "^14.1.0",
@@ -44,17 +41,14 @@
     "sharp": "^0.34.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.18",
     "@types/busboy": "^1.5.0",
     "@types/katex": "^0.16.0",
     "@types/markdown-it": "^14.1.0",
-    "@types/mdx": "^2.0.13",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "playwright-core": "^1.58.0",
     "prettier": "^3.10.2",
-    "tailwindcss": "^4.1.18",
     "typescript": "~5.9.0"
   }
 }

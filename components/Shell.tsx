@@ -232,8 +232,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
           {children}
         </main>
         <footer>
-          <a href={href('profile/1',{tab:'documents'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
-          <a href="/docs">{t('مستندات توسعه (قدیمی)','Development docs (legacy)')}</a>
+          <a href={href('profile/1',{tab:'documents',project:'unipedia-software',space:'product'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
           <span><bdi lang="en">Unipedia · Learn Everything.</bdi></span>
           <a href={href('guide')}>
             {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
