@@ -14,7 +14,7 @@
     "db:role": "node scripts/role.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
-    "test:authoring-browser": "node tests/authoring-browser.mjs",
+    "test:authoring-browser": "node tests/authoring-browser.mjs && node tests/inline-preview-browser.mjs",
     "postinstall": "node scripts/notices.mjs",
     "test:docs": "node --test tests/documents.test.mjs tests/docs-redirects.test.mjs",
     "test:network": "node --test tests/classroom-network.test.mjs",
@@ -28,6 +28,11 @@
     "test:assessments": "node --test tests/assessment.test.mjs tests/question-study.test.mjs tests/circuit-equivalents.test.mjs tests/interactive-content.test.mjs tests/authored-mind-map.test.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
     "@fontsource-variable/vazirmatn": "^5.2.0",
     "@xyflow/react": "^13.0.3",
     "busboy": "^1.6.0",

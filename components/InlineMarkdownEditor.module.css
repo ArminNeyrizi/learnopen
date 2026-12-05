@@ -1,0 +1,19 @@
+.mode{display:grid;min-width:0;gap:8px}
+.mode>p{margin:0;color:var(--muted);font-size:.84rem}
+.host{border:1px solid var(--line);border-radius:11px;background:var(--surface);min-width:0;overflow:hidden}
+.host :global(.cm-editor){min-height:320px;outline:none}
+.host :global(.cm-scroller){font-family:inherit;line-height:1.75;max-height:70vh;overscroll-behavior:contain}
+.host :global(.cm-content){padding-block:14px;caret-color:var(--ink);font-family:inherit;min-height:320px}
+.host :global(.cm-line){padding-inline:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.host :global(.cm-unipedia-h1){font-size:1.6rem;font-weight:800;line-height:1.45}
+.host :global(.cm-unipedia-h2){font-size:1.35rem;font-weight:750;line-height:1.5}
+.host :global(.cm-unipedia-h3),.host :global(.cm-unipedia-h4),.host :global(.cm-unipedia-h5),.host :global(.cm-unipedia-h6){font-size:1.08rem;font-weight:700}
+.host :global(.cm-unipedia-strong){font-weight:750}
+.host :global(.cm-unipedia-em){font-style:italic}
+.host :global(.cm-unipedia-link),.host :global(.cm-unipedia-wiki){color:var(--reading-link);text-decoration:underline;text-underline-offset:3px}
+.host :global(.cm-unipedia-inlinecode),.host :global(.cm-unipedia-codeline){background:var(--pale);font-family:ui-monospace,monospace;font-size:.92em;unicode-bidi:isolate}
+.host :global(.cm-unipedia-codeline){direction:ltr}
+.host :global(.cm-unipedia-math){unicode-bidi:isolate}
+.host :global(.cm-unipedia-bullet){padding-inline:2px;color:var(--muted)}
+.host :global(.cm-focused .cm-selectionBackground),.host :global(.cm-selectionBackground){background:var(--pending-bg)!important}
+.host :global(.cm-cursor){border-inline-start-color:var(--ink)}

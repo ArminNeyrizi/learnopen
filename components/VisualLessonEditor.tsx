@@ -1,3 +1,5 @@
+import dynamic from 'next/dynamic';
+const InlineMarkdownEditor=dynamic(()=>import('./InlineMarkdownEditor'),{ssr:false,loading:()=>null});
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import {ArrowDown,ArrowUp,Bold,BookOpen,Code2,GripVertical,Heading2,Italic,List,Network,PenLine,Plus,Quote,Trash2} from 'lucide-react';
 import MarkdownIt from 'markdown-it';
@@ -126,7 +128,7 @@ function visualHTML(raw:string){
 export default function VisualLessonEditor({value,onChange,en,onAddMindMap,onEditMindMap,allowMindMap=true,maxLength=24000}:Props){
  const t=(fa:string,english:string)=>en?english:fa;
  const uid=useId();
- const [mode,setMode]=useState<'visual'|'markdown'>('visual');
+ const [mode,setMode]=useState<'visual'|'live'|'markdown'>('visual');
  const [doc,setDoc]=useState(()=>parseVisualMarkdown(value));
  const nextId=useRef(doc.blocks.length+1);
  const latest=useRef(value);
@@ -250,6 +252,7 @@ export default function VisualLessonEditor({value,onChange,en,onAddMindMap,onEdi
     <strong>{textLabel}</strong>
     <div className={styles.switch} aria-label={t('حالت ویرایش','Editing mode')}>
      <button type="button" className={styles.button} aria-pressed={mode==='visual'} aria-controls={modeId} onClick={()=>setMode('visual')}><BookOpen size={16} aria-hidden="true"/>{t('دیداری','Visual')}</button>
+     <button type="button" className={styles.button} aria-pressed={mode==='live'} aria-controls={modeId} onClick={()=>{setEditing(null);setMode('live');}}>{t('رندر درجا','Live preview')}</button>
      <button type="button" className={styles.button} aria-pressed={mode==='markdown'} aria-controls={modeId} onClick={()=>{setEditing(null);setMode('markdown');}}><Code2 size={16} aria-hidden="true"/>Markdown</button>
     </div>
    </div>
@@ -258,7 +261,7 @@ export default function VisualLessonEditor({value,onChange,en,onAddMindMap,onEdi
     {allowMindMap&&<button type="button" className={styles.button} onClick={onAddMindMap}><Network size={16} aria-hidden="true"/>{t('افزودن مایندمپ','Add a mind map')}</button>}
    </div>}
   </div>
-  {mode==='markdown'?<div id={modeId} className={styles.source}>
+  {mode==='live'?<div id={modeId} className={styles.source}><InlineMarkdownEditor value={value} onChange={onChange} en={en} maxLength={maxLength}/></div>:mode==='markdown'?<div id={modeId} className={styles.source}>
    <label>{t('کد Markdown متن','Markdown source')}<textarea value={value} rows={11} maxLength={maxLength} dir="auto" onChange={event=>{
     const md=event.target.value,incoming=parseVisualMarkdown(md,nextId.current);
     nextId.current+=incoming.blocks.length+1;
