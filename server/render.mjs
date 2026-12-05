@@ -1,3 +1,4 @@
+import {parseInteractive} from '../lib/interactive-content.mjs';
 import {circuitSVG} from '../lib/circuit-diagram.mjs';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
@@ -12,8 +13,11 @@ md.renderer.rules.image=(tokens,i,options,env,self)=>{
   // No remote images, data URLs, or arbitrary local resources in authored Markdown.
   return md.utils.escapeHtml('!['+(token.content||'')+']('+src+')');
 };
+const interactiveFallback=env=>'<p class="circuit-error">'+(env.locale==='en'?'Interactive block is unavailable in this view.':'نمایش تعاملی این بخش در این نما در دسترس نیست.')+'</p>';
+const interactiveFence=t=>t.type==='fence'&&t.info.trim()==='interactive';
 const originalFence=md.renderer.rules.fence;
 md.renderer.rules.fence=(tokens,i,options,env,self)=>{
+ if(interactiveFence(tokens[i]))return interactiveFallback(env);
  if(tokens[i].info.trim()==='circuit'){
   try{return '<figure class="circuit-figure" dir="ltr">'+circuitSVG(tokens[i].content)+'</figure>';}catch{return '<p class="circuit-error">Invalid circuit diagram / دیاگرام نامعتبر</p>';}
  }
@@ -96,4 +100,27 @@ export function renderQuestionMarkdown(value,options={}){
  const id=Number(options.revisionId);
  const questionImageUrl=options.hasImage&&Number.isSafeInteger(id)&&id>0?'/api/question-image/'+id:undefined;
  return renderMarkdown(value,{...options,questionContent:true,questionImageUrl});
+}
+
+// Split only at standalone parsed fences, not raw text, lists, quotes or escaped code.
+// All HTML is still rendered through the existing sanitized Markdown rules.
+export function renderArticleBlocks(value,env={}){
+ const tokens=md.parse(value||'',env);
+ /** @type {({kind:'html',html:string}|{kind:'interactive',spec:ReturnType<typeof parseInteractive>})[]} */
+ const blocks=[];
+ let start=0,count=0;
+ for(let i=0;i<tokens.length;i++){
+  const token=tokens[i];
+  if(!interactiveFence(token)||token.level!==0)continue;
+  let spec;try{if(count>=8)throw Error('Too many interactions');spec=parseInteractive(token.content);}catch{continue;}
+  if(i>start)blocks.push({kind:'html',html:md.renderer.render(tokens.slice(start,i),md.options,env)});
+  blocks.push({kind:'interactive',spec});count++;start=i+1;
+ }
+ if(start<tokens.length)blocks.push({kind:'html',html:md.renderer.render(tokens.slice(start),md.options,env)});
+ return blocks;
+}
+export function validateInteractiveBlocks(value,allow=false){
+ const tokens=md.parse(value||'',{}).filter(interactiveFence);
+ if(tokens.length>8||(!allow&&tokens.length))throw Error('Interactive block not permitted');
+ for(const token of tokens){if(token.level!==0)throw Error('Interactive block must stand alone');parseInteractive(token.content);}
 }

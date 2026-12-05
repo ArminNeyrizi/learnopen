@@ -24,7 +24,7 @@
     "staging:accounts": "node scripts/staging-accounts.mjs",
     "test:careers": "node --test tests/career-market.test.mjs",
     "test:ontology": "node --test tests/ontology.test.mjs",
-    "test:assessments": "node --test tests/assessment.test.mjs tests/question-study.test.mjs"
+    "test:assessments": "node --test tests/assessment.test.mjs tests/question-study.test.mjs tests/circuit-equivalents.test.mjs tests/interactive-content.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",

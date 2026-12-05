@@ -28,6 +28,7 @@ import { ReviewForm, ProfileForm, Signout, RoleForm } from './Forms';
 import { VideoLibrary } from './VideoLibrary';
 import { FeedbackPanel,ScoredPractice,ProfileExtras } from './Social';
 import { parseReferences } from '../lib/video-references.mjs';
+import { CircuitEquivalentsLab } from './CircuitEquivalentsLab';
 import { circuitCourse } from '../server/courses.mjs';
 
 function Sources({ item }: { item: Revision }) {
@@ -140,7 +141,7 @@ export function Reading({ data }: { data: Page }) {
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
             {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
-            <div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />
+            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='interactive'?<CircuitEquivalentsLab key={r.id+':'+i} initial={block.spec.state} language={r.language==='en'?'en':'fa'}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
