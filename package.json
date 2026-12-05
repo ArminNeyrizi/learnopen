@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",
+    "@xyflow/react": "^13.0.3",
     "busboy": "^1.6.0",
     "katex": "^0.16.0",
     "lucide-react": "^0.577.0",
