@@ -105,7 +105,9 @@ export function renderQuestionMarkdown(value,options={}){
 // Split only at standalone parsed fences, not raw text, lists, quotes or escaped code.
 // All HTML is still rendered through the existing sanitized Markdown rules.
 export function renderArticleBlocks(value,env={}){
- const tokens=md.parse(value||'',env), blocks=[];
+ const tokens=md.parse(value||'',env);
+ /** @type {({kind:'html',html:string}|{kind:'interactive',spec:ReturnType<typeof parseInteractive>})[]} */
+ const blocks=[];
  let start=0,count=0;
  for(let i=0;i<tokens.length;i++){
   const token=tokens[i];
