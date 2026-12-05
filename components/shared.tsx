@@ -59,7 +59,7 @@ export type Revision = Card & {
   reviewer: string | null;
   filename: string | null;
   html?: string;
-  articleBlocks?: ({kind:'html';html:string}|{kind:'interactive';spec:{type:'circuit-equivalents';version:number;state:{voltage:number;r1:number;r2:number;load:number}}})[];
+  articleBlocks?: ({kind:'mind-map';spec:import('../lib/authored-mind-map.mjs').AuthoredMindMap}|{kind:'html';html:string}|{kind:'interactive';spec:{type:'circuit-equivalents';version:number;state:{voltage:number;r1:number;r2:number;load:number}}})[];
   solutionHtml?: string;
 };
 export type Taxon = { field: string; course: string; topic: string; n: number };

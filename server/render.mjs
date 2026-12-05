@@ -1,3 +1,4 @@
+import {isMindMapFence,parseMindMap} from '../lib/authored-mind-map.mjs';
 import {parseInteractive} from '../lib/interactive-content.mjs';
 import {circuitSVG} from '../lib/circuit-diagram.mjs';
 import MarkdownIt from 'markdown-it';
@@ -17,7 +18,7 @@ const interactiveFallback=env=>'<p class="circuit-error">'+(env.locale==='en'?'I
 const interactiveFence=t=>t.type==='fence'&&t.info.trim()==='interactive';
 const originalFence=md.renderer.rules.fence;
 md.renderer.rules.fence=(tokens,i,options,env,self)=>{
- if(interactiveFence(tokens[i]))return interactiveFallback(env);
+ if(interactiveFence(tokens[i])||isMindMapFence(tokens[i]))return interactiveFallback(env);
  if(tokens[i].info.trim()==='circuit'){
   try{return '<figure class="circuit-figure" dir="ltr">'+circuitSVG(tokens[i].content)+'</figure>';}catch{return '<p class="circuit-error">Invalid circuit diagram / دیاگرام نامعتبر</p>';}
  }
@@ -106,21 +107,25 @@ export function renderQuestionMarkdown(value,options={}){
 // All HTML is still rendered through the existing sanitized Markdown rules.
 export function renderArticleBlocks(value,env={}){
  const tokens=md.parse(value||'',env);
- /** @type {({kind:'html',html:string}|{kind:'interactive',spec:ReturnType<typeof parseInteractive>})[]} */
+ /** @type {({kind:'html',html:string}|{kind:'interactive',spec:ReturnType<typeof parseInteractive>}|{kind:'mind-map',spec:ReturnType<typeof parseMindMap>})[]} */
  const blocks=[];
  let start=0,count=0;
  for(let i=0;i<tokens.length;i++){
   const token=tokens[i];
-  if(!interactiveFence(token)||token.level!==0)continue;
-  let spec;try{if(count>=8)throw Error('Too many interactions');spec=parseInteractive(token.content);}catch{continue;}
+  const mind=isMindMapFence(token);
+  if((!mind&&!interactiveFence(token))||token.level!==0)continue;
+  let block;try{
+   if(count>=8)throw Error('Too many interactions');
+   block=mind?{kind:/** @type {const} */('mind-map'),spec:parseMindMap(token.content)}:{kind:/** @type {const} */('interactive'),spec:parseInteractive(token.content)};
+  }catch{continue;}
   if(i>start)blocks.push({kind:'html',html:md.renderer.render(tokens.slice(start,i),md.options,env)});
-  blocks.push({kind:'interactive',spec});count++;start=i+1;
+  blocks.push(block);count++;start=i+1;
  }
  if(start<tokens.length)blocks.push({kind:'html',html:md.renderer.render(tokens.slice(start),md.options,env)});
  return blocks;
 }
 export function validateInteractiveBlocks(value,allow=false){
- const tokens=md.parse(value||'',{}).filter(interactiveFence);
+ const tokens=md.parse(value||'',{}).filter(t=>interactiveFence(t)||isMindMapFence(t));
  if(tokens.length>8||(!allow&&tokens.length))throw Error('Interactive block not permitted');
- for(const token of tokens){if(token.level!==0)throw Error('Interactive block must stand alone');parseInteractive(token.content);}
+ for(const token of tokens){if(token.level!==0)throw Error('Interactive block must stand alone');(isMindMapFence(token)?parseMindMap:parseInteractive)(token.content);}
 }
