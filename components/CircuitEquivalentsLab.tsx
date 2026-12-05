@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { circuitEquivalents, equivalentDefaults } from '../lib/circuit-equivalents.mjs';
 import { useSite } from './shared';
 import s from './CircuitEquivalentsLab.module.css';
+import {EquivalentLessonIntro,EquivalentPractice} from './CircuitEquivalentsLesson';
 
 type Mode = 'original' | 'thevenin' | 'norton' | 'resistance';
 type Port = 'open' | 'loaded' | 'short';
@@ -47,6 +48,7 @@ export function CircuitEquivalentsLab() {
   return <section className={s.lab} lang={en?'en':'fa'} dir={en?'ltr':'rtl'} aria-label={t('آزمایشگاه تعاملی تونن و نورتن','Interactive Thévenin and Norton lab')}>
     <div className={s.header}><div><small>{t('آزمایشگاه تعاملی · مدارهای مقاومتی DC','Interactive lab · DC resistive circuits')}</small><h3>{t('تونن و نورتن؛ یک مدار، سه نمایش','Thévenin and Norton: one circuit, three representations')}</h3></div><button className={s.reset} type="button" onClick={reset}>{t('بازنشانی','Reset')}</button></div>
     <p>{t('مقادیر را تغییر بده، مدار باز و اتصال کوتاه را آزمایش کن و ببین چرا سه مدار از دید بار رفتار یکسانی دارند.','Change parameters, test open and short circuits, and see why all three representations behave identically at the load.')}</p>
+    <EquivalentLessonIntro/>
     <div className={s.switches} role="group" aria-label={t('نمایش مدار','Circuit representation')}>{modes.map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)}>{label}</button>)}</div>
     <div className={s.layout}>
       <div className={s.figure}>
@@ -65,6 +67,7 @@ export function CircuitEquivalentsLab() {
       </ol>
     </div>
     <div className={s.comparison}><h4>{t('آزمایش برابری خروجی‌ها','Verify port equivalence')}</h4><p>{mode==='resistance'?t('جدول، رفتار مدار فعال را برای وضعیت انتخاب‌شدهٔ بار نشان می‌دهد.','The table shows the energized circuits for the selected port condition.'):t('وضعیت خروجی را تغییر بده؛ سه نتیجه همیشه برابرند.','Change the port condition; all three results remain equal.')}</p><table><thead><tr><th scope="col">{t('مدار','Circuit')}</th><th scope="col"><bdi dir="ltr">Vab (V)</bdi></th><th scope="col"><bdi dir="ltr">IL (A)</bdi></th></tr></thead><tbody>{[[t('اصلی','Original'),x.originalVoltage,x.originalCurrent],[t('تونن','Thévenin'),x.theveninVoltage,x.theveninCurrent],[t('نورتن','Norton'),x.nortonVoltage,x.nortonCurrent]].map(([name,v,i])=><tr key={name}><th scope="row">{name}</th><td><bdi dir="ltr">{fmt(Number(v))}</bdi></td><td><bdi dir="ltr">{fmt(Number(i))}</bdi></td></tr>)}</tbody></table></div>
+    <EquivalentPractice/>
     <small>{t('دامنهٔ این آزمایش: مدار خطی DC با یک منبع ولتاژ مستقل و مقاومت‌های مثبت. برای منابع وابسته از روش منبع آزمایشی استفاده می‌شود.','Scope: linear DC divider with one independent voltage source and positive resistances. Dependent-source networks require a test-source method.')}</small>
   </section>;
 }
