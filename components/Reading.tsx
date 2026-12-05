@@ -28,6 +28,7 @@ import { ReviewForm, ProfileForm, Signout, RoleForm } from './Forms';
 import { VideoLibrary } from './VideoLibrary';
 import { FeedbackPanel,ScoredPractice,ProfileExtras } from './Social';
 import { parseReferences } from '../lib/video-references.mjs';
+import { CircuitEquivalentsLab } from './CircuitEquivalentsLab';
 import { circuitCourse } from '../server/courses.mjs';
 
 function Sources({ item }: { item: Revision }) {
@@ -141,6 +142,7 @@ export function Reading({ data }: { data: Page }) {
           >
             {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
             <div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />
+            {!revision&&r.kind==='article'&&r.field===circuitCourse.field&&r.course===circuitCourse.course&&r.topic==='معادل تونن و نورتن'&&<CircuitEquivalentsLab/>}
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
