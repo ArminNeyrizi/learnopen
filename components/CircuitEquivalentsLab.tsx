@@ -31,10 +31,10 @@ function CircuitDiagram({mode,port,voltage,r1,r2,load,vth,rth,isc,label}:{mode:M
 
 export function CircuitEquivalentsLab() {
   const {t,en}=useSite();
-  const [voltage,setVoltage]=useState(equivalentDefaults.voltage);
-  const [r1,setR1]=useState(equivalentDefaults.r1);
-  const [r2,setR2]=useState(equivalentDefaults.r2);
-  const [load,setLoad]=useState(equivalentDefaults.load);
+  const [voltage,setVoltage]=useState<number>(equivalentDefaults.voltage);
+  const [r1,setR1]=useState<number>(equivalentDefaults.r1);
+  const [r2,setR2]=useState<number>(equivalentDefaults.r2);
+  const [load,setLoad]=useState<number>(equivalentDefaults.load);
   const [port,setPort]=useState<Port>('loaded');
   const [mode,setMode]=useState<Mode>('original');
   const x=circuitEquivalents({voltage,r1,r2,load,port});
