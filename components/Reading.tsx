@@ -141,8 +141,7 @@ export function Reading({ data }: { data: Page }) {
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
             {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
-            <div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />
-            {!revision&&r.kind==='article'&&r.field===circuitCourse.field&&r.course===circuitCourse.course&&r.topic==='معادل تونن و نورتن'&&<CircuitEquivalentsLab/>}
+            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='interactive'?<CircuitEquivalentsLab key={r.id+':'+i} initial={block.spec.state} language={r.language}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">

@@ -1,5 +1,4 @@
 import { ArrowDownRight, BookOpen, Film, GraduationCap, ListChecks } from 'lucide-react';
-import { CircuitEquivalentsLab } from './CircuitEquivalentsLab';
 import { circuitCourse } from '../server/courses.mjs';
 import { useSite, type Page, type Card } from './shared';
 
@@ -24,7 +23,6 @@ export function CircuitCourse({ data }: { data: Page }) {
         const exercises=questions.filter(x=>x.topic===topic);
         return <div className="course-topic" key={topic}>
           <div className="course-topic-heading"><h3 dir="auto">{topic}</h3>{!pages.length&&<small>{t('در حال تکمیل','In preparation')}</small>}</div>
-          {topic==='معادل تونن و نورتن'&&<CircuitEquivalentsLab/>}
           {pages.map(article=><a className="course-lesson-link" key={article.id} href={href('entry/'+article.id)}><BookOpen size={17}/><bdi>{article.title}</bdi><ArrowDownRight size={14}/></a>)}
           {!!exercises.length&&<details className="course-exercises"><summary>{number(exercises.length)} {t('تمرین با پاسخ تشریحی','worked exercise(s)')}</summary>
             {exercises.map(question=><a className="course-lesson-link" key={question.id} href={href('entry/'+question.id,{practice:'study',field:circuitCourse.field,course:circuitCourse.course,topic})}><ListChecks size={16}/><bdi>{question.title}</bdi><ArrowDownRight size={14}/></a>)}

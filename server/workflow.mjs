@@ -1,5 +1,6 @@
 import {quizOf} from './practice-review.mjs';
 import {validateCircuitBlocks} from '../lib/circuit-diagram.mjs';
+import {validateInteractiveBlocks} from './render.mjs';
 import { fields, roles, isReviewer, canWriteArticle } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
 import { requireThat, textValue } from './errors.mjs';
@@ -45,7 +46,7 @@ export async function propose(db, user, data, file) {
     body = textValue(data.body, 24000);
   const solution = textValue(data.solution, 12000, kind === 'question'),
     refs = references(data.refs);
-  try{validateCircuitBlocks(body);validateCircuitBlocks(solution);}catch{requireThat(false,'invalid_fields');}
+  try{validateCircuitBlocks(body);validateCircuitBlocks(solution);validateInteractiveBlocks(body,kind==='article');validateInteractiveBlocks(solution);}catch{requireThat(false,'invalid_fields');}
   const course = textValue(data.course, 100),
     topic = textValue(data.topic, 100);
   const difficulty = data.difficulty || 'medium';
@@ -56,7 +57,7 @@ export async function propose(db, user, data, file) {
     if(raw){
       requireThat(kind==='question','invalid_fields');
       const spec=quizOf(raw);requireThat(spec,'invalid_fields');
-      try{for(const choice of spec.choices)validateCircuitBlocks(choice);if(spec.passage)validateCircuitBlocks(spec.passage);}catch{requireThat(false,'invalid_fields');}
+      try{for(const choice of spec.choices){validateCircuitBlocks(choice);validateInteractiveBlocks(choice);}if(spec.passage){validateCircuitBlocks(spec.passage);validateInteractiveBlocks(spec.passage);}}catch{requireThat(false,'invalid_fields');}
       quiz=JSON.stringify(spec);
     }
   }else{

@@ -7,7 +7,7 @@ import type { GetServerSideProps } from 'next';
 import { database,isStaging } from '../server/runtime.mjs';
 import { viewer } from '../server/auth.mjs';
 import { loadPage } from '../server/queries.mjs';
-import { renderMarkdown, renderQuestionMarkdown } from '../server/render.mjs';
+import { renderMarkdown, renderQuestionMarkdown, renderArticleBlocks } from '../server/render.mjs';
 import { quizOf } from '../server/practice-review.mjs';
 import { Problem } from '../server/errors.mjs';
 import { Site, Heading, type Page, type Query, type User } from '../components/shared';
@@ -71,7 +71,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
       const render=(value:string)=>item.kind==='question'
         ?renderQuestionMarkdown(value,{locale,concepts,revisionId:item.id,hasImage:/^image\.(png|jpe?g)$/i.test(item.filename||'')})
         :renderMarkdown(value,{locale,concepts});
-      item.html=render(item.body);
+      if(item.kind==='article')item.articleBlocks=renderArticleBlocks(item.body,{locale,concepts});
+      else item.html=render(item.body);
       item.solutionHtml=render(item.solution);
       if(item.kind==='question'){
         const quiz=quizOf(item.quiz);
