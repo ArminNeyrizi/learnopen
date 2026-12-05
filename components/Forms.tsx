@@ -1,5 +1,10 @@
+import {MindMapEditor,draftMapKey} from './AuthoringMindMap';
+import dynamic from 'next/dynamic';
+const VisualLessonEditor=dynamic(()=>import('./VisualLessonEditor'),{ssr:false,loading:()=>null});
+import {emptyMindMap,insertMindMap,mapBlocks,parseMindMap} from '../lib/authored-mind-map.mjs';
+import type {MindMapSpec} from './MindMapStudio';
 import {QuestionSpecEditor} from './QuestionContent';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Send, LogIn, LockKeyhole } from 'lucide-react';
 import { fields, roles, canWriteArticle } from '../server/catalog.mjs';
 import { useSite, Heading, Role, Field, type Page, type User } from './shared';
@@ -246,6 +251,14 @@ export function Editor({ data }: { data: Page }) {
   let quiz=null;try{quiz=r?.quiz?JSON.parse(r.quiz):null;}catch{}
   const [language,setLanguage]=useState(r?.language||(en?'en':'fa'));
   const [refs,setRefs]=useState(r?.refs || '');
+  const [body,setBody]=useState(r?.body||'');
+  const [map,setMap]=useState<{index:number|null;spec:MindMapSpec}|null>(null);
+  const [localError,setLocalError]=useState(''),[notice,setNotice]=useState('');
+  const compose=useRef<HTMLFormElement>(null);
+  const transferLoaded=useRef(false);
+  const draftFields=['title','summary','field','course','topic'] as const;
+  const draftKey='unipedia:article-draft:v1:'+(user?.id??'none')+':'+(r?.id??'new');
+
   const req = useSend();
   const [kind, setKind] = useState(
     r?.kind || (query.kind==='question'?'question':canWriteArticle(user?.role) ? 'article' : 'question'),
@@ -253,9 +266,51 @@ export function Editor({ data }: { data: Page }) {
   const retry = r?.status === 'changes',
     stale = retry && r?.base_id !== r?.current_id;
   const attachment = r?.filename;
+  useEffect(()=>{
+    if(transferLoaded.current||!user||kind!=='article'||query.mindmap!=='import'||r)return;
+    transferLoaded.current=true;
+    try{const raw=sessionStorage.getItem(draftMapKey(user.id));if(raw){setMap({index:null,spec:parseMindMap(raw)});sessionStorage.removeItem(draftMapKey(user.id));}}catch{}
+  },[user,kind,query.mindmap,r]);
+  function authorMap(index:number|null){
+    setLocalError('');
+    try{
+       const spec=index===null?emptyMindMap(language==='en'?'Central idea':'ایدهٔ مرکزی'):parseMindMap(mapBlocks(body)[index].content);
+       setMap({index,spec});
+    }catch{setLocalError(t('این مایندمپ قابل خواندن نیست.','This map could not be opened.'));}
+  }
+  function applyMap(){
+    if(!map)return;
+    try { setBody(insertMindMap(body,map.spec,map.index));setMap(null);setLocalError(''); }
+    catch {setLocalError(t('درج نشد. عنوان گره‌ها، طول متن و تعداد دیاگرام‌ها را بررسی کن.','Could not insert. Check node labels, article size, and diagram count.'));}
+  }
+  function saveDraft(){
+    if(!compose.current||map)return;
+    try{
+      const data=new FormData(compose.current);
+      sessionStorage.setItem(draftKey,JSON.stringify({body,language,refs,fields:Object.fromEntries(draftFields.map(key=>[key,data.get(key)]))}));
+      setNotice(t('پیش‌نویس در همین تب ذخیره شد. پیوست‌ها ذخیره نمی‌شوند.','Saved in this tab. Attachments are not saved.'));
+    }catch{setNotice(t('ذخیره در مرورگر ممکن نشد.','Could not save in this browser.'));}
+  }
+  function restoreDraft(){
+    if(!compose.current||map)return;
+    try{
+      const raw=sessionStorage.getItem(draftKey);
+      if(!raw){setNotice(t('پیش‌نویسی در همین تب پیدا نشد.','No draft in this tab.'));return;}
+      const draft=JSON.parse(raw);
+      if(typeof draft.body!=='string'||draft.body.length>24000||typeof draft.refs!=='string')throw Error('draft');
+      for(const name of draftFields){
+        const el=compose.current.elements.namedItem(name);
+        if((el instanceof HTMLInputElement||el instanceof HTMLSelectElement)&&typeof draft.fields?.[name]==='string')el.value=draft.fields[name];
+      }
+      setBody(draft.body);setRefs(draft.refs);setLanguage(draft.language==='en'?'en':'fa');
+      setNotice(t('پیش‌نویس بازیابی شد.','Draft restored.'));
+    }catch{setNotice(t('پیش‌نویس قابل بازیابی نیست.','Could not restore the draft.'));}
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     const values = formData(e);
-    values.set('kind', kind);
+    if(map||!body.trim()){setLocalError(map?t('اول تکلیف مایندمپ در حال ویرایش را مشخص کن.','Apply or cancel the open map first.'):t('متن مطلب را بنویس.','Enter the content body.'));return;}
+    setLocalError('');
+    values.set('kind', kind);values.set('body',body);
     if (r) {
       values.set('entryId', String(r.entry_id));
       if (r.current_id) values.set('baseId', String(r.current_id));
@@ -263,7 +318,7 @@ export function Editor({ data }: { data: Page }) {
     }
     const file = values.get('attachment');
     if (file instanceof File && !file.name) values.delete('attachment');
-    req.send('submit', values, (result) => location.assign(href('revision/' + result.id)));
+    req.send('submit', values, (result) => {try{sessionStorage.removeItem(draftKey);}catch{}location.assign(href('revision/' + result.id));});
   }
   return (
     <>
@@ -293,12 +348,12 @@ export function Editor({ data }: { data: Page }) {
           </a>
         </div>
       )}
-      <div className="workspace-actions"><a className="button white" href={href('diagram')} target="_blank" rel="noopener noreferrer">{t('طراحی مدار و کپی شکل','Draw circuit & copy diagram')}</a>{!r&&<a className="button white" href={href('question-import')}>{t('ورود گروهی سؤال CSV/Excel','Batch question import CSV/Excel')}</a>}</div>
-      <form className="panel editor" onSubmit={submit}>
+      <div className="workspace-actions"><a className="button white" href={href('diagram',{type:'circuit'})} target="_blank" rel="noopener noreferrer">{t('طراحی مدار و کپی شکل','Draw circuit & copy diagram')}</a>{!r&&<a className="button white" href={href('question-import')}>{t('ورود گروهی سؤال CSV/Excel','Batch question import CSV/Excel')}</a>}</div>
+      <form ref={compose} className="panel editor" onSubmit={submit}>
         <div className="form-grid">
           <label>
             {t('نوع مطلب', 'Content type')}
-            <select value={kind} disabled={!!r} onChange={(e) => setKind(e.target.value)}>
+            <select value={kind} disabled={!!r} onChange={(e) => {setKind(e.target.value);setMap(null);}}>
               <option value="question">{t('سؤال با پاسخ', 'Solved question')}</option>
               {(r?.kind === 'article' || canWriteArticle(user?.role)) && (
                 <option value="article">{t('مقاله', 'Article')}</option>
@@ -359,23 +414,18 @@ export function Editor({ data }: { data: Page }) {
             </label>
           )}
         </div>
-        <label>
-          {kind === 'article' ? t('متن مقاله', 'Article body') : t('صورت سؤال', 'Question prompt')}
-          <textarea
-            required
-            name="body"
-            rows={9}
-            dir="auto"
-            defaultValue={r?.body}
-            maxLength={24000}
-          />
-        </label>
-        <small>
-          {t(
-            'برای پیوند به یک مفهوم بنویسید [[عنوان مقاله]]. برای فرمول از $ یا $، برای کد از سه بک‌تیک و برای تصویر پیوست سؤال از ![توضیح شکل](attachment) استفاده کنید.',
-            'Use Markdown, LaTeX ($ or $), fenced code blocks, and ![Image description](attachment) to embed the question’s uploaded PNG or JPEG.',
-          )}
-        </small>
+        <section className="workspace-stack" aria-label={kind==='article'?t('متن مقاله','Article body'):t('صورت سؤال','Question prompt')}>
+          <h2>{kind==='article'?t('متن مقاله','Article body'):t('صورت سؤال','Question prompt')}</h2>
+          <VisualLessonEditor value={body} onChange={setBody} en={language==='en'} maxLength={24000} allowMindMap={kind==='article'} onAddMindMap={()=>authorMap(null)} onEditMindMap={authorMap}/>
+          {map&&kind==='article'&&<section className="panel workspace-stack" aria-label={t('ویرایش نقشه در مقاله','Edit an article map')}>
+            <h3>{map.index===null?t('ساخت مایندمپ','Make a mind map'):t('ویرایش مایندمپ','Edit the mind map')}</h3>
+            <MindMapEditor en={language==='en'} value={map.spec} onChange={spec=>setMap(m=>m?{...m,spec}:m)}/>
+            <div className="workspace-actions"><button type="button" className="button primary" onClick={applyMap}>{t('اعمال در متن','Apply to article')}</button><button type="button" className="button white" onClick={()=>{setMap(null);setLocalError('');}}>{t('انصراف از نقشه','Cancel map editing')}</button></div>
+          </section>}
+          {kind==='article'&&<div className="workspace-actions"><button type="button" className="button white" disabled={!!map} onClick={saveDraft}>{t('ذخیرهٔ پیش‌نویس در همین تب','Save draft in this tab')}</button><button type="button" className="button white" disabled={!!map} onClick={restoreDraft}>{t('بازیابی پیش‌نویس','Restore draft')}</button></div>}
+          {notice&&<p role="status">{notice}</p>}
+        </section>
+        {kind==='question'&&<small>{t('برای سؤال، تصویر پیوست را با ![توضیح شکل](attachment) در حالت Markdown درج کن.','For questions, use ![Image description](attachment) in Markdown mode to embed an attachment.')}</small>}
         {kind === 'question' && (
           <label>
             {t('پاسخ تشریحی', 'Worked solution')}
@@ -429,6 +479,7 @@ export function Editor({ data }: { data: Page }) {
             {t('نسخهٔ فعلی را بررسی کردم.', 'I checked the current version.')}
           </label>
         )}
+        {localError&&<p role="alert" className="social-error">{localError}</p>}
         <Message msg={req.error} />
         <button className="button primary" disabled={req.busy}>
           <Send size={16} />

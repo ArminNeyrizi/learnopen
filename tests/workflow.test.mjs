@@ -233,11 +233,13 @@ test('Persian normalization, rendered math, RTL/English pages, filters and stabl
   const { page } = app;
   const before = new DatabaseSync(app.env.UNIPEDIA_DB);
   const entries = before.prepare('SELECT COUNT(*) AS n FROM entries').get().n;
+  const applied = before.prepare('SELECT name, applied_at FROM migrations ORDER BY name').all();
+  assert.ok(applied.length > 0);
   before.close();
   execFileSync(process.execPath, ['scripts/migrate.mjs'], { env: app.env, windowsHide: true });
   const after = new DatabaseSync(app.env.UNIPEDIA_DB);
   assert.equal(after.prepare('SELECT COUNT(*) AS n FROM entries').get().n, entries);
-  assert.equal(after.prepare('SELECT COUNT(*) AS n FROM migrations').get().n, 3);
+  assert.deepEqual(after.prepare('SELECT name, applied_at FROM migrations ORDER BY name').all(), applied);
   after.close();
   assert.ok((await page('/fa/search?q=' + encodeURIComponent('نيوتن'))).data.total >= 1);
   const fa = await page('/fa/entry/2');

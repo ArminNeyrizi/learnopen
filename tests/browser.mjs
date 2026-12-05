@@ -55,11 +55,12 @@ try {
     summary: 'A worked practice problem.',
     course: 'Mechanics',
     topic: 'Motion',
-    body: 'A body travels 20 m in 4 s. Find its speed.',
     solution: 'Speed is $20/4=5$ metres per second.',
   })) {
     await page.locator('[name="' + name + '"]').fill(value);
   }
+  await page.getByRole('button',{name:'Markdown',exact:true}).click();
+  await page.getByRole('textbox',{name:'Markdown source'}).fill('A body travels 20 m in 4 s. Find its speed.');
   await page.locator('input[type="file"]').setInputFiles('public/art/statistics.png');
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await page.waitForURL('**/en/revision/*');
@@ -74,8 +75,9 @@ try {
   ]);
   await page.reload();
   await page.getByRole('link', { name: 'Revise and resubmit' }).click();
+  await page.getByRole('button',{name:'Markdown',exact:true}).click();
   await page
-    .getByLabel('Question prompt')
+    .getByRole('textbox',{name:'Markdown source'})
     .fill('A body travels 20 m in 4 s at constant speed. Find its speed.');
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await page.waitForURL(revision);

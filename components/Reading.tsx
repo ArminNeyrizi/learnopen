@@ -1,3 +1,6 @@
+import dynamic from 'next/dynamic';
+const AuthoredMap=dynamic(()=>import('./MindMapStudio'),{ssr:false,loading:()=>null});
+import {LessonMap} from './LessonMap';
 import {SourceInfo} from './Assessments';
 import {QuestionPassage} from './QuestionContent';
 import {QuestionNavigation} from './Study';
@@ -98,6 +101,7 @@ export function Reading({ data }: { data: Page }) {
           </a>
         </nav>
       )}
+      {data.lessonMap&&<LessonMap map={data.lessonMap} title={r.title} topic={r.topic}/>}
       {history ? (
         <section className="panel">
           <h2>{t('نسخه‌های منتشرشده', 'Published revisions')}</h2>
@@ -137,11 +141,12 @@ export function Reading({ data }: { data: Page }) {
           )}
           <article
             className="panel reading-body"
+            id={data.lessonMap?"lesson-content":undefined}
             lang={r.language}
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
             {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
-            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='interactive'?<CircuitEquivalentsLab key={r.id+':'+i} initial={block.spec.state} language={r.language==='en'?'en':'fa'}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
+            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='mind-map'?<section key={r.id+':'+i} className="authored-map-preview" aria-label={t('مایندمپ درسنامه','Lesson mind map')}><noscript><ul className="authored-map-outline" aria-label={t('گره‌های نقشه','Map nodes')}>{block.spec.nodes.map(n=><li key={n.id} dir="auto">{n.label}</li>)}</ul></noscript><AuthoredMap en={r.language==='en'} value={block.spec} onChange={()=>{}} readOnly/></section>:block.kind==='interactive'?<CircuitEquivalentsLab key={r.id+':'+i} initial={block.spec.state} language={r.language==='en'?'en':'fa'}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
