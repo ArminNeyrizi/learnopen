@@ -79,6 +79,7 @@ export type Page = {
   documentSpaces?: DocumentSpace[];
   profileDocuments?: ProfileDocumentData;
   related?: Card[];
+  lessonMap?: {chapter:{id:string;title:string;en:string};previous:Card|null;next:Card|null;exercise:Card|null}|null;
   history?: { id: number; title: string; author: string; reviewed_at: string }[];
   taxonomy?: Taxon[];
   counts?: { kind: string; n: number }[];

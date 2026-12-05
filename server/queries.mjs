@@ -9,6 +9,7 @@ import {learningPlans,skillCheck} from './learning-plans.mjs';
 import { isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
 import { circuitCourse } from './courses.mjs';
+import { lessonStep } from './study-map.mjs';
 import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
 import { profileDetails } from './profile.mjs';
 import { publishedSpaces, profileDocuments } from './documents.mjs';
@@ -142,12 +143,12 @@ export async function loadPage(db, path, query, user) {
     if(view==='tag')requireThat(typeof idText==='string'&&idText.length>0,'missing',404);
     return {view,ontology:await ontologyDirectory(db,view==='tag'?idText:''),taxonomy:await taxonomy(db)};
   }
-  if (view === 'course' && idText === circuitCourse.slug) {
-    const items = await db.prepare('SELECT ' + listColumns + listing +
-      ' WHERE r.field=? AND r.course=? AND r.status=\'approved\' ORDER BY e.id LIMIT 1000'
-    ).all(circuitCourse.field,circuitCourse.course);
-    return { view, items };
-  }
+  const circuitItems = () => db.prepare('SELECT ' + listColumns + listing +
+    " WHERE r.field=? AND r.course=? AND r.status='approved' ORDER BY e.id LIMIT 1000"
+  ).all(circuitCourse.field,circuitCourse.course);
+  const circuitLessonMap = async item => item.status==='approved' && item.kind==='article' && item.field===circuitCourse.field && item.course===circuitCourse.course
+    ? lessonStep(circuitCourse.chapters,await circuitItems(),item) : null;
+  if (view === 'course' && idText === circuitCourse.slug) return {view,items:await circuitItems()};
   if (view === 'entry' || view === 'history') {
     const entry = await db
       .prepare('SELECT current_id FROM entries WHERE id=? AND current_id IS NOT NULL')
@@ -162,7 +163,8 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    return { view, item, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id),questionNavigation:await questionNavigation(db,item,query)}:{})}:{}) };
+    const lessonMap = view==='entry'?await circuitLessonMap(item):null;
+    return { view, item, lessonMap, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id),questionNavigation:await questionNavigation(db,item,query)}:{})}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
     const item = await authorizedRevision(db, id, user);
@@ -184,7 +186,7 @@ export async function loadPage(db, path, query, user) {
             )
             .all(id)
         : [];
-    return { view, item, base, events,...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{}) };
+    return { view, item, base, events,lessonMap:await circuitLessonMap(item),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{}) };
   }
   if (view === 'review') {
     requireThat(isReviewer(user.role), 'forbidden', 403);

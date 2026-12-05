@@ -1,3 +1,4 @@
+import {LessonMap} from './LessonMap';
 import {SourceInfo} from './Assessments';
 import {QuestionPassage} from './QuestionContent';
 import {QuestionNavigation} from './Study';
@@ -98,6 +99,7 @@ export function Reading({ data }: { data: Page }) {
           </a>
         </nav>
       )}
+      {data.lessonMap&&<LessonMap map={data.lessonMap} title={r.title} topic={r.topic}/>}
       {history ? (
         <section className="panel">
           <h2>{t('نسخه‌های منتشرشده', 'Published revisions')}</h2>
@@ -137,6 +139,7 @@ export function Reading({ data }: { data: Page }) {
           )}
           <article
             className="panel reading-body"
+            id={data.lessonMap?"lesson-content":undefined}
             lang={r.language}
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
