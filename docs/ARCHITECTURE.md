@@ -42,7 +42,7 @@ The bootstrap command requires local access to the database. Signup always creat
 
 ## Operating assumptions and limits
 
-Local development uses SQLite. On Vercel the server uses the Supabase transaction pooler and the private unipedia schema. Files are stored in the private unipedia-attachments bucket. The database role and Storage identity are dedicated to this application. For official product and architecture documentation, see the [native Unipedia documentation space](https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product&doc=architecture).
+Local development uses SQLite. On Vercel the server uses the Supabase transaction pooler and the private unipedia schema. Files are stored in the private unipedia-attachments bucket. The database role and Storage identity are dedicated to this application. For official product and architecture documentation, see the [native learnopen documentation space](https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product&doc=architecture).
 
 Email/password identity is local. Email ownership verification, password recovery, MFA, notifications and identity-provider login are unimplemented. Course and topic names can be entered by authors under four predefined fields and are reviewed with the submission. Translation is manual. Search has no stemming or relevance ranking. This implementation supplies neither a merge editor nor character-level diffs. The comparison view shows both full versions. An administrator provisions contributor and reviewer privileges.
 

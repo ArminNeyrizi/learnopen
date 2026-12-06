@@ -95,7 +95,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
     };
   }
 };
-export default function Unipedia(props: Props) {
+export default function learnopen(props: Props) {
   const { data, en } = props;
   const v = data.view;
   const titles: Record<string, [string, string]> = {
@@ -181,7 +181,7 @@ export default function Unipedia(props: Props) {
     <Site.Provider value={props}>
       <Head>
         <title>
-          {title} | {en ? 'Unipedia' : 'یونی‌پدیا'}
+          {title} | {en ? 'learnopen' : 'لرن‌اوپن'}
         </title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta

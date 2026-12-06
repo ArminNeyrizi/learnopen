@@ -38,7 +38,7 @@ export function Brand() {
         <LibraryBig size={28} strokeWidth={1.8} />
       </span>
       <span className="brand-text">
-        <b>{t('یونی‌پدیا', 'Unipedia')}</b>
+        <b>{t('لرن‌اوپن', 'learnopen')}</b>
         <small dir="ltr" lang="en">Learn Everything.</small>
       </span>
     </a>
@@ -183,7 +183,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
         <div className="side-bottom">
           {nav('guide', t('راهنمای مشارکت', 'Contributor guide'), CircleHelp, view === 'guide')}
           <span className="side-word" lang="en" dir="ltr">
-            Unipedia<span> / </span> {t('فارسی', 'English')}
+            learnopen<span> / </span> {t('فارسی', 'English')}
           </span>
         </div>
       </aside>
@@ -209,7 +209,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
               maxLength={200}
               aria-label={t('جست‌وجو در دانشنامه', 'Search encyclopedia')}
               defaultValue={query.q || ''}
-              placeholder={t('جست‌وجو در یونی‌پدیا…', 'Search Unipedia…')}
+              placeholder={t('جست‌وجو در لرن‌اوپن…', 'Search learnopen…')}
             />
             <kbd dir="ltr">Ctrl K</kbd>
           </form>
@@ -233,7 +233,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
         </main>
         <footer>
           <a href={href('profile/1',{tab:'documents',project:'unipedia-software',space:'product'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
-          <span><bdi lang="en">Unipedia · Learn Everything.</bdi></span>
+          <span><bdi lang="en">learnopen · Learn Everything.</bdi></span>
           <a href={href('guide')}>
             {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
           </a>

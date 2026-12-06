@@ -32,7 +32,7 @@ function CoverArt({accent}:{accent:string}) {
       {Array.from({length:8},(_,i)=><path key={'line'+i} d={'M0 '+(30+i*18)+' C160 '+(-25+i*18)+' 290 '+(165-i*6)+' 440 '+(70+i*11)+' S690 '+(30+i*13)+' 840 '+(130-i*8)} opacity=".12"/>)}
       <circle cx="615" cy="86" r="46" opacity=".22"/><circle cx="615" cy="86" r="4" fill="currentColor"/><circle cx="254" cy="72" r="3" fill="currentColor"/><circle cx="458" cy="134" r="3" fill="currentColor"/>
     </g>
-    <g fontSize="11" fill="currentColor" opacity=".68" fontFamily="monospace"><text x="30" y="24">UNIPEDIA / LEARN EVERYTHING.</text><text x="30" y="159">KNOWLEDGE • COMMUNITY • GROWTH</text></g>
+    <g fontSize="11" fill="currentColor" opacity=".68" fontFamily="monospace"><text x="30" y="24">LEARNOPEN / LEARN EVERYTHING.</text><text x="30" y="159">KNOWLEDGE • COMMUNITY • GROWTH</text></g>
   </svg>;
 }
 function ProfileEditor({profile,appearance,onCancel}:{profile:NonNullable<Page['profile']>;appearance:Appearance;onCancel:()=>void}) {
@@ -71,7 +71,7 @@ export function ProfileView({data}:{data:Page}) {
   const appearance=details.appearance,counts=details.counts,own=user?.id===profile.id;
   const tab=data.profileTab||'overview',items=(data.items||[]) as Card[],page=data.page||1,total=data.total||0;
   const [editing,setEditing]=useState(false),[copy,setCopy]=useState(''),[layout,setLayout]=useState<'list'|'grid'>('list');
-  async function share(){try{const url=location.origin+href('profile/'+profile.id);if(navigator.share){await navigator.share({title:profile.name+' | Unipedia',url});}else if(navigator.clipboard){await navigator.clipboard.writeText(url);setCopy(t('پیوند کپی شد','Link copied'));}else setCopy(url);}catch{setCopy(t('پیوند را از نوار نشانی کپی کنید.','Copy the link from your address bar.'));}}
+  async function share(){try{const url=location.origin+href('profile/'+profile.id);if(navigator.share){await navigator.share({title:profile.name+' | learnopen',url});}else if(navigator.clipboard){await navigator.clipboard.writeText(url);setCopy(t('پیوند کپی شد','Link copied'));}else setCopy(url);}catch{setCopy(t('پیوند را از نوار نشانی کپی کنید.','Copy the link from your address bar.'));}}
   const docCount=(data.documentSpaces||[]).reduce((n,s)=>n+s.page_count,0);
   const projectCount=new Set((data.documentSpaces||[]).map(s=>s.project_slug||'space:'+s.slug)).size;
   const stats=[{n:projectCount,l:t('پروژه','Projects'),tab:'documents'},{n:counts.articles,l:t('مقاله','Articles'),tab:'articles'},{n:counts.questions,l:t('سؤال','Questions'),tab:'questions'},{n:counts.edits,l:t('ویرایش','Edits'),tab:'edits'},{n:counts.likes,l:t('پسند دریافتی','Likes received'),tab:null}];
@@ -82,7 +82,7 @@ export function ProfileView({data}:{data:Page}) {
   if(tab==='documents'&&data.profileDocuments?.selected)return <div className="member-profile doc-reader-profile"><ProfileDocuments data={data}/></div>;
   return <div className="member-profile">
     <section className={'member-hero panel accent-'+appearance.accent}>
-      <div className="member-cover"><CoverArt accent={appearance.accent}/><span className="member-cover-label" dir="ltr">UNIPEDIA / COMMUNITY</span></div>
+      <div className="member-cover"><CoverArt accent={appearance.accent}/><span className="member-cover-label" dir="ltr">LEARNOPEN / COMMUNITY</span></div>
       <div className="member-identity">
         <div className="member-avatar-row"><Avatar large id={profile.id} name={profile.name} accent={appearance.accent} hasAvatar={Boolean(appearance.has_avatar)}/>
           <div className="member-header-actions">{own?<button type="button" className="button primary" onClick={()=>setEditing(v=>!v)}><Settings2 size={16}/>{t('ویرایش پروفایل','Edit profile')}</button>:social.isMember&&<Connection id={profile.id} initial={social.state}/>}
@@ -93,7 +93,7 @@ export function ProfileView({data}:{data:Page}) {
         {appearance.headline&&<p className="member-headline" dir="auto">{appearance.headline}</p>}
         {profile.bio&&<p className="member-bio" dir="auto">{profile.bio}</p>}
         {!profile.bio&&own&&<button type="button" className="bio-prompt" onClick={()=>setEditing(true)}><PenLine size={14}/>{t('معرفی کوتاهی از خودت اضافه کن','Add a short bio')}</button>}
-        <div className="member-meta">{joined&&<span><CalendarDays size={15}/>{t('عضو از','Joined')} {joined}</span>}{details.friendsCount!==null&&<span><Users size={16}/>{number(details.friendsCount)} {t('دوست','friends')}</span>}{social.isMember&&<span><span className="member-dot"/>{t('عضو یونی‌پدیا','Unipedia member')}</span>}</div>
+        <div className="member-meta">{joined&&<span><CalendarDays size={15}/>{t('عضو از','Joined')} {joined}</span>}{details.friendsCount!==null&&<span><Users size={16}/>{number(details.friendsCount)} {t('دوست','friends')}</span>}{social.isMember&&<span><span className="member-dot"/>{t('عضو لرن‌اوپن','learnopen member')}</span>}</div>
         {copy&&<small role="status" className="profile-share-status">{copy}</small>}
         <div className="member-stats">{showStats.map(s=>s.tab?<a key={s.l} href={href(base,{tab:s.tab})}><strong>{number(s.n)}</strong><small>{s.l}</small></a>:<div key={s.l}><strong>{number(s.n)}</strong><small>{s.l}</small></div>)}</div>
       </div>

@@ -2,15 +2,15 @@
 
 ## Choosing the wiki foundation
 
-Unipedia uses an independent review workflow with an existing wiki rendering component. A proposed correction needs to identify the published revision it edits. A question needs a solution, course, topic, and reviewable attachments. Keeping those records in a single local relational database lets the server publish an approved submission and its revision together. The TypeScript interface can present those records as a Persian study collection.
+learnopen uses an independent review workflow with an existing wiki rendering component. A proposed correction needs to identify the published revision it edits. A question needs a solution, course, topic, and reviewable attachments. Keeping those records in a single local relational database lets the server publish an approved submission and its revision together. The TypeScript interface can present those records as a Persian study collection.
 
-| Candidate | What the upstream implementation offers | Implication for Unipedia |
+| Candidate | What the upstream implementation offers | Implication for learnopen |
 | --- | --- | --- |
 | MediaWiki | Each edit creates a revision associated with a page and actor. The core is PHP under GPL-2.0-or-later. [Revision schema](https://www.mediawiki.org/wiki/Manual:Revision_table) · [Package manifest](https://github.com/wikimedia/mediawiki/blob/master/composer.json) · [License](https://github.com/wikimedia/mediawiki/blob/master/COPYING) | Its history model informed the distinction between a page and a revision. Integrating a course-aware question bank would also require maintaining a PHP extension or a second application. |
-| Wiki.js | The Markdown renderer in release 2.5.308 calls the independently packaged markdown-it parser. The wiki application uses AGPLv3. [Tagged renderer](https://github.com/requarks/wiki/blob/v2.5.308/server/modules/rendering/markdown-core/renderer.js) · [Wiki.js license](https://github.com/requarks/wiki/blob/scarlett/LICENSE) | Unipedia uses the upstream parser directly. A custom review queue can therefore share the same authorization layer as questions, solutions, and attachments. |
+| Wiki.js | The Markdown renderer in release 2.5.308 calls the independently packaged markdown-it parser. The wiki application uses AGPLv3. [Tagged renderer](https://github.com/requarks/wiki/blob/v2.5.308/server/modules/rendering/markdown-core/renderer.js) · [Wiki.js license](https://github.com/requarks/wiki/blob/scarlett/LICENSE) | learnopen uses the upstream parser directly. A custom review queue can therefore share the same authorization layer as questions, solutions, and attachments. |
 | BookStack | Shelves group books, books contain chapters and pages, and its API exposes page revisions and role management. The application uses MIT. [Content structure](https://www.bookstackapp.com/docs/user/organising-content/) · [API routes](https://github.com/BookStackApp/BookStack/blob/development/routes/api.php) · [License](https://github.com/BookStackApp/BookStack/blob/development/LICENSE) | The hierarchy is a useful reference for browsing a syllabus. The independent schema gives articles and questions equal standing under a topic and avoids a second PHP application. |
 
-These three applications were examined as design and implementation references. Unipedia imports code from the component packages credited below. Each package’s distributed license governs its files.
+These three applications were examined as design and implementation references. learnopen imports code from the component packages credited below. Each package’s distributed license governs its files.
 
 ## Component credits
 

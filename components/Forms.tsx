@@ -49,8 +49,8 @@ const errors: Record<string, [string, string]> = {
     'Too many requests. Try again later.',
   ],
   origin: [
-    'فرم را از همین نشانی یونی‌پدیا باز کنید.',
-    'Open this form on the same Unipedia origin.',
+    'فرم را از همین نشانی لرن‌اوپن باز کنید.',
+    'Open this form on the same learnopen origin.',
   ],
   server: [
     'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.',
@@ -112,7 +112,7 @@ export function Gate({ next }: { next?: string }) {
           'Sign in to contribute and track reviews.',
         )}
       >
-        {t('ورود به یونی‌پدیا', 'Sign in to Unipedia')}
+        {t('ورود به لرن‌اوپن', 'Sign in to learnopen')}
       </Heading>
       <a className="button primary" href={href('signin', { next: next || 'me' })}>
         {t('ورود به حساب', 'Sign in')}
@@ -151,7 +151,7 @@ export function Auth({ signup }: { signup: boolean }) {
       >
         {signup
           ? t('ساخت حساب کاربری', 'Create an account')
-          : t('ورود به یونی‌پدیا', 'Sign in to Unipedia')}
+          : t('ورود به لرن‌اوپن', 'Sign in to learnopen')}
       </Heading>
       <form
         onSubmit={(e) => {
