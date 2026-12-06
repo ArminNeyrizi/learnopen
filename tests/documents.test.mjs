@@ -47,6 +47,16 @@ test('project packages, version preservation, scoped tree and wiki links',async(
  const count=db.prepare('SELECT count(*) AS n FROM document_revisions').get().n;
  db.exec(readFileSync('migrations/020_learnopen_brand.sql','utf8'));
  assert.equal(db.prepare('SELECT count(*) AS n FROM document_revisions').get().n,count);
+ db.exec(readFileSync('migrations/021_learning_for_everyone.sql','utf8'));
+ const mission=await profileDocuments(db,1,{project:'learnopen-software',doc:'mission',ui:'fa'},renamed);
+ const overview=await profileDocuments(db,1,{project:'learnopen-software',doc:'overview',ui:'fa'},renamed);
+ assert.match(mission.selected.html,/Learning for everyone/);
+ assert.match(overview.selected.html,/Learning for everyone/);
+ assert.ok(!mission.selected.html.includes('Learn Everything'));
+ assert.ok(db.prepare("SELECT count(*) AS n FROM document_revisions WHERE body LIKE '%Learn Everything%'").get().n>0);
+ const sloganCount=db.prepare('SELECT count(*) AS n FROM document_revisions').get().n;
+ db.exec(readFileSync('migrations/021_learning_for_everyone.sql','utf8'));
+ assert.equal(db.prepare('SELECT count(*) AS n FROM document_revisions').get().n,sloganCount);
  db.prepare("UPDATE projects SET status='draft' WHERE slug='unipedia-software'").run();
  assert.deepEqual(await publishedSpaces(db,1),[]);
  db.close();

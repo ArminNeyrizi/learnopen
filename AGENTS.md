@@ -5,7 +5,7 @@ https://learnopen-eight.vercel.app/fa/profile/1?tab=documents&project=learnopen-
 Relevant pages: mission, knowledge, recommendations, ux-first, learning-journey, assessment-strategy, assessment-workspace, assessment-competitors, roadmap, content-source-of-truth. This native product document space is the single source of truth for product strategy, design decisions and roadmap. Do not maintain a parallel Fumadocs or MDX documentation site. Preserve technical repository notes and license notices where needed. Product documentation is managed by its owner in learnopen; do not overwrite existing published revisions.
 
 ## Product principles
-- Learn Everything. Unified Knowledge, Personalized Learning. Learn from Everyone.
+- Official tagline: Learning for everyone (یادگیری برای همه). Unified Knowledge, Personalized Learning. Learn from Everyone.
 - UX First: optimize the learner's real task, clarity of the next action, accessibility, RTL/LTR, mobile, feedback, and recoverable empty/error states. Do not equate adding features with user value.
 - Keep knowledge and its revisions canonical; learning goals, exam preparation and recommendations are contextual views of that knowledge.
 - Prioritize approved source-aware questions, worked solutions, exam workflows and mistake review. Do not claim national ranks, calibrated scores, exam likelihood, or mastery without evidence.

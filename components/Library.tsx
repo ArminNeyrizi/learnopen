@@ -101,9 +101,9 @@ export function Home({ data }: { data: Page }) {
         <div className="hero-copy">
           <div className="hero-label">
             <span />
-            {t('یادگیری برای همه', 'Learning for everyone')}
+            {t('دانش باز', 'Open knowledge')}
           </div>
-          <h1>{t('همه‌چیز را یاد بگیر.', 'Learn Everything.')}</h1>
+          <h1>{t('یادگیری برای همه', 'Learning for everyone')}</h1>
           <p>
             {t(
               'مفاهیم را بفهمید، با حل مسئله تمرین کنید و دانش خود را در عمل به کار بگیرید.',

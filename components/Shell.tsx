@@ -39,7 +39,7 @@ export function Brand() {
       </span>
       <span className="brand-text">
         <b>{t('لرن‌اوپن', 'learnopen')}</b>
-        <small dir="ltr" lang="en">Learn Everything.</small>
+        <small dir="ltr" lang="en">Learning for everyone</small>
       </span>
     </a>
   );
@@ -233,7 +233,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
         </main>
         <footer>
           <a href={href('profile/1',{tab:'documents',project:'learnopen-software',space:'product'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
-          <span><bdi lang="en">learnopen · Learn Everything.</bdi></span>
+          <span><bdi lang="en">learnopen · Learning for everyone</bdi></span>
           <a href={href('guide')}>
             {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
           </a>

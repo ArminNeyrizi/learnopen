@@ -32,7 +32,7 @@ function CoverArt({accent}:{accent:string}) {
       {Array.from({length:8},(_,i)=><path key={'line'+i} d={'M0 '+(30+i*18)+' C160 '+(-25+i*18)+' 290 '+(165-i*6)+' 440 '+(70+i*11)+' S690 '+(30+i*13)+' 840 '+(130-i*8)} opacity=".12"/>)}
       <circle cx="615" cy="86" r="46" opacity=".22"/><circle cx="615" cy="86" r="4" fill="currentColor"/><circle cx="254" cy="72" r="3" fill="currentColor"/><circle cx="458" cy="134" r="3" fill="currentColor"/>
     </g>
-    <g fontSize="11" fill="currentColor" opacity=".68" fontFamily="monospace"><text x="30" y="24">LEARNOPEN / LEARN EVERYTHING.</text><text x="30" y="159">KNOWLEDGE • COMMUNITY • GROWTH</text></g>
+    <g fontSize="11" fill="currentColor" opacity=".68" fontFamily="monospace"><text x="30" y="24">LEARNOPEN / Learning for everyone</text><text x="30" y="159">KNOWLEDGE • COMMUNITY • GROWTH</text></g>
   </svg>;
 }
 function ProfileEditor({profile,appearance,onCancel}:{profile:NonNullable<Page['profile']>;appearance:Appearance;onCancel:()=>void}) {
