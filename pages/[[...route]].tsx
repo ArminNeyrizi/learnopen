@@ -121,7 +121,16 @@ export default function learnopen(props: Props) {
     missing: ['صفحه پیدا نشد', 'Page not found'],
     gate: ['ورود به حساب', 'Sign in'],
   };
-  const title = (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.issues?.issue?.title || data.testData?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
+  // SEO attribution follows published content; independent contributors retain their own names.
+  const doc = v === 'profile' ? data.profileDocuments?.selected : null;
+  const isOfficialDoc = data.profileDocuments?.space?.id === 1;
+  const isPublishedEntry = v === 'entry' && data.item && !data.item.demo;
+  const seoAuthor = !props.demoMode
+    ? (doc ? (isOfficialDoc && doc.html.includes('Author: Armin') ? 'Armin' : data.profile?.name)
+      : isPublishedEntry ? data.item?.author : v === 'home' ? 'Armin' : undefined)
+    : undefined;
+  const seoDescription = doc?.summary || (isPublishedEntry ? data.item?.summary : undefined);
+  const title = doc?.title || (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.issues?.issue?.title || data.testData?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
   else if (v==='questions')content=<QuestionBank data={data}/>;
@@ -186,12 +195,22 @@ export default function learnopen(props: Props) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
           name="description"
-          content={
+          content={seoDescription || (
             en
               ? 'A collaborative encyclopedia for university study.'
               : 'دانشنامهٔ مشارکتی دانشگاهی، مقاله‌های درسی و بانک سؤال با پاسخ تشریحی.'
-          }
+          )}
         />
+        {seoAuthor && <meta name="author" content={seoAuthor} />}
+        {!props.demoMode && (v === 'home' || (doc && isOfficialDoc)) && <meta name="creator" content="Armin" />}
+        {!props.demoMode && doc && isOfficialDoc && seoAuthor === 'Armin' && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'TechArticle',
+          headline: doc.title,
+          description: doc.summary,
+          author: {'@type': 'Person', name: 'Armin'},
+          publisher: {'@type': 'Organization', name: 'learnopen'},
+        }).replace(/</g, '\\u003c')}} />}
         <link rel="icon" href="/icon.svg" />
       </Head>
       <Shell view={v}>{props.demoMode&&<div role="note" style={{padding:'10px 14px',marginBottom:16,border:'1px solid var(--line-strong)',borderRadius:8,background:'var(--warning-bg)',color:'var(--warning-ink)',fontSize:13}}><strong>{en?'DEMO / STAGING — Synthetic data':'محیط آزمایشی — داده مصنوعی'}</strong> · {en?'No real accounts, classes or job listings.':'حساب‌ها، کلاس‌ها و فرصت‌ها واقعی نیستند؛ اطلاعات واقعی یا محرمانه وارد نکنید.'}</div>}{content}</Shell>
