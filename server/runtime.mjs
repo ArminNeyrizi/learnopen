@@ -10,7 +10,7 @@ export function database() {
   if(process.env.VERCEL_GIT_COMMIT_REF==='staging'&&!staging)throw Error('Staging deployment must have isolated configuration');
   if(staging&&(!process.env.UNIPEDIA_DATABASE_URL||process.env.VERCEL_ENV==='production'))throw Error('Invalid staging configuration');
   if (!process.env.UNIPEDIA_DATABASE_URL) {
-    if (process.env.VERCEL) throw Error('Missing Unipedia database connection');
+    if (process.env.VERCEL) throw Error('Missing learnopen database connection');
     return sqlite();
   }
   if (cloud) return cloud;

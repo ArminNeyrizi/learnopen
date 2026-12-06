@@ -20,7 +20,7 @@ const password=randomBytes(18).toString('base64url');
 const db=database();
 let result;
 try{result=await seedDemo(db,{password});}finally{db.close();}
-console.log('\nUNIPEDIA — LOCAL SYNTHETIC DEMO / NOT PRODUCTION');
+console.log('\nLEARNOPEN — LOCAL SYNTHETIC DEMO / NOT PRODUCTION');
 console.log('Database:',filename);
 console.table(result.counts);
 console.log('All demo accounts share this random, local-only password:',password);

@@ -3,12 +3,15 @@ import { renderMarkdown,wikiTarget } from './render.mjs';
 import { getLearningPath } from './learning-paths.mjs';
 import {getSkill,getCompetency} from './career-catalog.mjs';
 
+// Keep the stored slug and all prior URLs compatible while emitting the new brand URL.
+const projectAlias=(ownerId,slug)=>Number(ownerId)===1&&slug==='unipedia-software'?'learnopen-software':slug;
+
 // Public, read-only project packages. Never expose a draft project's spaces.
 export async function publishedSpaces(db,ownerId) {
   const rows=await db.prepare(
     "SELECT s.id,s.slug,s.title,s.description,s.license,s.project_id,p.slug AS project_slug,p.title AS project_title,p.description AS project_description,p.kind AS project_kind,(SELECT COUNT(*) FROM documents d WHERE d.space_id=s.id AND EXISTS (SELECT 1 FROM document_revisions v WHERE v.document_id=d.id)) AS page_count FROM document_spaces s LEFT JOIN projects p ON p.id=s.project_id AND p.owner_id=s.owner_id AND p.status='published' WHERE s.owner_id=? AND s.status='published' AND (s.project_id IS NULL OR p.id IS NOT NULL) ORDER BY COALESCE(p.id,s.id),s.id"
   ).all(ownerId);
-  return rows.filter(x=>Number(x.page_count)>0).map(x=>({...x,page_count:Number(x.page_count)}));
+  return rows.filter(x=>Number(x.page_count)>0).map(x=>({...x,project_slug:projectAlias(ownerId,x.project_slug),page_count:Number(x.page_count)}));
 }
 const appPaths=new Set(['dashboard','community','leaderboard','questions','articles','subjects','paths','course/circuits-1','classrooms','forums','opportunities','projects','skills','adaptive','assessments','review-questions','issues','diagram','question-import']);
 async function resolveLinks(db,body,locale,ownerId,space,pages){
@@ -34,7 +37,7 @@ async function resolveLinks(db,body,locale,ownerId,space,pages){
 export async function profileDocuments(db,ownerId,query,spaces) {
   if(!query.project&&!query.space&&!query.doc)return {space:null,pages:[],selected:null};
   requireThat(spaces.length,'missing',404);
-  const scoped=query.project?spaces.filter(s=>s.project_slug===query.project):spaces;
+  const scoped=query.project?spaces.filter(s=>projectAlias(ownerId,s.project_slug)===projectAlias(ownerId,query.project)):spaces;
   const space=query.space?scoped.find(s=>s.slug===query.space):scoped[0];
   requireThat(space,'missing',404);
   const pages=await db.prepare(

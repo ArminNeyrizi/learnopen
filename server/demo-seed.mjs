@@ -52,7 +52,7 @@ export async function seedDemo(db,{password=randomBytes(18).toString('base64url'
  const outsider=user('outsider','کاربر خارج از کلاس','student','آزمون کنترل دسترسی','aurora');
  const results=[];
  const pdf=await PDFDocument.create();
- const page=pdf.addPage([420,180]);page.drawText('UNIPEDIA DEMO - synthetic submission',{x:25,y:120,size:14});page.drawText('For local testing only.',{x:25,y:92,size:12});
+ const page=pdf.addPage([420,180]);page.drawText('LEARNOPEN DEMO - synthetic submission',{x:25,y:120,size:14});page.drawText('For local testing only.',{x:25,y:92,size:12});
  const attachment={filename:'demo-submission.pdf',mime:'application/pdf',bytes:Buffer.from(await pdf.save())};
  for(const [groupIndex,g] of cohorts.entries()){
    const teacher=user(g.key+'.teacher',g.teacher,'contributor','مدرس — '+g.course,accents[groupIndex]);

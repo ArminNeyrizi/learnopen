@@ -75,7 +75,7 @@ md.inline.ruler.before('link','concept',(state,silent)=>{
     link.attrSet('href',href);
     if(docs){
       link.attrSet('class',internal?'doc-crosslink':concept?'doc-concept-link':'doc-search-link');
-      link.attrSet('title',internal?(locale==='en'?'Related page':'صفحه مرتبط'):concept?(locale==='en'?'Encyclopedia article':'مقاله دانشنامه'):(locale==='en'?'Search this concept in Unipedia':'جست‌وجوی این مفهوم در یونی‌پدیا'));
+      link.attrSet('title',internal?(locale==='en'?'Related page':'صفحه مرتبط'):concept?(locale==='en'?'Encyclopedia article':'مقاله دانشنامه'):(locale==='en'?'Search this concept in learnopen':'جست‌وجوی این مفهوم در لرن‌اوپن'));
     }
     state.push('text','',0).content=label;
     state.push('link_close','a',-1);

@@ -164,7 +164,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } catch (error) {
     const known = error instanceof Problem;
     if (!known)
-      console.error('Unipedia request failed', error instanceof Error ? error.name : 'unknown');
+      console.error('learnopen request failed', error instanceof Error ? error.name : 'unknown');
     return res.status(known ? error.status : 500).json({ error: known ? error.code : 'server' });
   }
 }

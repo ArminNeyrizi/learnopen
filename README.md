@@ -4,7 +4,10 @@
 
 دانشنامهٔ مشارکتی یادگیری با رابط فارسی راست‌به‌چپ و رابط انگلیسی چپ‌به‌راست، پوستهٔ خنثی با الهام از Vercel، تصاویر آموزشی رنگی و حالت روشن اختیاری. خواننده می‌تواند بدون حساب مقاله بخواند، بین رشته، درس و مبحث جست‌وجو کند، پاسخ تشریحی را باز کند و نسخه‌های منتشرشده را ببیند. ثبت‌نام، نگهداری پیوست‌ها، بازبینی و انتشار روی سرور محلی انجام می‌شود.
 
-[مستندات رسمی نرم‌افزار لرن‌اوپن](https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product) در سیستم مستندسازی داخلی محصول و در پروژه learnopen Software نگهداری می‌شوند. مسیر قدیمی `/docs` به مرجع رسمی هدایت می‌شود. در Vercel اطلاعات و پیوست‌ها در فضای اختصاصی لرن‌اوپن در Supabase نگهداری می‌شوند.
+[مستندات رسمی نرم‌افزار لرن‌اوپن](https://learnopen-eight.vercel.app/fa/profile/1?tab=documents&project=learnopen-software&space=product) در سیستم مستندسازی داخلی محصول و در پروژه learnopen Software نگهداری می‌شوند. مسیر قدیمی `/docs` به مرجع رسمی هدایت می‌شود. در Vercel اطلاعات و پیوست‌ها در فضای اختصاصی لرن‌اوپن در Supabase نگهداری می‌شوند.
+
+
+آدرس اصلی محصول: [learnopen-eight.vercel.app](https://learnopen-eight.vercel.app). آدرس و شناسه‌های فنی قدیمی برای حفظ دسترسی و سازگاری حفظ شده‌اند.
 
 ## اجرای محلی
 
@@ -86,7 +89,7 @@ Discover shows available registered members without a search, with public profil
 
 ## UX First — اصل بنیادین محصول
 
-تجربه کاربری در تعریف مسئله، طراحی و Definition of Done مقدم است. کشف‌پذیری، اصطکاک کم، بازخورد معتبر، افشای تدریجی، سازگاری، حالت خالی راهنما، دسترس‌پذیری، RTL/LTR، اختیار و حریم خصوصی و کیفیت واقعی یادگیری معیار طراحی و انتشار هستند. آزمون خودکار جای آزمون تعاملی و کاربر واقعی را نمی‌گیرد. [سند کامل UX First](https://unipedia-eight.vercel.app/fa/profile/1?tab=documents&project=unipedia-software&space=product&doc=ux-first).
+تجربه کاربری در تعریف مسئله، طراحی و Definition of Done مقدم است. کشف‌پذیری، اصطکاک کم، بازخورد معتبر، افشای تدریجی، سازگاری، حالت خالی راهنما، دسترس‌پذیری، RTL/LTR، اختیار و حریم خصوصی و کیفیت واقعی یادگیری معیار طراحی و انتشار هستند. آزمون خودکار جای آزمون تعاملی و کاربر واقعی را نمی‌گیرد. [سند کامل UX First](https://learnopen-eight.vercel.app/fa/profile/1?tab=documents&project=learnopen-software&space=product&doc=ux-first).
 
 ### Staging handoff (maintainer-managed credentials)
 

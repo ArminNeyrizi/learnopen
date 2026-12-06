@@ -5,7 +5,7 @@ import config from '../next.config.mjs';
 
 test('legacy documentation links point to the official native document space',async()=>{
  const redirects=await config.redirects();
- const official='/fa/profile/1?tab=documents&project=unipedia-software&space=product';
+ const official='/fa/profile/1?tab=documents&project=learnopen-software&space=product';
  const fallback=redirects.at(-1);
  assert.equal(fallback.source,'/docs/:path*');
  assert.equal(fallback.destination,official);

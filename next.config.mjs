@@ -1,4 +1,4 @@
-const productDocs = '/fa/profile/1?tab=documents&project=unipedia-software&space=product';
+const productDocs = '/fa/profile/1?tab=documents&project=learnopen-software&space=product';
 // Retired documentation URLs resolve to the canonical native document space.
 const legacyDocPages = {
   'architecture':'architecture',

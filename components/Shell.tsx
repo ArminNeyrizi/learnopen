@@ -232,7 +232,7 @@ export default function Shell({ view, children }: { view: string; children: Reac
           {children}
         </main>
         <footer>
-          <a href={href('profile/1',{tab:'documents',project:'unipedia-software',space:'product'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
+          <a href={href('profile/1',{tab:'documents',project:'learnopen-software',space:'product'})}>{t('مستندات رسمی محصول','Product documentation')}</a>
           <span><bdi lang="en">learnopen · Learn Everything.</bdi></span>
           <a href={href('guide')}>
             {t('راهنمای مشارکت و مجوزها', 'Contributor guide and credits')}
