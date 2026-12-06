@@ -25,6 +25,12 @@ class EngineTests(unittest.TestCase):
                     'https://x@sanjesh.org/a','https://sanjesh.org:123/a','https://127.0.0.1/a'):
             with self.assertRaises(ValueError): canonical(url)
         self.assertEqual(canonical(PDF+'#page=1'),PDF)
+        self.assertEqual(canonical('https://www8.sanjesh.org/example.pdf'), 'https://www8.sanjesh.org/example.pdf')
+        with self.assertRaises(ValueError): canonical('https://www8.sanjesh.org.evil.test/example.pdf')
+    def test_queue_indexes(self):
+        for extra, expected in (('', 'jobs_ready_queue'), (" AND kind!='analyze'", 'jobs_ready_no_model')):
+            plan = self.e.db.execute("EXPLAIN QUERY PLAN SELECT * FROM jobs WHERE state='queued' AND due<=?" + extra + " ORDER BY due,kind,url,page LIMIT 1", (1,)).fetchall()
+            self.assertTrue(any(expected in row[3] for row in plan), str([tuple(row) for row in plan]))
     def test_links_and_no_download_without_rights(self):
         self.e.source(PAGE,'konkur',1405)
         html=b'<a href="/example.pdf">book</a><a href="https://evil.test/a.pdf">bad</a>'

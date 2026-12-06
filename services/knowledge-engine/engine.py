@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit, quote
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from urllib.robotparser import RobotFileParser
 
-HOSTS = {'sanjesh.org', 'www.sanjesh.org', 'sanjeshp.ir', 'www.sanjeshp.ir',
+HOSTS = {'sanjesh.org', 'www.sanjesh.org', 'www8.sanjesh.org', 'sanjeshp.ir', 'www.sanjeshp.ir',
          'medu.ir', 'www.medu.ir', 'medu.gov.ir', 'www.medu.gov.ir',
          'sampad.gov.ir', 'www.sampad.gov.ir'}
 CATEGORIES = ('konkur', 'masters', 'phd', 'associate', 'noncontinuous-bachelor',
@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS sightings(url TEXT NOT NULL, source_page TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS jobs(kind TEXT NOT NULL, url TEXT NOT NULL, page INTEGER NOT NULL DEFAULT 0,
  state TEXT NOT NULL DEFAULT 'queued', attempts INTEGER NOT NULL DEFAULT 0, due REAL NOT NULL DEFAULT 0,
  error TEXT, PRIMARY KEY(kind,url,page));
+CREATE INDEX IF NOT EXISTS jobs_ready_queue ON jobs(due,kind,url,page) WHERE state='queued';
+CREATE INDEX IF NOT EXISTS jobs_ready_no_model ON jobs(due,kind,url,page) WHERE state='queued' AND kind!='analyze';
 CREATE TABLE IF NOT EXISTS page_text(url TEXT NOT NULL, page INTEGER NOT NULL, text TEXT NOT NULL,
  status TEXT NOT NULL, PRIMARY KEY(url,page));
 CREATE TABLE IF NOT EXISTS candidates(url TEXT NOT NULL, page INTEGER NOT NULL, number INTEGER NOT NULL,
@@ -268,9 +270,10 @@ class Engine:
         with (self.root / 'worker.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             for _ in range(limit):
-                job = self.db.execute("SELECT * FROM jobs WHERE state='queued' AND due<=? "
-                                      "AND (kind!='analyze' OR ?) ORDER BY due,kind,url,page LIMIT 1",
-                                      (time.time(),bool(model))).fetchone()
+                query = "SELECT * FROM jobs WHERE state='queued' AND due<=?"
+                if not model:
+                    query += " AND kind!='analyze'"
+                job = self.db.execute(query + " ORDER BY due,kind,url,page LIMIT 1", (time.time(),)).fetchone()
                 if not job:
                     break
                 key = (job['kind'],job['url'],job['page'])
