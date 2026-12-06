@@ -124,6 +124,8 @@ export default function learnopen(props: Props) {
   // SEO attribution follows published content; independent contributors retain their own names.
   const doc = v === 'profile' ? data.profileDocuments?.selected : null;
   const isOfficialDoc = data.profileDocuments?.space?.id === 1;
+  const isAISDoc = data.profileDocuments?.space?.id === 2;
+  const seoCurator = !props.demoMode && doc && isAISDoc && doc.html.includes('Curated by: Armin') ? 'Armin' : undefined;
   const isPublishedEntry = v === 'entry' && data.item && !data.item.demo;
   const seoAuthor = !props.demoMode
     ? (doc ? (isOfficialDoc && doc.html.includes('Author: Armin') ? 'Armin' : data.profile?.name)
@@ -202,6 +204,8 @@ export default function learnopen(props: Props) {
           )}
         />
         {seoAuthor && <meta name="author" content={seoAuthor} />}
+        {seoCurator && <meta name="editor" content={seoCurator} />}
+        {seoCurator && doc && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({'@context':'https://schema.org','@type':'TechArticle',headline:doc.title,description:doc.summary,editor:{'@type':'Person',name:seoCurator},publisher:{'@type':'Organization',name:'AIS'}}).replace(/</g,'\\u003c')}} />}
         {!props.demoMode && (v === 'home' || (doc && isOfficialDoc)) && <meta name="creator" content="Armin" />}
         {!props.demoMode && doc && isOfficialDoc && seoAuthor === 'Armin' && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
           '@context': 'https://schema.org',
