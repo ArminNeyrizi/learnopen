@@ -4,6 +4,16 @@ export const fields = {
   computing: ['علوم کامپیوتر', 'Computer science'],
   statistics: ['آمار و احتمال', 'Statistics'],
   electrical: ['مهندسی برق', 'Electrical engineering'],
+  finance: ['حسابداری و مالی','Accounting and finance'],
+  economics: ['اقتصاد','Economics'],
+  business: ['کسب‌وکار','Business'],
+  humanities: ['علوم انسانی','Humanities'],
+  social: ['علوم اجتماعی','Social sciences'],
+  chemistry: ['شیمی','Chemistry'],
+  biology: ['علوم زیستی','Life sciences'],
+  health: ['علوم سلامت','Health sciences'],
+  education: ['آموزش','Education'],
+  engineering: ['مهندسی','Engineering'],
 };
 export const art = {
   math: 'calculus',

@@ -2,6 +2,7 @@ import {IssuesView,IssueView} from '../components/Issues';
 import {DiagramStudio,QuestionImport} from '../components/AuthoringTools';
 import {QuestionBank,AssessmentView,TestView,ReviewQuestionsView} from '../components/Assessments';
 import {StudyView} from '../components/Study';
+import {OpenStaxLibrary} from '../components/OpenStaxLibrary';
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
 import { database,isStaging } from '../server/runtime.mjs';
@@ -101,6 +102,7 @@ export default function learnopen(props: Props) {
   const titles: Record<string, [string, string]> = {
     home: ['دانشنامهٔ دانشگاهی', 'Academic encyclopedia'],
     articles: ['مقاله‌ها', 'Articles'],
+    openstax: ['کتابخانهٔ OpenStax','OpenStax library'],
     questions: ['بانک سؤال', 'Question bank'],
     study: ['آمادگی امتحان','Exam preparation'],
     assessments:['آزمون‌های من','My assessments'],test:['آزمون','Test'],'review-questions':['دفترچه اشتباهات','Error notebook'],issues:['ایرادها','Issues'],issue:['ایراد','Issue'],diagram:['طراحی مدار','Circuit diagram studio'],'question-import':['ورود گروهی سؤال','Batch import'],
@@ -135,6 +137,7 @@ export default function learnopen(props: Props) {
   const title = doc?.title || (data.ontology?.selected?(en?data.ontology.selected.en:data.ontology.selected.title):undefined) || data.careerData?.skill?.title || data.careerData?.competency?.title || data.careerData?.career?.title || data.issues?.issue?.title || data.testData?.title || data.network?.opportunity?.title || data.classroom?.title || data.network?.post?.title || data.item?.title || data.profile?.name || (titles[v] || titles.home)[en ? 1 : 0];
   let content;
   if (v === 'home') content = <Home data={data} />;
+  else if (v==='openstax') content=<OpenStaxLibrary key={data.library?.book?.slug||'catalog'} data={data.library!}/>;
   else if (v==='questions')content=<QuestionBank data={data}/>;
   else if (v==='study')content=<StudyView data={data}/>;
   else if(v==='assessments')content=<AssessmentView data={data}/>;

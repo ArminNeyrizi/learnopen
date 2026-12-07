@@ -55,7 +55,7 @@ export function Questions({ items }: { items: Card[] }) {
   return (
     <div className="question-list">
       {items.map((row) => {
-        const Icon = iconMap[row.field];
+        const Icon = iconMap[row.field] || BookOpen;
         return (
           <a key={row.id} href={href('entry/' + row.id)}>
             <span className={'field-icon ' + row.field}>
@@ -75,6 +75,7 @@ export function Questions({ items }: { items: Card[] }) {
                     easy: t('آسان', 'Easy'),
                     medium: t('متوسط', 'Intermediate'),
                     hard: t('دشوار', 'Advanced'),
+                    unrated: t('سطح تعیین نشده', 'Unrated'),
                   } as Record<string, string>
                 )[row.difficulty]
               }
@@ -322,7 +323,7 @@ export function Subjects({ data }: { data: Page }) {
       <div className="subject-grid">
         {Object.keys(fields).map((f) => {
           const rows = data.taxonomy!.filter((x) => x.field === f),
-            Icon = iconMap[f];
+            Icon = iconMap[f] || BookOpen;
           return (
             <section className="panel subject" key={f}>
               <h2>

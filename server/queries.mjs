@@ -1,4 +1,5 @@
 import {assessmentPage} from './assessment.mjs';
+import {openstaxLibrary} from './openstax.mjs';
 import {issuePage} from './issues.mjs';
 import {practiceStats} from './practice-review.mjs';
 import {sourceFor} from './question-import.mjs';
@@ -67,6 +68,7 @@ async function publicHistory(db, entryId) {
 export async function loadPage(db, path, query, user) {
   const [view = 'home', idText] = path;
   const id = Number(idText) || 0;
+  if(view==='openstax')return {view,library:await openstaxLibrary(db,idText)};
   const protectedViews = ['new', 'edit', 'review', 'me', 'admin', 'dashboard', 'community', 'reports','test','review-questions','question-import'];
   if ((protectedViews.includes(view)||classViews.includes(view)||view==='network-reports') && !user) return { view: 'gate', next: path.join('/') };
   if(view==='study')return {view,study:await studyPage(db,query,user)};

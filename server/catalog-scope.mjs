@@ -1,4 +1,5 @@
 import {normalize} from './catalog.mjs';
+import {restrictToBook} from './openstax.mjs';
 import {ontologyFilter,tagPredicate} from './ontology.mjs';
 import {circuitCourse} from './courses.mjs';
 
@@ -19,6 +20,7 @@ export function catalogScope(query = {}, kind = null) {
   eq('r.field', query.field);
   eq('r.course', query.course);
   eq('r.topic', query.topic);
+  restrictToBook(query,tests,args);
   eq('r.language', query.language);
   if(['easy','medium','hard'].includes(query.difficulty))eq('r.difficulty',query.difficulty);
   if(kind==='question'&&query.format==='quiz')tests.push("r.quiz<>''");
