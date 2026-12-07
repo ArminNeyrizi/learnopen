@@ -108,6 +108,11 @@ try {
   await page.goto(app.origin + '/fa');
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  const image = await page.locator('.hero-figure img').boundingBox();
+  const hero = await page.locator('.hero').boundingBox();
+  const caption = await page.locator('.hero-figure > span').boundingBox();
+  assert.ok(Math.abs(image.x + image.width / 2 - hero.x - hero.width / 2) < 1);
+  assert.ok(caption.y >= image.y + image.height - 1);
   await page.screenshot({ path: path.join(app.dir, 'home-mobile.png'), fullPage: true });
   await page.getByRole('button', { name: 'منوی اصلی' }).click();
   await page.getByRole('link', { name: 'بانک سؤال', exact: true }).click();

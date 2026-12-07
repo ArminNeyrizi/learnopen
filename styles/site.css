@@ -1240,21 +1240,23 @@ blockquote {
   }
   .hero-actions {
     margin-top: 12px;
+    flex-wrap: wrap;
   }
   .hero-figure {
-    width: 66%;
-    height: 112px;
-    margin-inline-start: auto;
-    padding: 0 4px 5px;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    padding: 8px 18px 14px;
   }
   .hero-figure img {
-    height: 100%;
-    width: 100%;
+    display: block;
+    width: min(100%, 300px);
+    height: auto;
+    aspect-ratio: 540 / 325;
   }
   .hero-figure > span {
-    left: 6%;
-    bottom: 5%;
-    font-size: 9px;
+    position: static;
+    font-size: 0.7rem;
   }
   .quick-stats {
     grid-template-columns: 1fr 1fr;
@@ -1384,7 +1386,6 @@ blockquote {
 :root.light .hero { border-color: #262626; }
 @media (max-width: 600px) {
   .theme-toggle { width: 30px; height: 30px; }
-  .hero-figure { height: 125px; width: 76%; }
 }
 
 
