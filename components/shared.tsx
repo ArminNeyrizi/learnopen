@@ -65,6 +65,7 @@ export type Revision = Card & {
 export type Taxon = { field: string; course: string; topic: string; n: number };
 export type Query = Record<string, string>;
 export type Page = {
+  library?:import('./OpenStaxLibrary').LibraryData;
   view: string;
   item?: Revision;
   current?: Revision | null;
@@ -226,11 +227,11 @@ export function ContentCard({ card }: { card: Card }) {
   return (
     <a className="article-card" href={href('entry/' + card.id)}>
       <div className={'cover ' + card.field}>
-        <img
+        {Object.hasOwn(art,card.field) && <img
           src={'/art/' + (art as Record<string, string>)[card.field] + (card.field === 'electrical' ? '.svg' : '.png')}
           alt=""
           loading="lazy"
-        />
+        />}
         <span className="cover-label">
           <Icon size={14} />
           <Field id={card.field} />

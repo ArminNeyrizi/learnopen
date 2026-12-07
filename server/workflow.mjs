@@ -41,10 +41,20 @@ export async function propose(db, user, data, file) {
     Object.hasOwn(fields, data.field) && ['fa', 'en'].includes(data.language),
     'invalid_fields',
   );
+  let bodyLimit=24000, solutionLimit=12000;
+  if(entryId && (base || retryId) && (data.body?.length>bodyLimit || data.solution?.length>solutionLimit)) {
+    const source=await db.prepare(
+      'SELECT r.body,r.solution FROM revisions r JOIN openstax_items i ON i.entry_id=r.entry_id WHERE r.entry_id=? AND r.id=?',
+    ).get(entryId,retryId||base);
+    if(source) {
+      bodyLimit=Math.max(bodyLimit,source.body.length+4000);
+      solutionLimit=Math.max(solutionLimit,source.solution.length+2000);
+    }
+  }
   const title = textValue(data.title, 160),
     summary = textValue(data.summary, 360),
-    body = textValue(data.body, 24000);
-  const solution = textValue(data.solution, 12000, kind === 'question'),
+    body = textValue(data.body, bodyLimit);
+  const solution = textValue(data.solution, solutionLimit, kind === 'question'),
     refs = references(data.refs);
   try{validateCircuitBlocks(body);validateCircuitBlocks(solution);validateInteractiveBlocks(body,kind==='article');validateInteractiveBlocks(solution);}catch{requireThat(false,'invalid_fields');}
   const course = textValue(data.course, 100),
@@ -69,7 +79,7 @@ export async function propose(db, user, data, file) {
       quiz=JSON.stringify(spec);
     }
   }
-  requireThat(['easy', 'medium', 'hard'].includes(difficulty), 'invalid_fields');
+  requireThat(['easy', 'medium', 'hard', 'unrated'].includes(difficulty), 'invalid_fields');
   return await transaction(db, async () => {
     let entry = entryId ? await db.prepare('SELECT * FROM entries WHERE id=?').get(entryId) : null;
     const retry = retryId

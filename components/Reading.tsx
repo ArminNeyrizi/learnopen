@@ -151,7 +151,7 @@ export function Reading({ data }: { data: Page }) {
             {r.kind === 'question' && (
               <details className="solution">
                 <summary>{t('مشاهدهٔ پاسخ تشریحی', 'Show worked solution')}</summary>
-                <div className="prose question-rich" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />
+                {r.solution?.trim()?<div className="prose question-rich" dangerouslySetInnerHTML={{ __html: r.solutionHtml || '' }} />:<p>{t('پاسخی برای این نسخه ثبت نشده است.','No answer is recorded for this revision.')}</p>}
               </details>
             )}
             {sequence&&<QuestionNavigation nav={sequence} bottom/>}

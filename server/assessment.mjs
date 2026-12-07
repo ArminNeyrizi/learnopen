@@ -1,4 +1,5 @@
 import {requireThat,textValue} from './errors.mjs';
+import {restrictToBook} from './openstax.mjs';
 import {fields,normalize} from './catalog.mjs';
 import {transaction} from './runtime.mjs';
 import {quizOf,recordPractice,practiceStats,reviewPage,reviewStamp} from './practice-review.mjs';
@@ -42,6 +43,7 @@ export async function assessmentWrite(db,user,action,id,data){
    for(const [k,v] of [['field',field],['course',course],['topic',topic],['difficulty',difficulty]])if(v){filters.push('r.'+k+'=?');args.push(v);}
    if(data.midterm==='1'||data.midterm===true){filters.push('r.field=?','r.course=?','r.topic IN ('+midtermTopics.map(()=>'?').join(',')+')');args.push(circuitCourse.field,circuitCourse.course,...midtermTopics);}
    for(const [k,kind] of [['disciplines','discipline'],['lessons','course']]){const slugs=ontologyFilter(data[k]);if(slugs.length){filters.push(tagPredicate(slugs,kind));args.push(...slugs);}}
+   restrictToBook(data,filters,args);
    const rows=(await all(db,'SELECT r.id,r.quiz FROM entries e JOIN revisions r ON r.id=e.current_id LEFT JOIN question_sources qs ON qs.revision_id=r.id WHERE '+filters.join(' AND ')+' ORDER BY RANDOM() LIMIT 120',...args)).filter(r=>quizOf(r.quiz)).slice(0,count);
    requireThat(rows.length>0,'invalid_fields');
    const title=textValue(data.title,120,false)||((data.midterm==='1'||data.midterm===true)?'آزمون میان‌ترم مدار ۱':course||'آزمون تمرینی');

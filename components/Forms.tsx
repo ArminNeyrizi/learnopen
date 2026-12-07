@@ -248,6 +248,7 @@ export function ProfileForm() {
 export function Editor({ data }: { data: Page }) {
   const { t, href, user,query,en } = useSite();
   const r = data.item;
+  const bodyLimit = r && r.body.length>24000 ? r.body.length+4000 : 24000;
   let quiz=null;try{quiz=r?.quiz?JSON.parse(r.quiz):null;}catch{}
   const [language,setLanguage]=useState(r?.language||(en?'en':'fa'));
   const [refs,setRefs]=useState(r?.refs || '');
@@ -297,7 +298,7 @@ export function Editor({ data }: { data: Page }) {
       const raw=sessionStorage.getItem(draftKey);
       if(!raw){setNotice(t('پیش‌نویسی در همین تب پیدا نشد.','No draft in this tab.'));return;}
       const draft=JSON.parse(raw);
-      if(typeof draft.body!=='string'||draft.body.length>24000||typeof draft.refs!=='string')throw Error('draft');
+      if(typeof draft.body!=='string'||draft.body.length>bodyLimit||typeof draft.refs!=='string')throw Error('draft');
       for(const name of draftFields){
         const el=compose.current.elements.namedItem(name);
         if((el instanceof HTMLInputElement||el instanceof HTMLSelectElement)&&typeof draft.fields?.[name]==='string')el.value=draft.fields[name];
@@ -407,6 +408,7 @@ export function Editor({ data }: { data: Page }) {
             <label>
               {t('سطح مسئله', 'Difficulty')}
               <select name="difficulty" defaultValue={r?.difficulty || 'medium'}>
+                {r?.difficulty==='unrated'&&<option value="unrated">{t('سطح تعیین نشده','Unrated')}</option>}
                 <option value="easy">{t('آسان', 'Easy')}</option>
                 <option value="medium">{t('متوسط', 'Intermediate')}</option>
                 <option value="hard">{t('دشوار', 'Advanced')}</option>
@@ -416,7 +418,7 @@ export function Editor({ data }: { data: Page }) {
         </div>
         <section className="workspace-stack" aria-label={kind==='article'?t('متن مقاله','Article body'):t('صورت سؤال','Question prompt')}>
           <h2>{kind==='article'?t('متن مقاله','Article body'):t('صورت سؤال','Question prompt')}</h2>
-          <VisualLessonEditor value={body} onChange={setBody} en={language==='en'} maxLength={24000} allowMindMap={kind==='article'} onAddMindMap={()=>authorMap(null)} onEditMindMap={authorMap}/>
+          <VisualLessonEditor value={body} onChange={setBody} en={language==='en'} maxLength={bodyLimit} allowMindMap={kind==='article'} onAddMindMap={()=>authorMap(null)} onEditMindMap={authorMap}/>
           {map&&kind==='article'&&<section className="panel workspace-stack" aria-label={t('ویرایش نقشه در مقاله','Edit an article map')}>
             <h3>{map.index===null?t('ساخت مایندمپ','Make a mind map'):t('ویرایش مایندمپ','Edit the mind map')}</h3>
             <MindMapEditor en={language==='en'} value={map.spec} onChange={spec=>setMap(m=>m?{...m,spec}:m)}/>
@@ -433,7 +435,7 @@ export function Editor({ data }: { data: Page }) {
               required
               name="solution"
               rows={5}
-              maxLength={12000}
+              maxLength={r && r.solution.length>12000 ? r.solution.length+2000 : 12000}
               dir="auto"
               defaultValue={r?.solution}
             />

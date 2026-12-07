@@ -40,7 +40,7 @@ export async function parseBody(req) {
           fields: 20,
           parts: 22,
           fileSize: maxFile + 1,
-          fieldSize: 90000,
+          fieldSize: 2 * 1024 * 1024,
           fieldNameSize: 60,
         },
       });
