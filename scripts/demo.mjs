@@ -15,9 +15,12 @@ const filename=join(directory,'unipedia-demo.sqlite');
 const port=3187;
 const origin='http://127.0.0.1:'+port;
 // Explicitly override .env.local in the child. No real DB or storage is used.
-Object.assign(process.env,{UNIPEDIA_DB:filename,UNIPEDIA_DATABASE_URL:'',UNIPEDIA_SEED:'1',UNIPEDIA_ORIGIN:origin,UNIPEDIA_DEMO_MODE:'1',UNIPEDIA_SUPABASE_URL:'',UNIPEDIA_SUPABASE_KEY:'',UNIPEDIA_STORAGE_EMAIL:'',UNIPEDIA_STORAGE_PASSWORD:'',YOUTUBE_API_KEY:''});
+Object.assign(process.env,{UNIPEDIA_DB:filename,UNIPEDIA_DATABASE_URL:'',LEARNOPEN_NEON_URL:'',UNIPEDIA_SEED:'1',UNIPEDIA_ORIGIN:origin,UNIPEDIA_DEMO_MODE:'1',UNIPEDIA_SUPABASE_URL:'',UNIPEDIA_SUPABASE_KEY:'',UNIPEDIA_STORAGE_EMAIL:'',UNIPEDIA_STORAGE_PASSWORD:'',YOUTUBE_API_KEY:''});
 const password=randomBytes(18).toString('base64url');
 const db=database();
+const {fixtureCatalog,fixtureRows}=await import('../tests/catalog-fixture.mjs');
+db.catalog=fixtureCatalog;
+process.env.LEARNOPEN_TEST_CATALOG=JSON.stringify(fixtureRows);
 let result;
 try{result=await seedDemo(db,{password});}finally{db.close();}
 console.log('\nLEARNOPEN — LOCAL SYNTHETIC DEMO / NOT PRODUCTION');

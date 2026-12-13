@@ -19,5 +19,12 @@ for(const slug of keys('career')){
 }
 for(let i=0;i<13;i++)add('path',['mathematics','electrical-engineering','computer-engineering'][i]||'test-'+i,{kind:'academic',sections:[{topics:['آشنایی با نظریهٔ گراف','مشتق و نرخ تغییر']}]});
 add('course','sample',{field:'electrical',course:'Sample',midtermChapters:['1','2','3'],chapters:['1','2','3','4'].map(id=>({id,title:id,en:id,topics:['Topic '+id]}))});
-add('page','home',{featured:'sample'});
+const sample=['نمونه','Sample'];
+const sampleCourse=rows.find(x=>x.kind==='course').payload;
+for(const key of ['label','title','description','notice','mapTitle','preset','scope'])sampleCourse[key]=sample;
+sampleCourse.shortcuts=[];
+add('page','home',{featured:'sample',label:sample,title:sample,intro:sample,alt:sample,caption:sample,figure:'Demo',image:'/art/torus-wireframe.svg',featureTitle:sample,featureText:sample});
+add('page','guide',{title:sample,sections:[]});
+add('page','circuit-equivalents',{copy:Array(35).fill(sample)});
+export const fixtureRows=rows;
 export const fixtureCatalog=buildCatalog(rows);

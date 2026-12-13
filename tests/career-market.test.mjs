@@ -92,3 +92,19 @@ test('project quote privacy, owner decision, single award, closed projects and l
    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  }finally{db.close();}
 });
+
+test('published catalog uses latest visible revision and ignores drafts and future records',async()=>{
+ const {publishedCatalog}=await import('../server/career-catalog.mjs');
+ const {fixtureRows}=await import('./catalog-fixture.mjs');
+ const db=new DatabaseSync(':memory:');
+ try {
+   db.function('now',()=>10);
+   db.exec('CREATE TABLE catalog_revisions(kind,slug,version,position,payload,published_at)');
+   const insert=db.prepare('INSERT INTO catalog_revisions VALUES (?,?,?,?,?,?)');
+   for(const [i,row] of fixtureRows.entries())insert.run(row.kind,row.slug,1,i,JSON.stringify(row.payload),1);
+   for(const [version,time] of [[2,5],[3,null],[4,11]])insert.run('page','guide',version,0,JSON.stringify({slug:'guide',version}),time);
+   assert.equal((await publishedCatalog(db)).pages.guide.version,2);
+   insert.run('page','guide',5,0,JSON.stringify({slug:'guide',version:5}),9);
+   assert.equal((await publishedCatalog(db)).pages.guide.version,5);
+ }finally{db.close()}
+});

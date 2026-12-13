@@ -1,4 +1,4 @@
-import {publishedCatalog} from './career-catalog.mjs';
+import {publishedCatalog,buildCatalog} from './career-catalog.mjs';
 import postgres from 'postgres';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { database as sqlite } from './db.mjs';
@@ -85,6 +85,8 @@ export async function requestDatabase() {
   const db=database();
   if (!url) {
     if (!db.within) {
+      if (!process.env.VERCEL && process.env.UNIPEDIA_DB && process.env.LEARNOPEN_TEST_CATALOG)
+        db.catalog=buildCatalog(JSON.parse(process.env.LEARNOPEN_TEST_CATALOG));
       if (!db.catalog) throw Error('Use Neon or initialize an isolated demo catalog');
       return db;
     }

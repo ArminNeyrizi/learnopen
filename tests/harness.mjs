@@ -13,6 +13,9 @@ export async function testServer() {
     ...process.env,
     UNIPEDIA_DB: path.join(dir, 'test.sqlite'),
     UNIPEDIA_SEED: '1',
+    UNIPEDIA_DATABASE_URL: '',
+    LEARNOPEN_NEON_URL: '',
+    LEARNOPEN_TEST_CATALOG: JSON.stringify((await import('./catalog-fixture.mjs')).fixtureRows),
     NEXT_TELEMETRY_DISABLED: '1',
   };
   const socket = net.createServer();
