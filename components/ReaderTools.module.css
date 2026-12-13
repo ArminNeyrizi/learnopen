@@ -1,0 +1,78 @@
+.bar {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:var(--paper);
+  border-block:1px solid var(--line);
+  padding-block:8px;
+  margin-block:20px 0;
+  font-size:14px;
+}
+.bar :is(select,button,a) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding-inline:12px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.bar > :first-child { margin-inline-end:auto; min-width:0; max-width:45%; text-overflow:ellipsis; }
+.bar .practice { color:var(--reading-link); border-color:transparent; background:transparent; }
+.bar :is(select,button,a):hover { background:var(--hover); }
+.bar button[aria-pressed=true] { background:var(--action); color:var(--on-action); }
+.meter {
+  position:absolute;
+  inset:auto 0 -1px;
+  height:2px;
+  transform:scaleX(0);
+  transform-origin:left;
+  background:var(--reading-link);
+}
+.meter:dir(rtl) { transform-origin:right; }
+:global(.main-inner):has(.bar) {
+  max-width:984px;
+  overflow-wrap:anywhere;
+}
+.bar ~ :global(.reading-body) {
+  scroll-margin-top:80px;
+  border:0;
+  padding:0;
+  background:transparent;
+  margin-block:28px 48px;
+}
+.bar ~ article :global(.prose) {
+  max-width:740px;
+  margin-inline:auto;
+  font-size:clamp(1rem, 1.14vw, 1.125rem);
+  line-height:2;
+}
+.bar ~ article :global(.prose) :is(h2,h3) { line-height:1.55; margin-block:1.8em .65em; }
+.bar ~ article :global(.prose) h2 { font-size:1.42em; }
+.bar ~ article :global(.prose) h3 { font-size:1.16em; }
+.bar ~ article :global(.prose) pre { overflow:auto; }
+.bar ~ article :global(.prose) :global(.katex-display) { overflow-x:auto; overflow-y:hidden; padding-block:.35em; }
+.bar ~ :global(.lesson-mini-map) { margin-block:24px; }
+.bar ~ :global(.tabs) { border-block:1px solid var(--line); padding-block:6px; }
+body:has(.bar[data-reader-focus=true]) :global(.sidebar),
+body:has(.bar[data-reader-focus=true]) :global(.topbar),
+body:has(.bar[data-reader-focus=true]) :global(.main-column) > footer { display:none; }
+:global(.main-column):has(.bar[data-reader-focus=true]) { margin-inline-start:0; }
+.bar[data-reader-focus=true] ~ :global(.tabs) { display:none; }
+@media(max-width:520px) {
+  .bar { gap:4px; font-size:13px; }
+  .bar :is(select,button,a) { padding-inline:7px; gap:4px; }
+  .bar > :first-child { max-width:42%; }
+  .bar ~ :global(.reading-body) { margin-block:18px 32px; }
+}
+@media(max-width:360px) { .bar svg { display:none; } }
+@media print { .bar { display:none; } }
