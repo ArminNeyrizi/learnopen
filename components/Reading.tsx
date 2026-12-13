@@ -1,3 +1,4 @@
+import { ReaderTools } from './ReaderTools';
 import dynamic from 'next/dynamic';
 const AuthoredMap=dynamic(()=>import('./MindMapStudio'),{ssr:false,loading:()=>null});
 import {LessonMap} from './LessonMap';
@@ -48,6 +49,24 @@ export function Reading({ data }: { data: Page }) {
   const revision = data.view === 'revision',
     history = data.view === 'history';
   const sequence=data.view==='entry'&&r.kind==='question'?data.questionNavigation:null;
+  const lesson = data.view === 'entry' && r.kind === 'article';
+  const actions = r.current_id && (
+        <nav className="tabs">
+          <a className={!history && !revision ? 'selected' : ''} href={href('entry/' + r.entry_id,sequence?{...sequence.filters,practice:sequence.mode,...(sequence.reviewFirst?{priority:'review'}:{})}:{})}>
+            <BookOpen size={16} />
+            {t('مطالعه', 'Read')}
+          </a>
+          <a className={history ? 'selected' : ''} href={href('history/' + r.entry_id)}>
+            <History size={16} />
+            {t('تاریخچه', 'History')}
+          </a>
+          <a href={href('edit/' + r.current_id)}>
+            <SquarePen size={16} />
+            {t('پیشنهاد ویرایش', 'Suggest an edit')}
+          </a>
+        </nav>
+      );
+  const pathMap = data.lessonMap&&<LessonMap map={data.lessonMap} title={r.title} topic={r.topic}/>;
   return (
     <>
       <div className="crumb">
@@ -85,23 +104,7 @@ export function Reading({ data }: { data: Page }) {
           </span>
         </div>
       </div>
-      {r.current_id && (
-        <nav className="tabs">
-          <a className={!history && !revision ? 'selected' : ''} href={href('entry/' + r.entry_id,sequence?{...sequence.filters,practice:sequence.mode,...(sequence.reviewFirst?{priority:'review'}:{})}:{})}>
-            <BookOpen size={16} />
-            {t('مطالعه', 'Read')}
-          </a>
-          <a className={history ? 'selected' : ''} href={href('history/' + r.entry_id)}>
-            <History size={16} />
-            {t('تاریخچه', 'History')}
-          </a>
-          <a href={href('edit/' + r.current_id)}>
-            <SquarePen size={16} />
-            {t('پیشنهاد ویرایش', 'Suggest an edit')}
-          </a>
-        </nav>
-      )}
-      {data.lessonMap&&<LessonMap map={data.lessonMap} title={r.title} topic={r.topic}/>}
+      {lesson ? <ReaderTools key={r.id} data={data}/> : <>{actions}{pathMap}</>}
       {history ? (
         <section className="panel">
           <h2>{t('نسخه‌های منتشرشده', 'Published revisions')}</h2>
@@ -141,7 +144,7 @@ export function Reading({ data }: { data: Page }) {
           )}
           <article
             className="panel reading-body"
-            id={data.lessonMap?"lesson-content":undefined}
+            id={lesson || data.lessonMap?"lesson-content":undefined}
             lang={r.language}
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
@@ -165,6 +168,7 @@ export function Reading({ data }: { data: Page }) {
             <VideoLibrary key={r.id} item={r}/>
             <Sources item={r} />
           </article>
+          {lesson && <>{pathMap}{actions}</>}
           {data.entryActivity&&<FeedbackPanel key={r.id} item={r} activity={data.entryActivity}/>}
           {data.entryActivity&&<section className="panel workspace-actions"><a className="button white" href={href('issues',{entry:String(r.entry_id)})}>{t('ایرادها و درخواست‌های اصلاح','Issues and correction requests')}</a>{r.kind==='question'&&<button type="button" className="button white no-print" onClick={()=>window.print()}>{t('چاپ سؤال و پاسخ','Print question & answer')}</button>}</section>}
           {data.entryActivity&&<section className="panel workspace-stack"><h2>{t('گفت‌وگو درباره این مطلب','Discuss this entry')}</h2><p className="social-muted">{t('پرسش‌ها و بحث‌های عمومی مرتبط با این مفهوم را در انجمن علمی دنبال کنید.','Explore public questions and discussions connected to this concept.')}</p><a className="button white" href={href('forums',{entry:String(r.entry_id)})}>{t('انجمن مرتبط','Related discussions')}</a></section>}
