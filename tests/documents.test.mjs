@@ -1,10 +1,11 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {publishedSpaces,profileDocuments} from '../server/documents.mjs';
 test('project packages, version preservation, scoped tree and wiki links',async()=>{
- const db=new DatabaseSync(':memory:');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;
  db.exec('PRAGMA foreign_keys=ON');
  db.exec(readFileSync('migrations/001_initial.sql','utf8'));
  db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(1,'گروه آموزشی یونی‌پدیا',null);

@@ -2,9 +2,6 @@ import {useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,ClipboardCheck,GraduationCap,ListChecks,Route,Target} from 'lucide-react';
 import {useSite,Heading,type Page,type Query} from './shared';
 import type {QuestionNavigationData,StudyStatus} from './assessment-types';
-import {circuitCourse} from '../server/courses.mjs';
-
-const preset={field:circuitCourse.field,course:circuitCourse.course,midterm:'1'};
 function StatusReason({state}:{state:StudyStatus}){
  const {t}=useSite();
  return <>{state==='retry'?t('نیازمند حل دوباره','Needs another attempt'):state==='due'?t('موعد مرور رسیده','Review due'):state==='fresh'?t('تمرین جدید','New practice'):state==='written'?t('مسئله تشریحی','Written problem'):t('مرور تمرین حل‌شده','Review solved question')}</>;
@@ -12,16 +9,17 @@ function StatusReason({state}:{state:StudyStatus}){
 
 export function StudyView({data}:{data:Page}){
  const {t,href,number,user,en}=useSite(),d=data.study!;
+ const syllabus=data.syllabus;
  const [selection,setSelection]=useState(()=>JSON.stringify([d.filters.field||'',d.filters.course||'']));
  const [field,course]=JSON.parse(selection) as [string,string];
  const priority:Query=d.reviewFirst?{priority:'review'}:{};
  const allTopics={...d.filters};delete allTopics.topic;
  const open=(id:number,scope:Query=d.filters)=>href('entry/'+id,{...scope,...priority,practice:'study'});
- const goal=d.filters.midterm==='1'?t('میان‌ترم مدار الکتریکی ۱','Electric Circuits I midterm'):d.filters.course;
+ const goal=d.filters.course;
  const done=d.correct+d.due;
  const constrained=Object.keys(d.filters).filter(k=>!['field','course','midterm','topic'].includes(k));
  const setup=<>
-  <a className={'study-preset'+(d.filters.midterm==='1'?' active':'')} href={href('study',preset)}><GraduationCap size={24}/><div><strong>{t('میان‌ترم مدار ۱','Circuits I midterm')}</strong><small>{t('فصل‌های ۱ تا ۳ · مبانی تا روش‌های تحلیل','Chapters 1–3 · Foundations to analysis methods')}</small></div><Route size={19}/></a>
+  {syllabus&&<a className={'study-preset'+(d.filters.midterm==='1'?' active':'')} href={href('study',{field:syllabus.field,course:syllabus.course,midterm:'1'})}><GraduationCap size={24}/><div><strong>{t(...syllabus.preset)}</strong><small>{t(...syllabus.scope)}</small></div><Route size={19}/></a>}
   <form action={href('study')} method="GET" className="study-picker">
    <label>{t('انتخاب درس','Choose a course')}<select value={selection} onChange={e=>setSelection(e.target.value)}><option value={JSON.stringify(['',''])}>{t('درس را انتخاب کن','Select a course')}</option>{d.courses.map(c=><option value={JSON.stringify([c.field,c.course])} key={c.field+'|'+c.course}>{c.course} ({number(c.n)})</option>)}</select></label>
    <input type="hidden" name="field" value={field}/><input type="hidden" name="course" value={course}/>
@@ -49,7 +47,7 @@ export function StudyView({data}:{data:Page}){
     <small>{t('پوشش پاسخ‌های ثبت‌شده است، نه درصد تسلط. سؤال‌های تشریحی نمره‌دهی خودکار ندارند.','Recorded answer coverage, not a mastery score. Written problems are not automatically graded.')}</small>
    </section>}
    {!!d.topics.length&&<section className="panel study-topics"><div className="section-head"><h2>{t('مسیر مباحث','Topic sequence')}</h2><small>{number(d.topics.length)} {t('مبحث دارای سؤال','topics with questions')}</small></div>
-    <p className="career-note">{t('در مدار ۱ ترتیب فصل‌ها حفظ می‌شود. در درس‌های دیگر ترتیب نام مبحث است، نه پیش‌نیاز تأییدشده.','Circuits I follows the chapter sequence. Other courses use topic names, not a verified prerequisite order.')}</p>
+    <p className="career-note">{t('ترتیب مباحث از سرفصل درس یا نام مبحث گرفته می‌شود.','Topics follow the course outline or alphabetical order.')}</p>
     {d.topics.map((v,i)=><div key={v.field+'|'+v.course+'|'+v.topic}>{v.chapter&&(i===0||d.topics[i-1].chapter!==v.chapter)&&<h3 className="study-chapter">{en?v.chapterEn:v.chapter}</h3>}<article className="study-topic"><span className="study-topic-index">{number(i+1)}</span><div className="study-topic-copy"><strong dir="auto">{v.topic}</strong><small>{number(v.total)} {t('سؤال','questions')}{user&&v.retry>0?' · '+number(v.retry)+' '+t('نیازمند اصلاح','to correct'):''}{user&&v.due>0?' · '+number(v.due)+' '+t('موعد مرور','due'):''}</small>{user&&v.total>v.written&&<progress className="study-progress-bar" max={v.total-v.written} value={v.correct+v.due} aria-label={t('پوشش پاسخ درست مبحث','Topic correct answer coverage')}/>}</div><a className="button white" href={open(v.firstId,{...d.filters,field:v.field,course:v.course,topic:v.topic})}>{t('تمرین مبحث','Practise topic')}</a></article></div>)}
    </section>}
    <section className="panel study-finish"><ClipboardCheck size={24}/><div><h2>{t('خودت را بسنج','Check your learning')}</h2><p>{t('پس از تمرین، یک آزمون زمان‌دار بساز و کارنامه و اشتباهاتت را مرور کن.','After practice, build a timed test and review your report and mistakes.')}</p></div><div className="study-actions">{d.interactive>0&&<a className="button primary" href={href('assessments',d.filters)}>{t('آزمون از همین محدوده','Test this scope')}</a>}<a className="button white" href={href('review-questions')}>{t('دفترچه اشتباهات','Error notebook')}</a></div></section>
@@ -67,7 +65,7 @@ export function QuestionNavigation({nav,bottom=false}:{nav:QuestionNavigationDat
    const name=next?t('سؤال بعدی','Next question'):t('سؤال قبلی','Previous question');
    return v?<a className={'button '+(next?'primary':'white')+' study-nav-button'} href={href('entry/'+v.id,scope)} title={v.title} rel={next?'next':'prev'}>{!next&&<Icon size={17}/>}<span>{name}</span>{next&&<Icon size={17}/>}</a>:<span className="button white study-nav-button study-nav-disabled" aria-disabled="true">{!next&&<Icon size={17}/>}<span>{name}</span>{next&&<Icon size={17}/>}</span>;
  };
- const title=nav.filters.midterm==='1'?t('میان‌ترم مدار ۱','Circuits I midterm'):nav.filters.topic||nav.filters.course||t('نتایج بانک سؤال','Question bank results');
+ const title=nav.filters.midterm==='1'?nav.filters.course:nav.filters.topic||nav.filters.course||t('نتایج بانک سؤال','Question bank results');
  return <nav className={'question-sequence no-print'+(bottom?' question-sequence-bottom':'')} aria-label={bottom?t('ادامه تمرین','Continue practice'):t('ناوبری سؤال‌ها','Question navigation')} dir={en?'ltr':'rtl'}>
   {!bottom&&<><div className="study-sequence-meta"><a className="text-link" href={back}>{nav.mode==='bank'?t('بازگشت به فهرست','Back to results'):t('برنامه مطالعه','Study plan')}</a><span dir="auto">{title}</span><strong>{number(nav.position)} / {number(nav.total)}</strong></div><progress className="study-progress-bar" value={nav.position} max={nav.total} aria-label={t('جایگاه در مسیر سؤال‌ها','Position in question sequence')}/>{nav.contextLost&&<small>{t('فیلتر قبلی دیگر شامل این سؤال نیست؛ مسیر درس نمایش داده شده است.','The previous filter no longer contains this question; showing its course sequence.')}</small>}</>}
   <div className="study-sequence-buttons">{link(nav.previous,false)}{bottom&&nav.next===null?<a className="button primary" href={back}>{t('بازگشت به برنامه','Back to plan')}</a>:link(nav.next,true)}</div>

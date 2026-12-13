@@ -64,7 +64,21 @@ export type Revision = Card & {
 };
 export type Taxon = { field: string; course: string; topic: string; n: number };
 export type Query = Record<string, string>;
+type Pair=[string,string];
+type Syllabus={
+  slug:string; field:string; course:string; title:Pair; label:Pair; description:Pair;
+  notice:Pair; mapTitle:Pair; review:Pair; preset:Pair; scope:Pair;
+  chapters:{id:string;title:string;en:string;topics:string[]}[];
+  shortcuts:{chapter:string;title:Pair}[];
+};
 export type Page = {
+  syllabus?:Syllabus;
+  courseLinks?:Syllabus[];
+  courseSlug?:string;
+  labCopy?:Pair[];
+  pathOptions?:{slug:string;title:string;en:string}[];
+  guideCopy?:{title:Pair;sections:{heading:Pair;text:Pair}[]};
+  homeCopy?:{label:Pair;title:Pair;intro:Pair;alt:Pair;caption:Pair;figure:string;image:string;featureTitle:Pair;featureText:Pair};
   library?:import('./OpenStaxLibrary').LibraryData;
   view: string;
   item?: Revision;
@@ -80,7 +94,7 @@ export type Page = {
   documentSpaces?: DocumentSpace[];
   profileDocuments?: ProfileDocumentData;
   related?: Card[];
-  lessonMap?: {chapter:{id:string;title:string;en:string};previous:Card|null;next:Card|null;exercise:Card|null}|null;
+  lessonMap?: {slug:string;chapter:{id:string;title:string;en:string};previous:Card|null;next:Card|null;exercise:Card|null}|null;
   history?: { id: number; title: string; author: string; reviewed_at: string }[];
   taxonomy?: Taxon[];
   counts?: { kind: string; n: number }[];

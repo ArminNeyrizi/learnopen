@@ -1,3 +1,4 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -5,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {normalize} from '../server/catalog.mjs';
 import {socialWrite,entryActivity,memberScore,leaderboard,collaborativeSuggestions,connectionState,loadSocialPage,profileSocial} from '../server/social.mjs';
 function fixture(){
- const db=new DatabaseSync(':memory:');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;
  db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
  for(const file of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','005_profile_appearance.sql','018_assessment_workspace.sql'])db.exec(readFileSync('migrations/'+file,'utf8'));
  for(let i=1;i<=6;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');

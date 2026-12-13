@@ -9,7 +9,7 @@ import {studyPage,questionNavigation} from './question-study.mjs';
 import {learningPlans,skillCheck} from './learning-plans.mjs';
 import { isReviewer } from './catalog.mjs';
 import { requireThat } from './errors.mjs';
-import { circuitCourse } from './courses.mjs';
+import {pathChoices} from './learning-paths.mjs';
 import { lessonStep } from './study-map.mjs';
 import { entryActivity, profileSocial, loadSocialPage } from './social.mjs';
 import { profileDetails } from './profile.mjs';
@@ -17,7 +17,6 @@ import { publishedSpaces, profileDocuments } from './documents.mjs';
 import { classViews,classList,classPage,adaptivePage } from './classroom.mjs';
 import { networkViews,networkPage,classDiscussion } from './network.mjs';
 import {careerPage} from './career-market.mjs';
-import {getCareer} from './career-catalog.mjs';
 
 const listColumns =
   'e.id,e.kind,e.demo,r.id AS revisionId,r.title,r.summary,r.field,r.course,r.topic,r.language,r.difficulty,CASE WHEN length(r.quiz)>0 THEN 1 ELSE 0 END AS has_quiz,r.author_id,u.name AS author,e.creator_id,cu.name AS creator_name,r.reviewed_at,r.created_at';
@@ -35,7 +34,7 @@ export async function authorizedRevision(db, id, user) {
   return row;
 }
 export async function catalog(db, query = {}, kind = null) {
-  const {where,args,questionJoin}=catalogScope(query,kind);
+  const {where,args,questionJoin}=catalogScope(query,kind,db.catalog);
   const page = Math.min(100000, Math.max(1, parseInt(query.page, 10) || 1));
   const n = (await db.prepare('SELECT count(*) AS n' + listing + questionJoin + where).get(...args)).n;
   const items = await db
@@ -65,7 +64,23 @@ async function publicHistory(db, entryId) {
     )
     .all(entryId);
 }
-export async function loadPage(db, path, query, user) {
+export async function loadPage(db,path,query,user){
+  const page=await resolvePage(db,path,query,user);
+  const cat=db.catalog;
+  if(!cat)return page;
+  if(page.view==='home')return {...page,homeCopy:cat.pages.home,syllabus:cat.featured};
+  if(page.view==='guide')return {...page,guideCopy:cat.pages.guide};
+  if(page.view==='study')return {...page,syllabus:cat.featured};
+  if(page.view==='path')return {...page,courseLinks:cat.courses.filter(c=>c.path===path[1])};
+  if(page.view==='dashboard')return {...page,pathOptions:pathChoices(cat)};
+  if(page.item){
+    const course=cat.getCourse(page.item.field,page.item.course);
+    if(course)page.courseSlug=course.slug;
+    if(page.item.body?.includes('circuit-equivalents'))page.labCopy=cat.pages['circuit-equivalents'].copy;
+  }
+  return page;
+}
+async function resolvePage(db, path, query, user) {
   const [view = 'home', idText] = path;
   const id = Number(idText) || 0;
   if(view==='openstax')return {view,library:await openstaxLibrary(db,idText)};
@@ -82,10 +97,10 @@ export async function loadPage(db, path, query, user) {
     return page;
   }
   if(view==='adaptive')return adaptivePage(db,user);
-  if(view==='path'&&getCareer(idText)){
+  if(view==='path'&&db.catalog.getCareer(idText)){
     const page=await careerPage(db,'career',idText,query);
     page.learningPlan=await learningPlans(db,user,idText);
-    if(['devops','mlops'].includes(idText))page.pathSections=(await loadSocialPage(db,'path',path,query,user)).pathSections;
+    if(db.catalog.getLearningPath(idText)?.sections?.length)page.pathSections=(await loadSocialPage(db,'path',path,query,user)).pathSections;
     return page;
   }
   if(['skills','skill','competency','career'].includes(view)){
@@ -145,12 +160,19 @@ export async function loadPage(db, path, query, user) {
     if(view==='tag')requireThat(typeof idText==='string'&&idText.length>0,'missing',404);
     return {view,ontology:await ontologyDirectory(db,view==='tag'?idText:''),taxonomy:await taxonomy(db)};
   }
-  const circuitItems = () => db.prepare('SELECT ' + listColumns + listing +
-    " WHERE r.field=? AND r.course=? AND r.status='approved' ORDER BY e.id LIMIT 1000"
-  ).all(circuitCourse.field,circuitCourse.course);
-  const circuitLessonMap = async item => item.status==='approved' && item.kind==='article' && item.field===circuitCourse.field && item.course===circuitCourse.course
-    ? lessonStep(circuitCourse.chapters,await circuitItems(),item) : null;
-  if (view === 'course' && idText === circuitCourse.slug) return {view,items:await circuitItems()};
+  const courseItems = course => db.prepare('SELECT ' + listColumns + listing +
+    " WHERE r.field=? AND r.course=? AND r.status='approved' ORDER BY e.id"
+  ).all(course.field,course.course);
+  const lessonFor = async item => {
+    const course=db.catalog?.getCourse(item.field,item.course);
+    return course && item.status==='approved' && item.kind==='article'
+      ? {...lessonStep(course.chapters,await courseItems(course),item),slug:course.slug} : null;
+  };
+  if (view === 'course') {
+    const course=db.catalog.resolveCourse(idText);
+    requireThat(course,'missing',404);
+    return {view,syllabus:course,items:await courseItems(course)};
+  }
   if (view === 'entry' || view === 'history') {
     const entry = await db
       .prepare('SELECT current_id FROM entries WHERE id=? AND current_id IS NOT NULL')
@@ -165,7 +187,7 @@ export async function loadPage(db, path, query, user) {
           ' WHERE r.field=? AND e.id<>? ORDER BY (r.course=?) DESC,e.id LIMIT 3',
       )
       .all(item.field, id, item.course);
-    const lessonMap = view==='entry'?await circuitLessonMap(item):null;
+    const lessonMap = view==='entry'?await lessonFor(item):null;
     return { view, item, lessonMap, history: await publicHistory(db, id), related, ...(view==='entry'?{entryActivity:await entryActivity(db,item,user),ontologyTags:await entryTags(db,id),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id),questionNavigation:await questionNavigation(db,item,query)}:{})}:{}) };
   }
   if (view === 'revision' || view === 'edit') {
@@ -188,7 +210,7 @@ export async function loadPage(db, path, query, user) {
             )
             .all(id)
         : [];
-    return { view, item, base, events,lessonMap:await circuitLessonMap(item),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{}) };
+    return { view, item, base, events,lessonMap:await lessonFor(item),...(item.kind==='question'?{questionSource:await sourceFor(db,item.id)}:{}) };
   }
   if (view === 'review') {
     requireThat(isReviewer(user.role), 'forbidden', 403);

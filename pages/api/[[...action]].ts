@@ -3,7 +3,7 @@ import {issueActions,issueWrite} from '../../server/issues.mjs';
 import {importQuestions} from '../../server/question-import.mjs';
 import {planActions,planWrite} from '../../server/learning-plans.mjs';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { database, transaction,isStaging } from '../../server/runtime.mjs';
+import { requestDatabase, transaction,isStaging } from '../../server/runtime.mjs';
 import { viewer, authenticate, signout, limit } from '../../server/auth.mjs';
 import { Problem, requireThat, textValue } from '../../server/errors.mjs';
 import { parseBody, validatedFile } from '../../server/uploads.mjs';
@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader('Cache-Control', 'private, no-store');
   if(isStaging())res.setHeader('X-Robots-Tag','noindex, nofollow');
   try {
-    const db = database();
+    const db = await requestDatabase();
     const [action, idText] = Array.isArray(req.query.action) ? req.query.action : [];
     const id = Number(idText) || 0;
     let user = await viewer(db, req);

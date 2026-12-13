@@ -1,12 +1,11 @@
 import {requireThat} from './errors.mjs';
 import {transaction} from './runtime.mjs';
-import {learningPaths,getLearningPath} from './learning-paths.mjs';
-import {getCareer,getSkill,careerSkills} from './career-catalog.mjs';
 const all=(db,q,...a)=>db.prepare(q).all(...a);
 const one=(db,q,...a)=>db.prepare(q).get(...a);
 const run=(db,q,...a)=>db.prepare(q).run(...a);
 export const planActions=['path-save','path-remove','path-primary','skill-check'];
 export async function planWrite(db,user,action,data){
+ const {getSkill,getLearningPath}=db.catalog;
  requireThat(user,'signin',401);
  return transaction(db,async()=>{
   if(action==='skill-check'){
@@ -33,14 +32,9 @@ export async function planWrite(db,user,action,data){
 }
 // Supporting practice units are explicitly mapped, not claimed to be
 // equivalent to academic concepts or accredited course requirements.
-const support={
- mathematics:['analytics'],physics:['spreadsheet'],statistics:['python-data','analytics'],'computer-science':['git','linux','python-data'],'computer-engineering':['git','linux','networking'],'electrical-engineering':['spreadsheet','project-scope'],'industrial-engineering':['analytics','scheduling','spreadsheet'],architecture:['architectural-drawing','cad-bim','space-planning'],'civil-engineering':['construction-docs','construction-planning','construction-quality'],'business-management':['market-research','business-model','project-scope'],'accounting-finance':['accounting-basics','spreadsheet','financial-statements'],'visual-communication':['design-foundations','vector-design','image-editing'],'software-engineering':['git','linux','containers','cicd']
-};
-const roleAliases={
- 'graphic-designer':['طراح گرافیک','Graphic design'],'content-creator':['کانتنت کریتور','Content production'],'seo-specialist':['SEO','Search engine optimization'],'digital-marketer':['دیجیتال مارکتینگ','Digital marketing'],'video-editor':['تدوینگر','تدوین ویدیو'],'devops':['مهندسی دواپس','DevOps'],'mlops':['عملیات یادگیری ماشین','MLOps'],'project-manager':['مدیریت پروژه','PM'],'architecture-specialist':['کارشناس طراحی معماری'],'accountant':['حسابداری'],'salesperson':['فروش','Sales'],'senior-financial-specialist':['کارشناس مالی','Finance'],'office-admin':['امور اداری','ICDL','کارشناس اداری'],'construction-execution-engineer':['مجری ساختمان','مدیریت اجرا'],'business-development':['توسعه بازار','BD'],'software-engineering':['برنامه نویسی','مهندسی نرم افزار']
-};
 // Explicitly recorded reads and personal self-checks only, never inferred mastery.
 export async function learningPlans(db,user,only=''){
+ const {learningPaths,getCareer,careerSkills,getSkill}=db.catalog;
  const paths=only?learningPaths.filter(p=>p.slug===only):learningPaths;
  const pref=user?await one(db,'SELECT goal FROM member_preferences WHERE user_id=?',user.id):null;
  const saved=user?await all(db,'SELECT path_slug FROM member_learning_goals WHERE user_id=?',user.id):[];
@@ -60,7 +54,7 @@ export async function learningPlans(db,user,only=''){
    const skillUnit=s=>({key:'skill:'+s.id,title:s.title,en:s.en,route:'skill/'+s.id,available:true,done:checkedIds.has(s.id)});
    const units=c?careerSkills(c).map(skillUnit):
     [...new Set(p.sections.flatMap(s=>s.topics))].map(title=>{const id=indexed.get(title);return {key:id?'entry:'+id:'planned:'+title,title,en:title,route:id?'entry/'+id:'',available:!!id,done:!!id&&readIds.has(id)};});
-   if(!c)units.push(...(support[p.slug]||[]).map(getSkill).filter(Boolean).map(skillUnit));
+   if(!c)units.push(...(p.support||[]).map(getSkill).filter(Boolean).map(skillUnit));
    const tags=c?links.filter(l=>l.career_slug===p.slug).map(({slug,title,en})=>({slug,title,en})):related.filter(t=>t.slug===p.slug);
    const available=units.filter(u=>u.available),done=available.filter(u=>u.done).length;
    // For skills, prefer an available unfinished prerequisite of the first unit.
@@ -73,7 +67,7 @@ export async function learningPlans(db,user,only=''){
      return prior?first(prior,seen):u;
    }
    const next=first(available.find(u=>!u.done))||null;
-   return {slug:p.slug,kind:p.kind,title:c?.title||p.title,en:c?.en||p.en,description:c?.description||p.description,enDescription:p.enDescription,group:c?.group||(p.kind==='academic'?'academic':'technology'),aliases:[...(roleAliases[p.slug]||[]),...aliases.filter(a=>a.tag_slug===p.slug).map(a=>a.alias)],tags,units,available:available.length,total:units.length,done,next,saved:savedIds.has(p.slug),primary:pref?.goal===p.slug};
+   return {slug:p.slug,kind:p.kind,title:c?.title||p.title,en:c?.en||p.en,description:c?.description||p.description,enDescription:p.enDescription,group:c?.group||(p.kind==='academic'?'academic':'technology'),aliases:[...(p.aliases||[]),...aliases.filter(a=>a.tag_slug===p.slug).map(a=>a.alias)],tags,units,available:available.length,total:units.length,done,next,saved:savedIds.has(p.slug),primary:pref?.goal===p.slug};
  });
  return {paths:summaries,primary:pref?.goal||'',signedIn:!!user};
 }

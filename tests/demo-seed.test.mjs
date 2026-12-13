@@ -1,3 +1,4 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -12,7 +13,7 @@ import {authenticate,viewer} from '../server/auth.mjs';
 import {normalize} from '../server/catalog.mjs';
 
 test('isolated synthetic workspace: all migrations, real auth, collaboration and access controls',async()=>{
- const db=new DatabaseSync(':memory:');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;
  try{
   db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
   for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()){

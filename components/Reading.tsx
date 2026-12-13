@@ -33,7 +33,6 @@ import { VideoLibrary } from './VideoLibrary';
 import { FeedbackPanel,ScoredPractice,ProfileExtras } from './Social';
 import { parseReferences } from '../lib/video-references.mjs';
 import { CircuitEquivalentsLab } from './CircuitEquivalentsLab';
-import { circuitCourse } from '../server/courses.mjs';
 
 function Sources({ item }: { item: Revision }) {
   const { t } = useSite();
@@ -74,7 +73,7 @@ export function Reading({ data }: { data: Page }) {
           <Field id={r.field} />
         </a>
         <Chevron size={13} />
-        <a href={r.field===circuitCourse.field&&r.course===circuitCourse.course?href('course/'+circuitCourse.slug):href('search', { field: r.field, course: r.course })}>
+        <a href={data.courseSlug?href('course/'+data.courseSlug):href('search', { field: r.field, course: r.course })}>
           <bdi>{r.course}</bdi>
         </a>
         <Chevron size={13} />
@@ -149,7 +148,7 @@ export function Reading({ data }: { data: Page }) {
             dir={r.language === 'en' ? 'ltr' : 'rtl'}
           >
             {r.kind==='question'&&<QuestionPassage html={r.passageHtml} language={r.language}/>}
-            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='mind-map'?<section key={r.id+':'+i} className="authored-map-preview" aria-label={t('مایندمپ درسنامه','Lesson mind map')}><noscript><ul className="authored-map-outline" aria-label={t('گره‌های نقشه','Map nodes')}>{block.spec.nodes.map(n=><li key={n.id} dir="auto">{n.label}</li>)}</ul></noscript><AuthoredMap en={r.language==='en'} value={block.spec} onChange={()=>{}} readOnly/></section>:block.kind==='interactive'?<CircuitEquivalentsLab key={r.id+':'+i} initial={block.spec.state} language={r.language==='en'?'en':'fa'}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
+            {r.kind==='article'&&r.articleBlocks?r.articleBlocks.map((block,i)=>block.kind==='mind-map'?<section key={r.id+':'+i} className="authored-map-preview" aria-label={t('مایندمپ درسنامه','Lesson mind map')}><noscript><ul className="authored-map-outline" aria-label={t('گره‌های نقشه','Map nodes')}>{block.spec.nodes.map(n=><li key={n.id} dir="auto">{n.label}</li>)}</ul></noscript><AuthoredMap en={r.language==='en'} value={block.spec} onChange={()=>{}} readOnly/></section>:block.kind==='interactive'?<CircuitEquivalentsLab copy={data.labCopy!} key={r.id+':'+i} initial={block.spec.state} language={r.language==='en'?'en':'fa'}/>:<div className="prose" key={r.id+':'+i} dangerouslySetInnerHTML={{__html:block.html}}/>):<div className={'prose'+(r.kind==='question'?' question-rich':'')} dangerouslySetInnerHTML={{ __html: r.html || '' }} />}
               {r.quiz&&<ScoredPractice key={r.id} item={r} activity={data.entryActivity}/>}
             {r.kind === 'question' && (
               <details className="solution">
@@ -325,33 +324,14 @@ export function ActivityView({ data }: { data: Page }) {
     </>
   );
 }
-export function Guide() {
-  const { t, href } = useSite();
+export function Guide({data}:{data:Page}) {
+  const {t,href}=useSite();
+  const guide=data.guideCopy!;
   return (
     <>
-      <Heading>{t('راهنمای مشارکت', 'Contributor guide')}</Heading>
+      <Heading>{t(...guide.title)}</Heading>
       <article className="panel prose">
-        <h2>{t('از کجا شروع کنم؟', 'Getting started')}</h2>
-        <p>
-          {t(
-            'پس از ثبت‌نام، با نقش دانشجو می‌توانید سؤال همراه با راه‌حل بفرستید یا ویرایشی برای یک مقاله پیشنهاد دهید. برای نوشتن مقالهٔ تازه، مدیر باید نقش مشارکت‌کننده را به حساب شما بدهد.',
-            'Register as a student to submit solved questions or suggest edits to published entries. An administrator can grant the contributor role to authors of new articles.',
-          )}
-        </p>
-        <h2>{t('ارسال و بازبینی', 'Submission and review')}</h2>
-        <p>
-          {t(
-            'درس و مبحث را مشخص کنید، راه‌حل را مرحله‌به‌مرحله بنویسید و منبع بدهید. یک بازبین دیگر مطلب را تأیید می‌کند، با ذکر دلیل رد می‌کند یا برای اصلاح بازمی‌گرداند. نتیجه و نظر بازبین در «مشارکت‌های من» در دسترس است.',
-            'Choose a course and topic, explain your reasoning, and cite sources. A separate reviewer may approve, reject with feedback or request changes. Open My contributions to see the outcome and revise returned work.',
-          )}
-        </p>
-        <h2>{t('نسخه‌ها و پیوست‌ها', 'Versions and attachments')}</h2>
-        <p>
-          {t(
-            'هر مطلب منتشرشده تاریخچه دارد. برای پیشنهاد تغییر، نسخهٔ فعلی را باز کنید. پیوست‌ها را همراه با متن برای بازبینی بفرستید.',
-            'Each published entry has a revision history. Start an edit from its current version. Submit attachments together with the text for review.',
-          )}
-        </p>
+        {guide.sections.map((section,i)=><section key={i}><h2>{t(...section.heading)}</h2><p>{t(...section.text)}</p></section>)}
         <h2>{t('دربارهٔ منابع متن‌باز', 'Open-source credits')}</h2>
         <ul>
           {[

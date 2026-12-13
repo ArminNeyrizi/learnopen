@@ -1,3 +1,4 @@
+import {publishedCatalog} from './career-catalog.mjs';
 import postgres from 'postgres';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { database as sqlite } from './db.mjs';
@@ -76,4 +77,15 @@ export async function transaction(db, fn) {
     db.exec('ROLLBACK');
     throw error;
   }
+}
+
+export async function requestDatabase() {
+  const db=database();
+  if(!db.within) {
+    if(process.env.UNIPEDIA_DEMO_MODE!=='1' && !process.env.UNIPEDIA_DB)
+      throw Error('Set UNIPEDIA_DATABASE_URL to the Neon database');
+    return db;
+  }
+  // Never attach request state to the shared pool.
+  return {...db,catalog:await publishedCatalog(db)};
 }

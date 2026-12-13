@@ -11,7 +11,6 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { fields } from '../server/catalog.mjs';
-import { circuitCourse } from '../server/courses.mjs';
 import {
   useSite,
   Field,
@@ -89,6 +88,7 @@ export function Questions({ items }: { items: Card[] }) {
 }
 export function Home({ data }: { data: Page }) {
   const { t, href, number } = useSite();
+  const home=data.homeCopy!;
   const counts = data.counts || [];
   return (
     <>
@@ -102,14 +102,11 @@ export function Home({ data }: { data: Page }) {
         <div className="hero-copy">
           <div className="hero-label">
             <span />
-            {t('دانش باز', 'Open knowledge')}
+            {t(...home.label)}
           </div>
-          <h1>{t('یادگیری برای همه', 'Learning for everyone')}</h1>
+          <h1>{t(...home.title)}</h1>
           <p>
-            {t(
-              'مفاهیم را بفهمید، با حل مسئله تمرین کنید و دانش خود را در عمل به کار بگیرید.',
-              'Understand concepts, practise with problems and put your knowledge into practice.',
-            )}
+            {t(...home.intro)}
           </p>
           <div className="hero-actions">
             <a className="button primary" href={href('articles')}>
@@ -124,19 +121,19 @@ export function Home({ data }: { data: Page }) {
         </div>
         <div className="hero-figure">
           <img
-            src="/art/torus-wireframe.svg"
-            alt={t('سطح سه‌بعدی چنبره با شبکهٔ مختصات', 'A torus plotted on coordinate axes')}
+            src={home.image}
+            alt={t(...home.alt)}
           />
           <span dir="ltr">
-            Torus <i /> <bdi>{t('سطح چنبره', 'Parametric surface')}</bdi>
+            {home.figure} <i /> <bdi>{t(...home.caption)}</bdi>
           </span>
         </div>
       </section>
-      <a className="course-feature panel" href={href('course/'+circuitCourse.slug)}>
-        <span className="field-icon electrical"><GraduationCap size={23}/></span>
-        <span><strong>{t('مسیر یادگیری: مدار الکتریکی ۱','Learning path: Electric Circuits I')}</strong><small>{t('سرفصل منظم، درسنامه، ویدیو و تمرین با پاسخ','Structured chapters, articles, videos and worked exercises')}</small></span>
+      {data.syllabus&&<a className="course-feature panel" href={href('course/'+data.syllabus.slug)}>
+        <span className={'field-icon '+data.syllabus.field}><GraduationCap size={23}/></span>
+        <span><strong>{t(...home.featureTitle)}</strong><small>{t(...home.featureText)}</small></span>
         <Chevron size={20}/>
-      </a>
+      </a>}
       <div className="quick-stats">
         {(
           [
@@ -334,7 +331,7 @@ export function Subjects({ data }: { data: Page }) {
               </h2>
               {[...new Set(rows.map((x) => x.course))].map((c) => (
                 <div key={c}>
-                  <a className="course-link" href={f===circuitCourse.field&&c===circuitCourse.course?href('course/'+circuitCourse.slug):href('search', { field: f, course: c })}>
+                  <a className="course-link" href={href('search', { field: f, course: c })}>
                     <bdi>{c}</bdi>
                     <Chevron />
                   </a>

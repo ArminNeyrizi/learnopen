@@ -5,7 +5,7 @@ import {StudyView} from '../components/Study';
 import {OpenStaxLibrary} from '../components/OpenStaxLibrary';
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
-import { database,isStaging } from '../server/runtime.mjs';
+import { requestDatabase,isStaging } from '../server/runtime.mjs';
 import { viewer } from '../server/auth.mjs';
 import { loadPage } from '../server/queries.mjs';
 import { renderMarkdown, renderQuestionMarkdown, renderArticleBlocks } from '../server/render.mjs';
@@ -18,7 +18,7 @@ import {KnowledgeExplorer,TagView} from '../components/KnowledgeExplorer';
 import {LearningExplorer,AcademicPathView} from '../components/LearningExplorer';
 import { Gate, Auth, Editor } from '../components/Forms';
 import { Reading, ActivityView, Guide } from '../components/Reading';
-import { CircuitCourse } from '../components/CircuitCourse';
+import { CourseView } from '../components/CircuitCourse';
 import { DashboardView,CommunityView,PathsView,ReportsView,LeaderboardView } from '../components/Social';
 import { ProfileView } from '../components/Profile';
 import { ClassroomView,ClassroomsView,AdaptiveView } from '../components/Classroom';
@@ -36,7 +36,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (ctx) => {
   ) as Query;
   const demoMode = isStaging() || (process.env.UNIPEDIA_DEMO_MODE==='1' && !process.env.UNIPEDIA_DATABASE_URL && !process.env.VERCEL);
   if(demoMode)ctx.res.setHeader('X-Robots-Tag','noindex, nofollow');
-  const db = database();
+  const db = await requestDatabase();
   const user = (await viewer(db, ctx.req)) as User | null;
   ctx.res.setHeader('Cache-Control', 'private, no-store');
   ctx.res.setHeader('Vary', 'Cookie');
@@ -107,7 +107,7 @@ export default function learnopen(props: Props) {
     study: ['آمادگی امتحان','Exam preparation'],
     assessments:['آزمون‌های من','My assessments'],test:['آزمون','Test'],'review-questions':['دفترچه اشتباهات','Error notebook'],issues:['ایرادها','Issues'],issue:['ایراد','Issue'],diagram:['طراحی مدار','Circuit diagram studio'],'question-import':['ورود گروهی سؤال','Batch import'],
     subjects: ['رشته‌ها و درس‌ها', 'Fields and courses'],
-    course: ['مدار الکتریکی ۱', 'Electric Circuits I'],
+    course: data.syllabus?.title || ['درس','Course'],
     paths:['مسیرهای یادگیری','Learning paths'],path:['مسیر یادگیری','Learning path'],dashboard:['داشبورد یادگیری','Learning dashboard'],community:['جامعه و دوستان','Community and friends'],leaderboard:['رتبه‌بندی','Leaderboard'],reports:['صف گزارش‌ها','Report queue'],
     classrooms:['کلاس‌های من','My classrooms'],classroom:['کلاس','Classroom'],adaptive:['یادگیری تطبیقی','Adaptive learning'],forums:['انجمن‌های علمی','Communities'],discussion:['گفت‌وگو','Discussion'],opportunities:['فرصت‌ها','Opportunities'],'network-reports':['گزارش‌های جامعه','Community reports'],
     projects:['پروژه‌ها','Projects'],opportunity:['فرصت','Opportunity'],career:['مسیر شغلی','Career path'],skills:['مهارت‌ها','Skills'],skill:['مهارت','Skill'],competency:['شایستگی','Competency'],
@@ -150,7 +150,7 @@ export default function learnopen(props: Props) {
   else if (['articles', 'search'].includes(v)) content = <Listing data={data} />;
   else if (v === 'subjects') content = <KnowledgeExplorer data={data} />;
   else if (v === 'tag') content = <TagView data={data} />;
-  else if (v === 'course') content = <CircuitCourse data={data} />;
+  else if (v === 'course') content = <CourseView data={data} />;
   else if(v==='paths')content=<LearningExplorer data={data}/>;
   else if(v==='path')content=<AcademicPathView data={data}/>;
   else if(v==='dashboard')content=<DashboardView data={data}/>;
@@ -175,7 +175,7 @@ export default function learnopen(props: Props) {
   else if (['me', 'admin', 'review'].includes(v)) content = <ActivityView data={data} />;
   else if (v === 'signin' || v === 'signup') content = <Auth signup={v === 'signup'} />;
   else if (v === 'gate') content = <Gate next={data.next} />;
-  else if (v === 'guide') content = <Guide />;
+  else if (v === 'guide') content = <Guide data={data} />;
   else
     content = (
       <div className="panel">

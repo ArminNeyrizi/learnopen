@@ -1,13 +1,14 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {catalogScope} from '../server/catalog-scope.mjs';
 import {studyPage,questionNavigation} from '../server/question-study.mjs';
-import {circuitCourse} from '../server/courses.mjs';
+const circuitCourse=fixtureCatalog.featured;
 
 const filters={field:circuitCourse.field,course:circuitCourse.course,midterm:'1',format:'quiz',track:'university'};
 function fixture(){
- const db=new DatabaseSync(':memory:');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;
  db.exec("CREATE TABLE entries(id INTEGER PRIMARY KEY,kind TEXT,current_id INTEGER);CREATE TABLE revisions(id INTEGER PRIMARY KEY,title TEXT,summary TEXT,body TEXT,solution TEXT,field TEXT,course TEXT,topic TEXT,language TEXT,difficulty TEXT,quiz TEXT,status TEXT,reviewed_at TEXT);CREATE TABLE question_sources(revision_id INTEGER PRIMARY KEY,track TEXT,source_kind TEXT,exam_year INTEGER);CREATE TABLE practice_review(user_id INTEGER,entry_id INTEGER,revision_id INTEGER,last_correct INTEGER,due_at TEXT,PRIMARY KEY(user_id,entry_id));");
  const add=(id,topic,difficulty='easy',kind='question',status='approved',quiz='{}')=>{
   db.prepare('INSERT INTO entries VALUES(?,?,?)').run(id,kind,id);
@@ -33,7 +34,7 @@ test('study and bank sequences preserve scope, boundaries, and source metadata',
    previous=id;id=nav.next?.id??null;
   }
   assert.equal(id,null);
-  const scope=catalogScope(filters,'question');
+  const scope=catalogScope(filters,'question',db.catalog);
   const bank=db.prepare('SELECT e.id FROM entries e JOIN revisions r ON r.id=e.current_id '+scope.questionJoin+scope.where+' ORDER BY r.reviewed_at DESC,r.id DESC').all(...scope.args);
   const nav=await questionNavigation(db,item(db,bank[17].id),{...filters,practice:'bank'});
   assert.equal(nav.position,18);assert.equal(nav.next.id,bank[18].id);assert.equal(nav.total,22);

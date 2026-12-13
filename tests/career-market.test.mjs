@@ -1,16 +1,16 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {careers,skills,competencies,getSkill,getCareer,careerSkills} from '../server/career-catalog.mjs';
-import {learningPaths,getLearningPath} from '../server/learning-paths.mjs';
+const {careers,skills,competencies,getSkill,getCareer,careerSkills,learningPaths,getLearningPath}=fixtureCatalog;
 import {careerPage,opportunityInput} from '../server/career-market.mjs';
 import {networkWrite,networkPage} from '../server/network.mjs';
 const actor=id=>({id,role:'student'});
 const employer=actor(1),worker=actor(2),other=actor(3),outsider=actor(4);
 const future=()=>new Date(Date.now()+86400000).toISOString();
 function fixture(){
- const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;db.exec('PRAGMA foreign_keys=ON');
  for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','009_classroom_network.sql','012_career_marketplace.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
  for(let i=1;i<=4;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');
  return db;

@@ -4,10 +4,9 @@ import {fields,normalize} from './catalog.mjs';
 import {transaction} from './runtime.mjs';
 import {quizOf,recordPractice,practiceStats,reviewPage,reviewStamp} from './practice-review.mjs';
 import {renderQuestionMarkdown} from './render.mjs';
-import {circuitCourse} from './courses.mjs';
+import {courseFor,examTopics} from './courses.mjs';
 import {ontologyFilter,tagPredicate} from './ontology.mjs';
 const all=(db,q,...a)=>db.prepare(q).all(...a),one=(db,q,...a)=>db.prepare(q).get(...a),run=(db,q,...a)=>db.prepare(q).run(...a);
-const midtermTopics=circuitCourse.chapters.slice(0,3).flatMap(c=>c.topics);
 export const assessmentActions=['test-start','test-answer','test-submit'];
 function int(v,low,high){const n=Number(v);requireThat(v!==''&&v!=null&&Number.isInteger(n)&&n>=low&&n<=high,'invalid_fields');return n;}
 const owned=async(db,id,user)=>{requireThat(Number.isSafeInteger(id)&&id>0,'missing',404);const test=await one(db,'SELECT * FROM practice_tests WHERE id=? AND user_id=?',id,user.id);requireThat(test,'missing',404);return test;};
@@ -41,12 +40,16 @@ export async function assessmentWrite(db,user,action,id,data){
    if(year){filters.push('qs.exam_year=?');args.push(Number(year));}if(source){filters.push("COALESCE(qs.source_kind,'other')=?");args.push(source);}if(language){filters.push('r.language=?');args.push(language);}
    const search=normalize(data.q).slice(0,200);if(search){filters.push("instr(search_text(r.title||' '||r.summary||' '||r.body||' '||r.course||' '||r.topic||' '||r.solution),?)>0");args.push(search);}
    for(const [k,v] of [['field',field],['course',course],['topic',topic],['difficulty',difficulty]])if(v){filters.push('r.'+k+'=?');args.push(v);}
-   if(data.midterm==='1'||data.midterm===true){filters.push('r.field=?','r.course=?','r.topic IN ('+midtermTopics.map(()=>'?').join(',')+')');args.push(circuitCourse.field,circuitCourse.course,...midtermTopics);}
+   if(data.midterm==='1'||data.midterm===true){
+     const syllabus=courseFor(db.catalog,data);
+     const midtermTopics=syllabus?examTopics(syllabus):[];
+     requireThat(midtermTopics.length,'invalid_fields');
+     filters.push('r.field=?','r.course=?','r.topic IN ('+midtermTopics.map(()=>'?').join(',')+')');args.push(syllabus.field,syllabus.course,...midtermTopics);}
    for(const [k,kind] of [['disciplines','discipline'],['lessons','course']]){const slugs=ontologyFilter(data[k]);if(slugs.length){filters.push(tagPredicate(slugs,kind));args.push(...slugs);}}
    restrictToBook(data,filters,args);
    const rows=(await all(db,'SELECT r.id,r.quiz FROM entries e JOIN revisions r ON r.id=e.current_id LEFT JOIN question_sources qs ON qs.revision_id=r.id WHERE '+filters.join(' AND ')+' ORDER BY RANDOM() LIMIT 120',...args)).filter(r=>quizOf(r.quiz)).slice(0,count);
    requireThat(rows.length>0,'invalid_fields');
-   const title=textValue(data.title,120,false)||((data.midterm==='1'||data.midterm===true)?'آزمون میان‌ترم مدار ۱':course||'آزمون تمرینی');
+   const title=textValue(data.title,120,false)||((data.midterm==='1'||data.midterm===true)?'آزمون میان‌ترم '+courseFor(db.catalog,data).course:course||'آزمون تمرینی');
    const start=reviewStamp(),ends=reviewStamp(Date.now()+minutes*60000);
    const row=await one(db,'INSERT INTO practice_tests(user_id,title,started_at,ends_at,negative) VALUES(?,?,?,?,?) RETURNING id',user.id,title,start,ends,negative);
    for(const [i,r] of rows.entries())await run(db,'INSERT INTO practice_test_items(test_id,position,revision_id) VALUES(?,?,?)',row.id,i+1,r.id);

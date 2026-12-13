@@ -1,3 +1,4 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -8,7 +9,7 @@ const actor=(id,role='student')=>({id,role});
 const teacher=actor(1),student=actor(2),outsider=actor(3),other=actor(4),reviewer=actor(5,'reviewer');
 const future=()=>new Date(Date.now()+86400000).toISOString();
 function fixture(){
- const db=new DatabaseSync(':memory:');
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;
  db.exec('PRAGMA foreign_keys=ON');
  for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','009_classroom_network.sql','012_career_marketplace.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
  for(let i=1;i<=5;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');

@@ -34,9 +34,9 @@ export function BranchMap({title,root,branches,initial,initialTopic,list=false}:
 
 export function LessonMap({map,title,topic}:{map:NonNullable<Page['lessonMap']>;title:string;topic:string}) {
   const {t,href}=useSite();
-  const course='course/circuits-1';
+  const course='course/'+map.slug;
   return <nav className="panel lesson-mini-map" aria-label={t('جایگاه درس در مسیر','Lesson position in the path')}>
-    <div className="lesson-mini-context"><a href={href(course,{chapter:map.chapter.id,topic})+'#course-map'}>{t('نقشهٔ مدار ۱','Circuits I map')}</a><span aria-hidden="true"> / </span><bdi>{t(map.chapter.title,map.chapter.en)}</bdi></div>
+    <div className="lesson-mini-context"><a href={href(course,{chapter:map.chapter.id,topic})+'#course-map'}>{t('نقشهٔ درس','Course map')}</a><span aria-hidden="true"> / </span><bdi>{t(map.chapter.title,map.chapter.en)}</bdi></div>
     <div className="lesson-mini-nodes">
       {map.previous&&<a href={href('entry/'+map.previous.id)}><small>{t('مرور درس قبلی','Review previous lesson')}</small><bdi>{map.previous.title}</bdi></a>}
       <div className="lesson-mini-current" aria-current="step"><small>{t('اینجایی','You are here')}</small><bdi>{title}</bdi></div>

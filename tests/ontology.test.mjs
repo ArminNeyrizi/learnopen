@@ -1,3 +1,4 @@
+import {fixtureCatalog} from './catalog-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -9,7 +10,7 @@ import {learningPlans,planWrite,skillCheck} from '../server/learning-plans.mjs';
 import {opportunityInput} from '../server/career-market.mjs';
 const actor=id=>({id,role:'student'});
 function fixture(){
- const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
+ const db=new DatabaseSync(':memory:');db.catalog=fixtureCatalog;db.exec('PRAGMA foreign_keys=ON');db.function('search_text',{deterministic:true},normalize);
  for(const f of ['001_initial.sql','002_review_events.sql','003_quiz.sql','004_social_learning.sql','009_classroom_network.sql','012_career_marketplace.sql'])db.exec(readFileSync('migrations/'+f,'utf8'));
  for(let i=1;i<=2;i++)db.prepare('INSERT INTO users(id,name,email) VALUES(?,?,?)').run(i,'Member '+i,'m'+i+'@example.test');
  const rows=[['آشنایی با نظریهٔ گراف','computing','ساختمان داده','article','approved'],['مشتق و نرخ تغییر','math','ریاضی عمومی ۱','article','approved'],['احتمال شرطی و قاعدهٔ بیز','statistics','احتمال مقدماتی','article','approved'],['قانون اهم','electrical','مدار الکتریکی ۱','article','approved'],['تمرین مشتق','math','ریاضی عمومی ۱','question','approved'],['مقاله پنهان','math','ریاضی عمومی ۱','article','pending']];
@@ -73,10 +74,10 @@ test('private multi-goal plan, preserved preferences, shared self-checks and rea
 });
 test('one project can require multiple occupation tags without duplicate skills',()=>{
  const input={structured:'1',realListing:'yes',careerSlugs:['graphic-designer','video-editor'],requiredSkills:['design-foundations','video-story'],requiredCompetencies:['graphic-designer-identity','video-editor-edit'],responsibilities:'Campaign',deliverables:'Media',acceptance:'Review',currency:'IRT',budgetMin:100,budgetMax:200,durationDays:7};
- const spec=opportunityInput(input,'project');
+ const spec=opportunityInput(input,'project',fixtureCatalog);
  assert.equal(spec.requirements.filter(r=>r.type==='career').length,2);
  assert.equal(spec.requirements.filter(r=>r.type==='skill').length,2);
- assert.throws(()=>opportunityInput({...input,requiredCompetencies:['devops-delivery']},'project'));
- const legacy=opportunityInput({...input,careerSlugs:[],careerSlug:'graphic-designer',requiredCompetencies:[]},'project');
+ assert.throws(()=>opportunityInput({...input,requiredCompetencies:['devops-delivery']},'project',fixtureCatalog));
+ const legacy=opportunityInput({...input,careerSlugs:[],careerSlug:'graphic-designer',requiredCompetencies:[]},'project',fixtureCatalog);
  assert.equal(legacy.requirements.filter(r=>r.type==='career').length,1);
 });

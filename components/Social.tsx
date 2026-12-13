@@ -2,7 +2,6 @@ import {PracticeMetrics} from './Assessments';
 import {QuestionOptions} from './QuestionContent';
 import { useState,useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, Flag, CheckCircle2, BookOpen, Trophy, Users, GraduationCap, BriefcaseBusiness, Target, ArrowUpRight, UserPlus, UserCheck, Shield, Sparkles, ChartNoAxesCombined, CircleHelp,Search,MoreHorizontal,Clock,UserRoundPlus,UserRoundCheck,UserRoundSearch,ArrowLeft,Inbox,Check,X } from 'lucide-react';
-import { learningPaths } from '../server/learning-paths.mjs';
 import { useSite, Heading, Empty, type Page, type Revision } from './shared';
 import type { Board, EntryActivity, RankedMember, ProfileSocial, NetworkMember } from './social-types';
 
@@ -114,7 +113,7 @@ function Leaderboard({board,compact=false}:{board:Board;compact?:boolean}) {
     <small>{t('رتبه فقط برای اعضای داوطلب و امتیازهای واقعی است؛ حساب‌های نمونه حذف می‌شوند.','Ranks include opted-in members with actual points; sample accounts are excluded.')}</small>
   </section>;
 }
-function PreferencesForm({initial}:{initial:{goal:string;personalize:number;share_rank:number}}) {
+function PreferencesForm({initial,learningPaths=[]}:{learningPaths?:Page['pathOptions'];initial:{goal:string;personalize:number;share_rank:number}}) {
   const {t}=useSite();const action=useAction();
   const [goal,setGoal]=useState(initial.goal),[personalize,setPersonalize]=useState(Boolean(initial.personalize)),[shareRank,setShareRank]=useState(Boolean(initial.share_rank));
   return <form className="panel social-form" onSubmit={e=>{e.preventDefault();void action.send('preferences',{goal,personalize,shareRank},()=>location.reload());}}>
@@ -147,7 +146,7 @@ export function DashboardView({data}:{data:Page}) {
       <small>{t('پیشنهاد جمعی تنها با هم‌پوشانی کافی کاربران فعال می‌شود؛ جایگزین پیش‌نیاز علمی نیست.','Collaborative suggestions require sufficient overlap and do not replace scientific prerequisites.')}</small>
     </section>
     <section className="panel"><h2>{t('جایگاه شما','Your rankings')}</h2><div className="social-actions"><span className="xp-chip">{t('مشارکت','Contribution')}: {d.myContribution===null?'—':number(d.myContribution)}</span><span className="xp-chip">{t('تمرین','Practice')}: {d.myLearning===null?'—':number(d.myLearning)}</span><a href={href('leaderboard')}>{t('جدول رتبه‌بندی','Leaderboard')}</a></div><small>{t('رتبه در میان کاربران داوطلب؛ این عدد سنجه تسلط یا توانایی نیست.','Rank among opted-in members, not a measure of mastery or ability.')}</small></section>
-    <PreferencesForm initial={d.preferences}/>
+    <PreferencesForm learningPaths={data.pathOptions} initial={d.preferences}/>
   </div>;
 }
 function ConnectionAvatar({member}:{member:NetworkMember}){
@@ -201,7 +200,7 @@ export function PathsView({data}:{data:Page}) {
   const {t,href,number}=useSite();const p=data.learningPath;const [pathFilter,setPathFilter]=useState('');
   if(p)return <div className="social-page"><a className="text-link" href={href('paths')}>{t('همه مسیرها','All paths')}</a><section className="panel course-hero"><div className="course-eyebrow">{p.kind==='academic'?<GraduationCap size={19}/>:<BriefcaseBusiness size={19}/>} {p.kind==='academic'?t('مسیر آکادمیک','Academic path'):t('مسیر شغلی','Career path')}</div><h1>{t(p.title,p.en)}</h1><p>{t(p.description,p.enDescription)}</p><a className="button primary" href={href('dashboard')}>{t('انتخاب هدف در داشبورد','Set goal in dashboard')}</a><small>{t('نقشه پیشنهادی اولیه است؛ اعتبارنامه دانشگاهی یا تضمین شغلی نیست.','This is a starter roadmap, not a degree or job guarantee.')}</small></section>
     {data.pathSections?.map(s=><section className="panel course-chapter" key={s.title}><h2>{t(s.title,s.en)}</h2>{s.topics.map(topic=><div className="path-topic" key={topic.title}>{topic.entry?<a href={href('entry/'+topic.entry.id)}><BookOpen size={17}/><bdi>{topic.title}</bdi><ArrowUpRight size={14}/></a>:<><span dir="auto">{topic.title}</span><small>{t('در برنامه توسعه','Planned')}</small></>}</div>)}</section>)}
-    {p.slug==='electrical-engineering'&&<a className="button white" href={href('course/circuits-1')}>{t('درس کامل مدار الکتریکی ۱','Electric Circuits I course')}</a>}
+    {data.courseLinks?.map(course=><a key={course.slug} className="button white" href={href('course/'+course.slug)}>{t(...course.title)}</a>)}
   </div>;
   return <div className="social-page"><Heading description={t('یک دانشنامه، مسیرهای متفاوت تحصیل و اشتغال.','One encyclopedia, different academic and professional routes.')}>{t('مسیرهای یادگیری','Learning paths')}</Heading><div className="workspace-actions"><a className="button primary" href={href('skills')}>{t('کتابخانه مهارت‌ها','Skill library')}</a><a className="button white" href={href('projects',{examples:'1'})}>{t('پروژه‌های تمرینی','Practice projects')}</a></div><div className="connection-search"><Search size={19}/><input value={pathFilter} onChange={e=>setPathFilter(e.target.value)} placeholder={t('جست‌وجوی مسیر شغلی یا دانشگاهی…','Find a career or academic path…')} aria-label={t('جست‌وجوی مسیر','Search paths')}/></div>{['academic','career'].map(kind=><section key={kind}><h2 className="path-heading">{kind==='academic'?t('مسیرهای دانشگاهی','Academic paths'):t('مسیرهای شغلی','Career paths')}</h2><div className="path-grid">{data.paths?.filter(p=>p.kind===kind&&(p.title+' '+p.en+' '+p.description).toLowerCase().includes(pathFilter.toLowerCase().trim())).map(p=><a className="panel path-card" key={p.slug} href={href('path/'+p.slug)}><span className={'metric-icon '+(kind==='academic'?'blue':'green')}>{kind==='academic'?<GraduationCap size={23}/>:<BriefcaseBusiness size={23}/>}</span><h3>{t(p.title,p.en)}</h3><p>{t(p.description,p.enDescription)}</p><small>{number(p.sections.reduce((n,s)=>n+s.topics.length,0))} {t('مبحث مسیر','path topics')} · {t('مشاهده مسیر','Open path')} <ArrowUpRight size={14}/></small></a>)}</div></section>)}</div>;
 }

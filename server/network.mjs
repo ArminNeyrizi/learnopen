@@ -3,7 +3,6 @@ import {transaction} from './runtime.mjs';
 import {isReviewer} from './catalog.mjs';
 import {one,all,run,validId,intId,now,field,instant,classAccess,blocked} from './classroom.mjs';
 import {marketplaceActions,projectAction,opportunityInput,saveOpportunitySpec,enrichOpportunities,opportunityDetail,catalogChoices,marketExamples} from './career-market.mjs';
-import {getCareer,getSkill,getCompetency} from './career-catalog.mjs';
 export const networkViews=['forums','discussion','opportunities','projects','opportunity','network-reports'];
 export const networkActions=['network-post','network-reply','network-vote','network-accept','network-hide','network-lock','opportunity-create','opportunity-close','network-report','network-review',...marketplaceActions];
 export const categories=['general','math','physics','computing','statistics','electrical','career'];
@@ -94,7 +93,7 @@ export async function networkWrite(db,user,action,id,data){
     }
     if(action==='opportunity-create'){
       const kind=field(data,'kind',20);requireThat(opportunityKinds.includes(kind),'invalid_fields');
-      const spec=opportunityInput(data,kind);
+      const spec=opportunityInput(data,kind,db.catalog);
       const expires=instant(data.expiresAt);requireThat(expires>now()&&new Date(expires)-Date.now()<=180*86400000,'invalid_fields');
       const url=field(data,'applyUrl',500,false);
       if(url){
@@ -175,9 +174,10 @@ export async function networkPage(db,view,path,query,user){
   });
   if(view==='opportunity')return transaction(db,async()=>({view,network:await opportunityDetail(db,await opportunity(db,Number(path[1]),user),user)}));
   if(view==='opportunities'||view==='projects'){
+    const {getCareer,getSkill,getCompetency}=db.catalog;
     const uid=memberId(user),kind=view==='projects'?'project':opportunityKinds.includes(query.kind)?query.kind:'';
     const own=query.mine==='1'&&user;
-    if(query.examples==='1')return {view,network:{kind:view==='projects'?'project':'job',exampleMode:true,examples:marketExamples(query,kind),catalog:catalogChoices(),career:query.career||'',skill:query.skill||'',competency:query.competency||''}};
+    if(query.examples==='1')return {view,network:{kind:view==='projects'?'project':'job',exampleMode:true,examples:marketExamples(query,kind,db.catalog),catalog:catalogChoices(db.catalog),career:query.career||'',skill:query.skill||'',competency:query.competency||''}};
     const condition=own?'o.author_id=? AND o.status<>\'hidden\'':"o.status='open' AND o.expires_at>?";
     const career=getCareer(query.career)?query.career:'';
     const skill=getSkill(query.skill)?query.skill:'';
@@ -187,7 +187,7 @@ export async function networkPage(db,view,path,query,user){
     const args=[own?uid:now(),uid,uid,...(kind?[kind]:[]),...filter.flat()];
     const page=Math.min(10000,Math.max(1,parseInt(query.page,10)||1));
     const items=await all(db,"SELECT o.*,u.name AS author FROM opportunities o JOIN users u ON u.id=o.author_id WHERE "+condition+" AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.user_id=? AND b.target_id=o.author_id) OR (b.target_id=? AND b.user_id=o.author_id)) "+(kind?'AND o.kind=? ':'')+reqFilter+" ORDER BY o.id DESC LIMIT 30 OFFSET ?",...args,(page-1)*30);
-    return {view,network:{opportunities:await enrichOpportunities(db,items),kind,mine:Boolean(own),career,skill,competency,catalog:catalogChoices(),template:getCareer(query.template)||null}};
+    return {view,network:{opportunities:await enrichOpportunities(db,items),kind,mine:Boolean(own),career,skill,competency,catalog:catalogChoices(db.catalog),template:getCareer(query.template)||null}};
   }
   if(view==='network-reports')return {view,network:{reports:await reports(db,user)}};
   requireThat(false,'missing',404);

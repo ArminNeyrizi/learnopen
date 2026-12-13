@@ -1,8 +1,7 @@
 import {requireThat,textValue} from './errors.mjs';
-import {getCareer,getSkill,getCompetency,careerSkills,careers,skills,skillCareers,referenceLinks,skillReferences} from './career-catalog.mjs';
 import {one,all,run,validId,intId,now,blocked,field} from './classroom.mjs';
 export const marketplaceActions=['project-propose','project-withdraw','project-decide'];
-export function catalogChoices(){return {careers:careers.map(c=>({slug:c.slug,title:c.title,en:c.en,group:c.group,skillIds:careerSkills(c).map(s=>s.id),competencies:c.competencies.map(x=>({id:x.id,title:x.title,en:x.en}))})),skills:skills.map(s=>({id:s.id,title:s.title,en:s.en}))};}
+export function catalogChoices({careers,skills,careerSkills}){return {careers:careers.map(c=>({slug:c.slug,title:c.title,en:c.en,group:c.group,skillIds:careerSkills(c).map(s=>s.id),competencies:c.competencies.map(x=>({id:x.id,title:x.title,en:x.en}))})),skills:skills.map(s=>({id:s.id,title:s.title,en:s.en}))};}
 function ids(value,max){
  if(value==null||value==='')return [];
  let a=value;if(typeof a==='string'){try{a=JSON.parse(a)}catch{requireThat(false,'invalid_fields')}}
@@ -10,12 +9,13 @@ function ids(value,max){
  return [...new Set(a)];
 }
 const integer=(v,min,max)=>{requireThat(v!==''&&v!=null,'invalid_fields');const n=Number(v);requireThat(Number.isSafeInteger(n)&&n>=min&&n<=max,'invalid_fields');return n;};
-export function opportunityInput(data,kind){
+export function opportunityInput(data,kind,catalog){
  const structured=data.structured==='1'||data.structured===true||data.careerSlug||data.careerSlugs||data.requiredSkills||data.preferredSkills||data.requiredCompetencies;
  if(!structured)return null; // Legacy collaboration listings remain valid and non-biddable.
  requireThat(data.realListing==='yes'||data.realListing===true,'invalid_fields');
  const legacy=textValue(data.careerSlug,100,false);
  const careerSlugs=[...new Set([...ids(data.careerSlugs,8),...(legacy?[legacy]:[])])];
+ const {getCareer,getSkill,getCompetency}=catalog;
  requireThat(careerSlugs.length<=8&&careerSlugs.every(x=>getCareer(x)),'invalid_fields');
  const req=ids(data.requiredSkills,30),pref=ids(data.preferredSkills,30),competences=ids(data.requiredCompetencies,12);
  requireThat(req.length+pref.length<=30&&req.every(x=>!pref.includes(x)),'invalid_fields');
@@ -98,25 +98,17 @@ export async function opportunityDetail(db,row,user){
  }
  return {opportunity:item,proposals,owner,open:row.status==='open'&&row.expires_at>now()};
 }
-const wikiRelated={
- 'scheduling':['آشنایی با نظریهٔ گراف'],
- 'ml-evaluation':['احتمال شرطی و قاعدهٔ بیز'],
- 'python-data':['احتمال شرطی و قاعدهٔ بیز'],
- 'model-serving':['احتمال شرطی و قاعدهٔ بیز'],
- 'financial-analysis':['مشتق و نرخ تغییر'],
- 'analytics':['احتمال شرطی و قاعدهٔ بیز'],
- 'networking':['آشنایی با نظریهٔ گراف'],
- 'construction-planning':['انتگرال معین و مساحت']
-};
-export function marketExamples(query,kind){
+
+export function marketExamples(query,kind,{careers,careerSkills}){
  const list=careers.filter(c=>(!query.career||c.slug===query.career)&&(!query.skill||careerSkills(c).some(s=>s.id===query.skill))&&(!query.competency||c.competencies.some(x=>x.id===query.competency)));
  return list.map(c=>({slug:c.slug,title:c.title,en:c.en,group:c.group,job:c.job,project:c.project,skillCount:careerSkills(c).length}));
 }
 export async function careerPage(db,view,id,query){
- if(view==='skills')return {view,careerData:{skills:skills.map(s=>({id:s.id,title:s.title,en:s.en})),catalog:catalogChoices()}};
+ const {getCareer,getSkill,getCompetency,careerSkills,skills,skillCareers,referenceLinks,skillReferences}=db.catalog;
+ if(view==='skills')return {view,careerData:{skills:skills.map(s=>({id:s.id,title:s.title,en:s.en})),catalog:catalogChoices(db.catalog)}};
  if(view==='skill'){
    const s=getSkill(id);requireThat(s,'missing',404);
-   const titles=wikiRelated[id]||[];
+   const titles=s.related||[];
    const articles=titles.length?await all(db,"SELECT e.id,r.title,r.summary FROM entries e JOIN revisions r ON r.id=e.current_id WHERE e.kind='article' AND r.status='approved' AND r.title IN ("+titles.map(()=>'?').join(',')+")",...titles):[];
    return {view,careerData:{skill:s,relatedSkills:s.prerequisites.map(getSkill).filter(Boolean).map(x=>({id:x.id,title:x.title,en:x.en})),roles:skillCareers(id).map(c=>({slug:c.slug,title:c.title,en:c.en})),articles,source:skillReferences[id]||''}};
  }

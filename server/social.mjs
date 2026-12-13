@@ -2,7 +2,6 @@ import {recordPractice,quizOf} from './practice-review.mjs';
 import { requireThat, textValue } from './errors.mjs';
 import { normalize, isReviewer } from './catalog.mjs';
 import { transaction } from './runtime.mjs';
-import { getLearningPath, learningPaths } from './learning-paths.mjs';
 
 export const reportReasons = ['scientific','copyright','inappropriate','spam','duplicate','other'];
 const number = value => Number(value || 0);
@@ -82,7 +81,7 @@ export async function socialWrite(db,user,action,id,data) {
   requireThat(user&&validId(user.id),'signin',401);
   if(action==='preferences'){
     const goal=textValue(data.goal,64,false);
-    requireThat(!goal||getLearningPath(goal),'invalid_fields');
+    requireThat(!goal||db.catalog.getLearningPath(goal),'invalid_fields');
     requireThat(typeof data.personalize==='boolean'&&typeof data.shareRank==='boolean','invalid_fields');
     await run(db,'INSERT INTO member_preferences(user_id,goal,personalize,share_rank) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET goal=excluded.goal,personalize=excluded.personalize,share_rank=excluded.share_rank',user.id,goal,data.personalize?1:0,data.shareRank?1:0);
     return {ok:true};
@@ -208,7 +207,7 @@ export async function collaborativeSuggestions(db,id) {
   return await all(db,collaborativeSQL,id,id,id,id,id,id);
 }
 async function goalSuggestions(db,pref,id) {
-  const path=getLearningPath(pref.goal);
+  const path=db.catalog?.getLearningPath(pref.goal);
   if(!path)return [];
   const sections=await pathContent(db,path);
   const read=await all(db,'SELECT entry_id FROM learning_reads WHERE user_id=?',id);
@@ -227,9 +226,9 @@ export async function profileSocial(db,profileId,user) {
   return {isMember:true,state:await connectionState(db,user?.id,profileId),score:s?{learningXP:s.learningXP,contributionXP:s.contributionXP}:null};
 }
 export async function loadSocialPage(db,view,path,query,user) {
-  if(view==='paths')return {view,paths:learningPaths};
+  if(view==='paths')return {view,paths:db.catalog.learningPaths};
   if(view==='path'){
-    const selected=getLearningPath(path[1]);requireThat(selected,'missing',404);
+    const selected=db.catalog.getLearningPath(path[1]);requireThat(selected,'missing',404);
     return {view,learningPath:selected,pathSections:await pathContent(db,selected)};
   }
   if(view==='leaderboard')return {view,leaderboard:await leaderboard(db,user?.id)};
