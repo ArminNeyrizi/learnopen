@@ -35,7 +35,18 @@ try {
   await page.getByRole('button', { name: 'اعمال فیلتر' }).click();
   await page.locator('.article-card').first().click();
   assert.ok((await page.locator('.katex').count()) > 0);
+  const tools = page.getByRole('group', { name: 'ابزار مطالعه' });
+  await tools.getByRole('button', { name: 'تمرکز', exact: true }).click();
+  assert.equal(await page.locator('.sidebar').isVisible(), false);
+  assert.equal(await page.locator('.topbar').isVisible(), false);
+  await page.keyboard.press('Escape');
+  await page.locator('.topbar').waitFor();
+  assert.equal(await tools.locator('button').getAttribute('aria-pressed'), 'false');
+  await page.setViewportSize({width: 360, height: 780});
+  assert.ok(await tools.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.setViewportSize({width: 1440, height: 1000});
   await page.getByRole('link', { name: 'EN', exact: true }).click();
+  await page.getByRole('group', { name: 'Reading tools' }).waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   const password = randomBytes(15).toString('hex');
   async function signup(tab, role) {
