@@ -79,13 +79,24 @@ export async function transaction(db, fn) {
   }
 }
 
+let catalogPool;
 export async function requestDatabase() {
+  const url=process.env.LEARNOPEN_NEON_URL;
   const db=database();
-  if(!db.within) {
-    if(process.env.UNIPEDIA_DEMO_MODE!=='1' && !process.env.UNIPEDIA_DB)
-      throw Error('Set UNIPEDIA_DATABASE_URL to the Neon database');
-    return db;
+  if (!url) {
+    if (!db.within) {
+      if (!db.catalog) throw Error('Use Neon or initialize an isolated demo catalog');
+      return db;
+    }
+    if(!new URL(process.env.UNIPEDIA_DATABASE_URL).hostname.endsWith('.neon.tech'))
+      throw Error('Configure the Neon catalog before deployment');
+    return {...db,catalog:await publishedCatalog(db)};
   }
-  // Never attach request state to the shared pool.
-  return {...db,catalog:await publishedCatalog(db)};
+  if(!new URL(url).hostname.endsWith('.neon.tech'))throw Error('Invalid Neon endpoint');
+  catalogPool??=postgres(url,{ssl:'require',prepare:false,max:2,idle_timeout:15,connect_timeout:10});
+  const catalog=await catalogPool.begin(async sql=>{
+    await sql.unsafe('SET LOCAL search_path=unipedia,pg_catalog');
+    return publishedCatalog({prepare:statement=>({all:()=>sql.unsafe(statement)})});
+  });
+  return {...db,catalog};
 }

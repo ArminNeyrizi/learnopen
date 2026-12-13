@@ -77,7 +77,7 @@ export async function loadPage(db,path,query,user){
   if(page.item){
     const course=cat.getCourse(page.item.field,page.item.course);
     if(course)page.courseSlug=course.slug;
-    if(page.item.body?.includes('circuit-equivalents'))page.labCopy=cat.pages['circuit-equivalents'].copy;
+    if(page.item.kind==='article' && page.item.body?.includes('interactive'))page.labCopy=cat.pages['circuit-equivalents'].copy;
   }
   return page;
 }

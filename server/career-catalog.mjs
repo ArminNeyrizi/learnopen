@@ -38,5 +38,8 @@ export async function publishedCatalog(db) {
     ) AS rn FROM catalog_revisions
     WHERE published_at IS NOT NULL AND published_at<=now()
   ) current_catalog WHERE rn=1 ORDER BY kind,position,slug`).all();
-  return buildCatalog(rows);
+  const catalog=buildCatalog(rows);
+  if(!catalog.pages.home || !catalog.featured || !catalog.pages.guide || !catalog.pages['circuit-equivalents'])
+    throw Error('Missing published catalog records');
+  return catalog;
 }
