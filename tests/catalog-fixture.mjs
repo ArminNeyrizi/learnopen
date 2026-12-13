@@ -17,7 +17,7 @@ for(const slug of keys('career')){
  add('career',slug,{sections:[{skillIds}],competencies,responsibilities:['A','B','C'],job:{brief:'Test'},project:{deliverables:'A',acceptance:'B'}});
  add('path',slug,{kind:'career',sections:[]});
 }
-for(let i=0;i<13;i++)add('path',i?'test-'+i:'mathematics',{kind:'academic',sections:[{topics:['آشنایی با نظریهٔ گراف','مشتق و نرخ تغییر']}]});
+for(let i=0;i<13;i++)add('path',['mathematics','electrical-engineering','computer-engineering'][i]||'test-'+i,{kind:'academic',sections:[{topics:['آشنایی با نظریهٔ گراف','مشتق و نرخ تغییر']}]});
 add('course','sample',{field:'electrical',course:'Sample',midtermChapters:['1','2','3'],chapters:['1','2','3','4'].map(id=>({id,title:id,en:id,topics:['Topic '+id]}))});
 add('page','home',{featured:'sample'});
 export const fixtureCatalog=buildCatalog(rows);

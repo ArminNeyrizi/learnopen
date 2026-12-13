@@ -70,7 +70,7 @@ export async function loadPage(db,path,query,user){
   if(!cat)return page;
   if(page.view==='home')return {...page,homeCopy:cat.pages.home,syllabus:cat.featured};
   if(page.view==='guide')return {...page,guideCopy:cat.pages.guide};
-  if(page.view==='study')return {...page,syllabus:cat.featured};
+  if(['questions','assessments','study'].includes(page.view))return {...page,syllabus:cat.featured};
   if(page.view==='path')return {...page,courseLinks:cat.courses.filter(c=>c.path===path[1])};
   if(page.view==='dashboard')return {...page,pathOptions:pathChoices(cat)};
   if(page.item){
