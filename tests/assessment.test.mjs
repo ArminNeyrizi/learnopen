@@ -22,6 +22,9 @@ function fixture(){
    db.exec(readFileSync('migrations/'+name,'utf8'));if(name==='001_initial.sql')seed(db);
  }
  for(let i=2;i<=4;i++)db.prepare('INSERT INTO users(id,name,email,role) VALUES(?,?,?,?)').run(i,'Member '+i,'m'+i+'@example.test',i===4?'reviewer':'student');
+ const scope=db.prepare("SELECT DISTINCT r.field,r.course,r.topic FROM entries e JOIN revisions r ON r.id=e.current_id WHERE e.kind='question' AND r.title LIKE 'آمادگی مدار ۱ — %' AND r.topic NOT IN ('خازن','سلف','مدار RC','مدار RL','مدار RLC','تقویت‌کننده عملیاتی','تبدیل لاپلاس')").all();
+ const featured={field:scope[0].field,course:scope[0].course,midtermChapters:['first'],chapters:[{id:'first',topics:scope.map(r=>r.topic)}]};
+ db.catalog={featured,courses:[featured],getCourse:()=>featured};
  return db;
 }
 test('original circuit sprint, metadata filters, vector markup and hostile SVG label escaping',async()=>{
