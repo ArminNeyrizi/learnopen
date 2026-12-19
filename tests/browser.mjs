@@ -115,6 +115,7 @@ try {
   assert.ok(caption.y >= image.y + image.height - 1);
   await page.screenshot({ path: path.join(app.dir, 'home-mobile.png'), fullPage: true });
   await page.getByRole('button', { name: 'منوی اصلی' }).click();
+  assert.equal(await page.locator('#sidebar a[href="/fa/openstax"]').count(), 0);
   await page.getByRole('link', { name: 'بانک سؤال', exact: true }).click();
   await page.getByRole('heading', { name: 'بانک سؤال' }).waitFor();
   assert.deepEqual(errors, []);
